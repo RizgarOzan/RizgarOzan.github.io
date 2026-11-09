@@ -99,13 +99,13 @@ const EN = {
   'oss.lead': 'Fixes for bugs I found in open source projects I use, sent back to their maintainers.',
   'oss.actions': `<a class="btn primary" href="https://github.com/RizgarOzan">See them on ${GH}</a>`,
   'oss.p1': 'Most are in libraries that evaluate AI search systems, and in Unity tools. The numbers below count the changes (PRs) the maintainers accepted and merged.',
-  // measured with gh on 2026-10-11 11:10 (Istanbul), same as index.html and the CVs
-  'oss.stats': '<span><b>156</b> merged PRs</span><span><b>40</b> projects</span><span><b>14</b> awaiting review</span>',
-  'oss.repos': `<li><b>MTEB</b><span>15 PR</span><em>The retrieval benchmark library my RAG work builds on</em></li>
-        <li><b>kornia</b><span>13 PR</span><em>Computer vision library; edge cases in numerical code</em></li>
+  // measured with gh on 2026-11-09 15:20 (Istanbul), same as index.html
+  'oss.stats': '<span><b>158</b> merged PRs</span><span><b>41</b> projects</span><span><b>17</b> awaiting review</span>',
+  'oss.repos': `<li><b>MTEB</b><span>23 PR</span><em>The retrieval benchmark library my RAG work builds on</em></li>
+        <li><b>kornia</b><span>18 PR</span><em>Computer vision library; edge cases in numerical code</em></li>
         <li><b>LightRAG</b><span>4 PR</span><em>RAG framework; text parsing and Markdown fixes</em></li>
-        <li><b>unity-mcp</b><span>5 PR</span><em>The bridge between the Unity editor and AI assistants</em></li>
-        <li><b>docling</b><span>4 PR</span><em>Document reader; fixes to OCR model downloads and old file formats (AFP, EBCDIC)</em></li>`,
+        <li><b>unity-mcp</b><span>9 PR</span><em>The bridge between the Unity editor and AI assistants</em></li>
+        <li><b>docling</b><span>8 PR</span><em>Document reader; fixes to OCR model downloads and old file formats (AFP, EBCDIC)</em></li>`,
 
   'about.kicker': 'About',
   'about.lead': 'Game mechanics, data models, interfaces: I am a developer who likes working out how the parts fit together.',
