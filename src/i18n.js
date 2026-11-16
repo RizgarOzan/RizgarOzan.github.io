@@ -39,6 +39,7 @@ const EN = {
         <a class="btn" href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Dataset</a>`,
   'rag.p1': 'RAG means a language model first finds and reads the relevant passages in a set of documents, then answers. I compared 12 search setups on a Turkish test set of 58 questions that I labelled by hand. Every result can be reproduced with one command.',
   'rag.facts': `<div><dt>Key result</dt><dd>Using the first 5 letters of each word as its stem raises search quality (nDCG) by 23–29% on its own. No heavy morphology tool needed.</dd></div>
+        <div><dt>Model answers</dt><dd>I checked whether 8 models' answers, Claude Haiku, Sonnet and Opus among them, rest on the retrieved passages. When the answer isn't there they say so 76–80% of the time and make something up on 0–3 of 25 questions. Swapping the judge moved that by one answer, so I don't rank them.</dd></div>
         <div><dt>What I tried</dt><dd>Keyword search (BM25), search by meaning (dense embeddings), a mix of the two (hybrid RRF) and 3 ways of splitting the text</dd></div>
         <div><dt>What I measured</dt><dd>nDCG@10 · Recall@5 · MRR · P95 latency · Python</dd></div>`,
 

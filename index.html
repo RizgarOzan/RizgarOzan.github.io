@@ -35,7 +35,7 @@
 // A slow line only makes the loader wait longer (with a way out to the list); the page turns
 // into the plain list on its own only when a script fails to load or WebGL is missing.
 (function () {
-  var VERSION = '2026-11-09a';
+  var VERSION = '2026-11-16a';
   window.__rzFallback = function () {
     if (window.__rzStarted || !document.body) return;
     document.body.classList.remove('is-loading', 'pre-intro', 'pre-ui');
@@ -117,6 +117,7 @@
       <p data-i18n="rag.p1">RAG, bir dil modelinin cevap vermeden önce belgelerden ilgili parçaları bulup okuması demek. 12 farklı arama kurgusunu, elle etiketlediğim 58 soruluk Türkçe bir test setinde karşılaştırdım. Bütün sonuçlar tek komutla yeniden üretilebiliyor.</p>
       <dl class="facts" data-i18n="rag.facts">
         <div><dt>Öne çıkan sonuç</dt><dd>Kelimelerin ilk 5 harfini kök gibi kullanmak, arama başarısını (nDCG) tek başına %23–29 artırıyor. Ağır bir biçimbilim aracına gerek kalmıyor.</dd></div>
+        <div><dt>Model cevapları</dt><dd>Claude Haiku, Sonnet ve Opus dahil 8 modelin cevaplarını bulunan parçalara dayanıyor mu diye ölçtüm. Cevap bulunamadığında %76–80 oranında “bilmiyorum” diyorlar, uydurma 25 sorunun 0–3’ünde. Hakemi değiştirince sonuç tek cevap oynadı, bu yüzden aralarında sıralama yapmıyorum.</dd></div>
         <div><dt>Denediklerim</dt><dd>Anahtar kelimeyle arama (BM25), anlamla arama (dense embedding), ikisinin birleşimi (hybrid RRF) ve 3 farklı metin bölme yöntemi</dd></div>
         <div><dt>Ölçtüklerim</dt><dd>nDCG@10 · Recall@5 · MRR · P95 gecikme · Python</dd></div>
       </dl>
