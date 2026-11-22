@@ -127,6 +127,13 @@ body.is-below:not(.is-open):not(.is-list):not(.no-webgl) .up { opacity: 1; visib
 .index .dig svg { display: block; }
 body.show-cue .index .dig svg { animation: dig-bob 1.6s var(--ease) infinite; }
 @keyframes dig-bob { 50% { transform: translateY(3px); } }
+/* laptop widths: the full bar is ~1110px wide, so keep it clear of the contact icons on the right */
+@media (min-width: 761px) and (max-width: 1499px) {
+  .index { padding-right: 178px; }
+  .index ol { gap: 0; }
+  .index button { padding-left: 9px; padding-right: 9px; }
+  .index button::after { left: 9px; right: 9px; }
+}
 
 /* ---------- panel ---------- */
 .panel {
@@ -402,6 +409,9 @@ body:has(.palette.is-on) .cue { opacity: 0; }
   .link { padding: 14px 6px; font-size: 12px; letter-spacing: 0.06em; white-space: nowrap; }
   /* no room for both: only the language to switch to */
   html[lang='tr'] .lang [data-l='tr'], html[lang='en'] .lang [data-l='en'], .lang-sep { display: none; }
+  /* 360px phones: the six links need ~350px at the size above, so tighten them until they fit */
+  @media (max-width: 389px) { .link { padding: 14px 4px; letter-spacing: 0.02em; } }
+  @media (max-width: 349px) { .link { font-size: 11px; letter-spacing: 0; } }
   .index { padding: 0 0 10px; }
   .index ol { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 12px; scrollbar-width: none; }
   .index li { scroll-snap-align: center; flex: 0 0 auto; }
