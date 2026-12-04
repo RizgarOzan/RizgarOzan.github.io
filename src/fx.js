@@ -21,10 +21,10 @@ export function decodeHeading(heading) {
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const original = node.data;
-    const offsets = Array.from(original, (letter) => /\p{L}/u.test(letter) ? order++ * 18 : -1);
+    const offsets = Array.from(original, (letter) => /\p{L}/u.test(letter) ? order++ : -1);
     nodes.push({ node, original, offsets });
   }
-  const spread = Math.max(order * 18, 1);
+  const stagger = Math.min(18, 420 / Math.max(order, 1));
   const start = performance.now();
   let frame;
   restoreHeading = () => {
@@ -38,7 +38,7 @@ export function decodeHeading(heading) {
     const elapsed = now - start;
     if (reduced.matches || elapsed >= 420) { finishDecode(); return; }
     for (const { node, original, offsets } of nodes) {
-      node.data = Array.from(original, (letter, i) => offsets[i] < 0 || offsets[i] <= elapsed * spread / 420
+      node.data = Array.from(original, (letter, i) => offsets[i] < 0 || offsets[i] * stagger <= elapsed
         ? letter : alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
     }
     frame = requestAnimationFrame(tick);
@@ -68,6 +68,7 @@ export function initPointerEffects() {
   let active = null;
   let frame = 0;
   let x, y;
+  const cv = document.querySelector('.q-cv');
   const reset = () => {
     if (!active) return;
     active.style.removeProperty('--shift-x');
@@ -82,7 +83,13 @@ export function initPointerEffects() {
     if (!fine.matches || reduced.matches) { reset(); return; }
     const target = document.elementFromPoint(x, y);
     const tilt = flat() && target?.closest('.thumb-frame, .writings a');
-    const button = target?.closest('.btn.primary, .q-cv');
+    const panelButton = !flat() && document.querySelector('body.is-open .entry.is-active .btn.primary');
+    const button = !tilt && [cv, panelButton].find((candidate) => {
+      if (!candidate) return false;
+      const box = candidate.getBoundingClientRect();
+      const distance = Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2);
+      return box.width && distance <= 60;
+    });
     const next = tilt || button;
     if (next !== active) reset();
     if (next) {
@@ -97,9 +104,8 @@ export function initPointerEffects() {
         next.style.setProperty('--glare-y', `${y - box.top}px`);
         next.classList.add('is-pointed');
       } else {
-        const ratio = Math.min(1, 60 / (Math.hypot(dx, dy) || 1)) / 15;
-        next.style.setProperty('--shift-x', `${dx * ratio}px`);
-        next.style.setProperty('--shift-y', `${dy * ratio}px`);
+        next.style.setProperty('--shift-x', `${dx / 15}px`);
+        next.style.setProperty('--shift-y', `${dy / 15}px`);
       }
     }
     if (flat()) {

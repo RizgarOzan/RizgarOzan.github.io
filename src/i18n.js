@@ -120,6 +120,7 @@ const UI = {
   'Sesi kapat': 'Mute', 'Sesi aç': 'Turn sound on', Ses: 'Sound',
   'E-postayı kopyala': 'Copy email', Kopyalandı: 'Copied', Kaynaklar: 'Credits', Bulunamadı: 'Nothing found',
   'Projeler': 'Projects', 'Önceki': 'Earlier', 'Menü': 'More',
+  'Proje, sayfa, bağlantı ara': 'Search projects, pages, links',
   'Hangi proje?': 'Which project?', 'Listenin tamamını aç': 'Open the full list',
   'Bildirim servisi': 'Notification service', 'CV’yi aç': 'Open CV', English: 'Türkçe', Dil: 'Language',
 };

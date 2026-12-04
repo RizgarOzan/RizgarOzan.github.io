@@ -67,7 +67,7 @@
     performance.getEntriesByType('resource').forEach(function (r) { if (/\/dist\//.test(r.name)) got += r.encodedBodySize || 0; });
     bar.style.width = Math.min(25, 2 + 23 * got / 240000) + '%';
   }, 300);
-  var chunks = /*CHUNKS*/["chunk-2PPE4PD7.js","chunk-PUSP3UEN.js"]/*CHUNKS*/;
+  var chunks = /*CHUNKS*/["chunk-PUSP3UEN.js","chunk-V6TATVIC.js"]/*CHUNKS*/;
   document.write('<script type="importmap">' + JSON.stringify({ imports: { 'meshopt-decoder': './vendor/three/examples/jsm/libs/meshopt_decoder.module.js' } }) + '<\/script>' +
     '<link rel="stylesheet" href="styles.css?v=' + VERSION + '">' +
     chunks.map(function (name) { return '<link rel="modulepreload" href="dist/' + name + '">'; }).join('') +
