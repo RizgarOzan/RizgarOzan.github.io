@@ -37,6 +37,6 @@ export function whereabouts(now = localNow()) {
   const { hour, day } = now;
   const weekday = day >= 1 && day <= 5;
   const key = hour >= 1.5 && hour < 8 ? 'sleep' : weekday && hour >= 9 && hour < 17 ? 'school' : hour >= 8 && hour < 9 ? 'morning' : 'forge';
-  const words = WHERE[document.documentElement.lang === 'en' ? 'en' : 'tr'];
+  const words = WHERE[document.documentElement.lang === 'tr' ? 'tr' : 'en'];
   return { key, working: key === 'forge', text: words[key] };
 }

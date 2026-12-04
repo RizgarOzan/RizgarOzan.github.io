@@ -4,7 +4,7 @@
 // 240 KB (gzip) in three requests instead of 320 KB in thirty.
 // Usage: node tools/build.mjs        (fetches esbuild once through npx)
 import { execSync } from 'node:child_process';
-import { readdirSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,3 +22,12 @@ execSync(['npx --yes esbuild@0.28.2 src/main.js src/i18n.js',
   '--external:meshopt-decoder',
   '--legal-comments=none --log-level=warning'].join(' '), { cwd: root, stdio: 'inherit' });
 for (const f of readdirSync(join(root, 'dist'))) console.log(`dist/${f}  ${(statSync(join(root, 'dist', f)).size / 1024).toFixed(0)} KB`);
+
+const dist = join(root, 'dist');
+const chunks = readdirSync(dist).filter((file) => /^chunk-.*\.js$/.test(file));
+const main = readFileSync(join(dist, 'main.js'), 'utf8');
+const shared = chunks.filter((file) => main.includes(`"./${file}"`));
+const htmlPath = join(root, 'index.html');
+const html = readFileSync(htmlPath, 'utf8');
+const updated = html.replace(/\/\*CHUNKS\*\/\[[^\]]*\]\/\*CHUNKS\*\//, `/*CHUNKS*/${JSON.stringify(shared)}/*CHUNKS*/`);
+if (updated !== html) writeFileSync(htmlPath, updated);

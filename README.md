@@ -3,20 +3,20 @@
 # rizgarozan.github.io
 
 My portfolio, as a sword graveyard: every sword standing in the field is a project I've
-published. Open one and it rises out of the earth with its write-up beside it. Scroll down and
+published. Ten blades stand in the field, with three earlier projects in the back rank. Open one and it rises out of the earth with its write-up beside it. Scroll down and
 the camera goes underground into a smithy, where the anvil holds what I'm working on now, a
 slate board lists my open-source contributions, and a rack holds blades with no project yet.
 
 The sky follows my clock in Ankara, day or night, and the board guesses where I probably am
 (at school, asleep, or at the anvil). The hammer only swings when I'm likely to be working.
-Turkish and English; every word is plain HTML, so the page reads without WebGL as a list.
+English is the default. Use `?lang=tr` for Turkish. The project articles are plain HTML and can be read as a list without WebGL.
 
 **Live:** https://rizgarozan.github.io
 
 ## How it's built
 
 - three.js r170 and GSAP, no framework. `src/` is bundled by esbuild into `dist/` (main file,
-  a shared chunk, and the smithy as its own chunk loaded on the way down).
+  shared chunks preloaded with the main file, and the smithy as its own chunk loaded on the way down).
 - Models are meshopt-compressed GLBs with WebP textures. The weapons are fan models from
   Sketchfab, kept as they are apart from cleanup, scale and texture fixes; the ruins, the
   smithy and the craters are generated in Blender by the scripts in `tools/blender/`.
@@ -28,17 +28,27 @@ Turkish and English; every word is plain HTML, so the page reads without WebGL a
 
 I live in a dorm where the connection is about 25 KB/s, so the site has to work there.
 
-- The first frame waits for nothing but the code (~240 KB) and four subset fonts (~90 KB):
-  the ground is drawn plain and its texture fades in when it lands.
-- The field stands on light copies of the swords (512 px textures, simplified heavy parts,
-  about 600 KB for all five). Opening a sword fetches its full model and swaps it in.
-- Downloads go through one priority queue: swords first, then the ruins near the field, then
-  the far kingdom. Big files go one at a time and never take the last free slot.
-- Sharper ground, every sword's full copy and the smithy are only fetched ahead of time when
-  the measured line speed allows it.
+- The first frame uses the light ground textures. The loader and quick links preload italic
+  EB Garamond and medium IBM Plex Mono. Four active font subsets total 67,360 bytes.
+- The field uses meshopt-compressed weapons. Pure Nail’s light model is 191,612 bytes.
+  Opening its project swaps in `purenail-hd.glb`. Pentarch reuses Oathkeeper with its own tint.
+- The priority queue streams swords and the ruins. The full Blender ruins export remains at
+  `assets/env/ruins.glb`. The scene fetches `ruins-near.glb` and `ruins-far.glb`.
+- Sharper ground, full weapons and the smithy prefetch when the measured line speed allows it.
+  Muted visits skip recordings. On a slow line the forge bed waits for the first descent.
 
-Measured on that 25 KB/s line: the scene is up in 13.5 s, all five swords in 51 s. On a normal
-connection the first view is about 2.3 MB.
+Measured in Chrome with software WebGL, cache disabled, at 25,600 B/s down,
+12,800 B/s up and 300 ms latency:
+
+| Measurement | Before | Polish run |
+|---|---:|---:|
+| Scene revealed | 42.035 s | 41.573 s |
+| All field weapons planted | 166.826 s | 224.866 s |
+| Encoded bytes completed before scene reveal | 977,544 | 983,046 |
+
+The scene revealed 0.462 s earlier. The later swords finished 58.040 s later, above the
+asset-size allowance, and encoded bytes before reveal increased by 5,502 B. The shared
+chunks started within 1 ms of the main bundle in the polish run.
 
 ## Working on it
 
@@ -53,7 +63,7 @@ sh tools/cv/build.sh              # print the two CV pages to PDF
 Blender scripts run headless, e.g.
 `blender -b --factory-startup -P tools/blender/ruins.py`. Any static server works for local
 testing; the site uses only relative paths. Add `?debug` for a console hook, `?diag` for an
-on-screen quality readout, `?hour=14` to pin the sky, `?lang=en` for English.
+on-screen quality readout, `?hour=14` to pin the sky, `?lang=tr` for Turkish (`?lang=en` still works).
 
 ## Credits
 
@@ -75,5 +85,12 @@ in the small "kaynaklar" tab in the corner):
 The weapon designs and names belong to their games and publishers; this site is
 non-commercial. Ground and stone textures from [Poly Haven](https://polyhaven.com) (CC0, see
 `assets/textures/CREDITS.txt`). Sound recordings are listed in `assets/audio/CREDITS.txt`. Fonts:
-Cormorant Garamond and EB Garamond (SIL Open Font License). three.js (MIT) and GSAP (GreenSock
+Cormorant Garamond, EB Garamond and IBM Plex Mono (SIL Open Font License). three.js (MIT) and GSAP (GreenSock
 standard license) are vendored in `vendor/`.
+
+**Animation credits.** The click sparks, the magnetic header links and the panel text rising
+line by line are ported from [React Bits](https://github.com/DavidHDev/react-bits) (David Haz,
+MIT + Commons Clause), the last one on GSAP's SplitText. The underline on the project bar comes
+from Codrops' [Line Hover Styles](https://github.com/codrops/LineHoverStyles) (MIT). Sources,
+what was changed and what was left out are in [CREDITS.md](CREDITS.md); license texts are in
+`LICENSES/`.
