@@ -8,7 +8,7 @@ const FOLD = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î
 // Turkish casing by hand (İ -> i, I -> ı): the first toLocaleLowerCase('tr') loads locale data, ~80 ms.
 const fold = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/[çğıöşüâîû]/g, (ch) => FOLD[ch]);
 
-let root, input, list, items = [], shown = [], at = 0, lastFocus = null, closeTimer = 0;
+let root, input, list, normalPlaceholder, items = [], shown = [], at = 0, lastFocus = null, closeTimer = 0;
 
 // items: [{ label, group, keys, run(item) -> true to keep the menu open, small }]
 export function initPalette(getItems) {
@@ -52,10 +52,12 @@ export function initPalette(getItems) {
 
 export const isOpen = () => root?.classList.contains('is-on');
 
-function open(all) {
+export function open(all, { placeholder } = {}) {
   clearTimeout(closeTimer);
   items = all.map((it) => ({ ...it, hay: fold(`${it.label} ${it.group || ''} ${it.keys || ''}`), head: fold(it.label) }));
   lastFocus = document.activeElement;
+  normalPlaceholder = input.getAttribute('placeholder');
+  if (placeholder) input.placeholder = placeholder;
   input.value = '';
   at = 0;
   render();
@@ -68,6 +70,7 @@ function open(all) {
 function close() {
   if (!isOpen()) return;
   root.classList.remove('is-on');
+  input.placeholder = normalPlaceholder;
   closeTimer = setTimeout(() => { root.hidden = true; }, 160);
   if (lastFocus && document.contains(lastFocus) && lastFocus !== document.body) lastFocus.focus({ preventScroll: true });
   else input.blur();

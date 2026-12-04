@@ -1,3 +1,5 @@
+import { linkSpeed } from './scene/loader.js';
+
 // Sound: recorded CC0 effects from assets/audio/ (sources in CREDITS.txt).
 // Nothing loads or plays until the first user gesture (browser rule), and
 // the user can mute from the header.
@@ -24,7 +26,7 @@ export function createAudio() {
   let gestured = false;
   function ensure() {
     if (ctx) return true;
-    if (!gestured) return false; // browsers refuse a context before the first gesture
+    if (!gestured || !enabled) return false; // browsers refuse a context before the first gesture
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
@@ -33,20 +35,18 @@ export function createAudio() {
     master.connect(ctx.destination);
     startBeds();
     place(below); // the context may first open while already in the smithy
-    if (!enabled) ctx.suspend();
     load();
     return true;
   }
 
   // The recordings (about 300 KB) are only fetched once main.js says the field is in
   // (preload): on a slow line they must not share the line with the swords.
-  let wanted = false, fetched = false;
+  let wanted = false, visitedForge = false;
   function preload() { wanted = true; load(); }
 
   // Opus in Ogg where the browser takes it, MP3 otherwise (older Safari).
   function load() {
-    if (fetched || !wanted || !ctx) return;
-    fetched = true;
+    if (!enabled || !wanted || !ctx) return;
     const ogg = new Audio().canPlayType('audio/ogg; codecs="opus"') !== '';
     const decode = (buf) => new Promise((ok, fail) => {
       const p = ctx.decodeAudioData(buf, ok, fail); // callback form for old Safari
@@ -57,6 +57,7 @@ export function createAudio() {
       return r.arrayBuffer();
     }).then(decode);
     for (const [name, n] of Object.entries(FILES)) {
+      if (buffers[name] || (name === 'forge' && !visitedForge && linkSpeed() < 3e5)) continue;
       buffers[name] = [];
       for (let i = 1; i <= n; i++) {
         const file = n > 1 ? name + i : name;
@@ -115,6 +116,8 @@ export function createAudio() {
   // Crossfade the field's wind and the smithy's fire.
   function place(isBelow) {
     below = isBelow;
+    if (below) visitedForge = true;
+    if (below) load();
     if (!ctx) return;
     const t = ctx.currentTime;
     wind?.gain.setTargetAtTime(isBelow ? WIND_DOWN : WIND_UP, t, 0.6);
@@ -123,7 +126,9 @@ export function createAudio() {
 
   // Earth and stone grinding past while the camera sinks (or climbs).
   function descend(down) {
+    if (down) visitedForge = true;
     if (!enabled || !ensure()) return;
+    if (down) load();
     play('descend', { rate: down ? 0.92 : 1.06 });
   }
 
@@ -156,7 +161,7 @@ export function createAudio() {
     try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage blocked */ }
     if (ensure()) {
       // muted: fade out, then suspend the context so it costs nothing
-      if (enabled) ctx.resume();
+      if (enabled) { ctx.resume(); load(); }
       master.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.05);
       if (!enabled) setTimeout(() => { if (!enabled) ctx.suspend(); }, 300);
     }

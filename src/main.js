@@ -98,7 +98,7 @@ async function start() {
     if (dy > 70) loadForge();
     if (Math.abs(dy) > 70) ui.dig(Math.sign(dy));
   }, { passive: true });
-  window.addEventListener('resize', () => { world.resize(); field.relayout(); });
+  window.addEventListener('resize', () => { world.resize(); ui.layoutField(); });
   const lite = navigator.connection?.saveData === true
     || (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
 
@@ -147,7 +147,7 @@ async function start() {
   ui.attach(field, audio);
   // The name and line fade in with the opening glide (or soon, if the swords are slow
   // to arrive); the menus follow once the camera is nearly down.
-  const reveal = () => body.classList.remove('pre-intro');
+  const reveal = ui.revealBrand;
   setTimeout(reveal, 1500);
   setTimeout(() => body.classList.remove('pre-ui'), 7000); // never left hidden if the intro is held up
   // Once the field and its ruins are all in: the sharp ground maps, then the smithy.

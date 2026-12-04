@@ -18,13 +18,14 @@
 #        GLTF_TRANSFORM=path/to/gltf-transform sh tools/optimize-assets.sh   to skip npx
 set -e
 cd "$(dirname "$0")/.."
-FIELD="buster rebellion revolver master zangetsu"
+FIELD="buster rebellion revolver master zangetsu purenail"
 parts() { # the light copy's simplified parts and texture sizes, per field sword
   case "$1" in
     buster) echo "--tex 512 buster_guard=0.25" ;;
     rebellion) echo "--tex 256 --tex-big 512 --big blade rebellion_ribs=0.5 rebellion_skull=0.5" ;;
     revolver) echo "--tex 512 revolver_cylinder=0.5 revolver_chain_mesh=0.5" ;;
     master) echo "--tex 512 master_grip=0.6 master_guard=0.6" ;;
+    purenail) echo "--tex 256 purenail_blade=0.18" ;;
     zangetsu) echo "--tex 512 zangetsu_chain=0.5" ;;
     *) echo "--tex 512" ;;
   esac

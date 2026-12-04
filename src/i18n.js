@@ -1,163 +1,152 @@
-// Language. Turkish lives in index.html (crawlable, works without scripts); English is applied here.
-// [data-i18n="key"] swaps an element's inner HTML, [data-i18n-attr="attr:key,attr:key"] its attributes.
-// The choice is remembered (localStorage) and linkable (?lang=en). Strings built in JS go through t(),
-// keyed by their Turkish text. Other modules hear about a switch through the 'rz:lang' event on document.
+// English lives in index.html. Turkish is applied on request and remembered locally.
 const STORE = 'rz-lang';
-const GH = '<span lang="en">GitHub</span>';
 
-const EN = {
-  brand: 'I build games, tools and AI systems.',
-  'nav.forge': 'Forge',
-  'nav.about': 'About',
-  'nav.search': 'Search',
-  up: '↑ Field',
-  keys: 'Arrow keys work too',
-  sources: 'credits',
-  'cue.m': 'Below: the forge',
-  'cue.d': 'Scroll down',
-  'pal.foot': '<span><kbd>↑</kbd><kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span>',
-  cv: 'Download CV <small>PDF</small>',
-  'cv.href': 'assets/cv/Rizgar_Ozan_CV.pdf',
-  'a.sections': 'Sections',
-  'a.close': 'Close',
-  'a.prev': 'Previous',
-  'a.next': 'Next',
-  'a.contact': 'Contact',
-  'a.email': 'Email: rizgarozan7@gmail.com',
-  'a.palette': 'Quick menu',
-  'a.query': 'What are you looking for?',
-  'a.search': 'Search',
-  'a.results': 'Results',
-  'a.loading': 'Loading',
-  'loading.note': 'Loading the scene',
-  'loading.list': 'open the list instead',
-
-  'rag.kicker': '<span>01</span> AI',
-  'rag.lead': 'An experiment where I measure which parts of a search system actually help with Turkish questions.',
-  'rag.actions': `<a class="btn primary" href="https://github.com/RizgarOzan/turkish-rag-eval">Code on ${GH}</a>
-        <a class="btn" href="yazilar/turkce-bm25.html">Read the post <small>(Turkish)</small></a>
-        <a class="btn" href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Dataset</a>`,
-  'rag.p1': 'RAG means a language model first finds and reads the relevant passages in a set of documents, then answers. I compared 12 search setups on a Turkish test set of 58 questions that I labelled by hand. Every result can be reproduced with one command.',
-  'rag.facts': `<div><dt>Key result</dt><dd>Using the first 5 letters of each word as its stem raises search quality (nDCG) by 23–29% on its own. No heavy morphology tool needed.</dd></div>
-        <div><dt>Model answers</dt><dd>I checked whether 8 models' answers, Claude Haiku, Sonnet and Opus among them, rest on the retrieved passages. When the answer isn't there they say so 76–80% of the time and make something up on 0–3 of 25 questions. Swapping the judge moved that by one answer, so I don't rank them.</dd></div>
-        <div><dt>What I tried</dt><dd>Keyword search (BM25), search by meaning (dense embeddings), a mix of the two (hybrid RRF) and 3 ways of splitting the text</dd></div>
-        <div><dt>What I measured</dt><dd>nDCG@10 · Recall@5 · MRR · P95 latency · Python</dd></div>`,
-
-  'm3.kicker': '<span>02</span> Game tool',
-  'm3.lead': 'A toolkit that makes match-3 levels easier to design and their difficulty easy to measure.',
-  'm3.actions': `<a class="btn primary" href="https://rizgarozan.github.io/match3-lab/">Play in the browser</a>
-        <a class="btn" href="https://github.com/RizgarOzan/match3-lab">Code on ${GH}</a>`,
-  'm3.p1': 'I wrote the game rules in plain C#, apart from Unity, so the same rules run in the game, in the tests and in the bots. Levels live in a simple format you can write by hand. Bots play every level thousands of times and turn its difficulty into a number.',
-  'm3.facts': `<div><dt>Measured</dt><dd>7 levels, 1000 bot games each. The win rates of a greedy and a random bot draw the difficulty curve.</dd></div>
-        <div><dt>Tools</dt><dd>Command line (validate · sim · curve · tune) · Unity level editor · simulator window</dd></div>
-        <div><dt>Built with</dt><dd>C# / .NET · Unity 6 · xUnit · WebGL</dd></div>`,
-
-  'ls.kicker': '<span>03</span> <span lang="en">C++</span>',
-  'ls.lead': 'A C++ tactics game that gives bit-identical results on three compilers, proves it on every push, and can be played against an AI in the browser.',
-  'ls.actions': `<a class="btn primary" href="https://rizgarozan.github.io/lockstep-tactics/">Play in the browser</a>
-        <a class="btn" href="https://github.com/RizgarOzan/lockstep-tactics">Code on ${GH}</a>`,
-  'ls.p1': 'In a lockstep multiplayer game every machine runs the same simulation on its own; if a single bit drifts, the game falls apart. I wrote the simulation in fixed-point instead of float, with its own random number generator and containers whose order is defined. The opponent is a small integer-only AI whose orders go into the replay like anyone else\u2019s. On every commit, 1000 matches are played under MSVC, Apple clang (arm64) and WebAssembly and their hashes compared.',
-  'ls.facts': `<div><dt>Measured</dt><dd>1000 of 1000 matches end on the same hash on three compilers; the AI wins 998 of them against the random player. Break one rule on purpose and 995 matches drift on gcc and 996 in the browser, but none on MSVC; put a size_t in the hash and the 64-bit compilers agree while WebAssembly breaks on tick 1. “Works on my machine” is not enough.</dd></div>
-        <div><dt>Tools</dt><dd>Replay files with a hash per tick · a bisector that names the tick and the field of a desync (100 of 100 injected ones) · a raylib viewer you play in the browser, which downloads the match as a replay</dd></div>
-        <div><dt>Built with</dt><dd>C++20 · CMake · MSVC / clang / gcc / Emscripten · raylib · GitHub Actions</dd></div>`,
-  'sd.kicker': '<span>04</span> Game · team project',
-  'sd.lead': 'A Unity game three of us are building: restaurant management welded to a turn-based RPG in one loop.',
-  'sd.actions': '<a class="btn primary" href="https://drive.google.com/drive/folders/1sIkthGHMpalGORdFpKf-c-Et6PoN4gqY">Project folder (<span lang="en">Google Drive</span>)</a>',
-  'sd.p1': 'A chef with an obsession and a violent streak hunts friendly creatures; killing or sparing them is the player’s call. The ingredients become dishes, the dishes feed customers, and the chef tries not to draw suspicion. Every day cycles through the hunt, the kitchen and the service.',
-  'sd.facts': `<div><dt>My part</dt><dd>The restaurant loop, customer AI, the quick-time moments, the overworld and the editor tools the team works with. Combat and the player character belong to my two teammates.</dd></div>
-        <div><dt>Status</dt><dd>The prototype went to a publisher; we are now building a demo at Steam Next Fest quality. The page link goes here once it is up.</dd></div>
-        <div><dt>Scale</dt><dd>273 scripts, 36k lines of C#, 225 editor tests (October 2026) · Unity 6 · 2D URP · 2.5D pixel art</dd></div>`,
-  'tmp.kicker': '<span>05</span> <span lang="en">Unity</span> tool',
-  'tmp.lead': 'A Unity package that finds the letters your fonts cannot draw, before the game ships.',
-  'tmp.actions': `<a class="btn primary" href="https://github.com/RizgarOzan/tmp-glyph-audit">Code on ${GH}</a>`,
-  'tmp.p1': 'Unity draws text with TextMeshPro, and a letter the font lacks (like ğ or ş) shows up in the game as an empty box. The package scans every scene, every prefab and the text files loaded at runtime, follows each font’s fallback chain, and reports the missing letters.',
-  'tmp.facts': `<div><dt>How to use</dt><dd>From a window in the editor, or as a command in automated builds (CI). It reports the result with exit code 0, 1 or 2.</dd></div>
-        <div><dt>Tests</dt><dd>24 xUnit and 5 EditMode tests</dd></div>
-        <div><dt>Built with</dt><dd>C# · TextMeshPro · Unity 2023.2+ · open source, installed from a git URL (UPM)</dd></div>`,
-
-  'bd.kicker': '<span>06</span> Game',
-  'bd.lead': 'A short educational adventure, seen through the eyes of a detective looking into a mysterious death.',
-  'bd.actions': '<a class="btn primary" href="https://rizgarozan.itch.io/bilim-dedektifi">Download on <span lang="en">itch.io</span></a>',
-  'bd.p1': 'We made it as a team for a course at Hacettepe. The game is free on itch.io.',
-  'bd.facts': `<div><dt>Status</dt><dd>Released · free · Windows download</dd></div>
-        <div><dt>Genre</dt><dd>Educational detective and mystery game</dd></div>
-        <div><dt>Team</dt><dd>Hacettepe course project, made as a team</dd></div>`,
-
-  'ce.kicker': '<span>07</span> Web',
-  'ce.lead': 'A math study platform that shapes itself around each student.',
-  'ce.actions': `<a class="btn primary" href="https://github.com/ilkhanarda/Code-Enigma">Code on ${GH}</a>`,
-  'ce.p1': 'I am building it with <span lang="tr">İlkhan Arda Akmaca</span>. I work on the interface: the personal dashboard, the charts where students compare themselves with their peers, the filters and the settings screens.',
-  'ce.facts': `<div><dt>Sections</dt><dd>Personal dashboard · Assessment tests · Video lessons</dd></div>
-        <div><dt>Built with</dt><dd>React 19 · Vite · Tailwind CSS 4 · GSAP</dd></div>`,
-
-  'anvil.kicker': 'Forge · On the anvil',
-  'anvil.h2': 'On the anvil',
-  'anvil.lead': 'Working on a personal project.',
-  'anvil.p1': 'The hammer keeps my hours; while I am at school or asleep it rests on the anvil.',
-
-  'oss.kicker': 'Forge · Open source',
-  'oss.h2': 'Open source contributions',
-  'oss.lead': 'Fixes for bugs I found in open source projects I use, sent back to their maintainers.',
-  'oss.actions': `<a class="btn primary" href="https://github.com/RizgarOzan">See them on ${GH}</a>`,
-  'oss.p1': 'Most are in libraries that evaluate AI search systems, and in Unity tools. The numbers below count the changes (PRs) the maintainers accepted and merged.',
-  // measured with gh on 2026-11-09 15:20 (Istanbul), same as index.html
-  'oss.stats': '<span><b>158</b> merged PRs</span><span><b>41</b> projects</span><span><b>17</b> awaiting review</span>',
-  'oss.repos': `<li><b>MTEB</b><span>23 PR</span><em>The retrieval benchmark library my RAG work builds on</em></li>
-        <li><b>kornia</b><span>18 PR</span><em>Computer vision library; edge cases in numerical code</em></li>
-        <li><b>LightRAG</b><span>4 PR</span><em>RAG framework; text parsing and Markdown fixes</em></li>
-        <li><b>unity-mcp</b><span>9 PR</span><em>The bridge between the Unity editor and AI assistants</em></li>
-        <li><b>docling</b><span>8 PR</span><em>Document reader; fixes to OCR model downloads and old file formats (AFP, EBCDIC)</em></li>`,
-
-  'about.kicker': 'About',
-  'about.lead': 'Game mechanics, data models, interfaces: I am a developer who likes working out how the parts fit together.',
-  'about.p1': 'I live in Ankara, study at Hacettepe University and make games on the side. I have made a habit of measuring before I say something works.',
-  'about.facts': `<div><dt>Experience</dt><dd>Software engineering intern at Barko Elektronik, July to August 2026. In a team of two we set up an LLM stack that runs on the company’s own hardware and wrote data services with FastAPI and Docker. We connected the company portal to Active Directory.</dd></div>
-        <div><dt>Education</dt><dd>Hacettepe University, Computer Education and Instructional Technology. I graduate in June 2027.</dd></div>
-        <div><dt>Focus</dt><dd>Turkish search and RAG (Python) · Game development (Unity, C#)</dd></div>
-        <div><dt>Tools</dt><dd>Unity · C# · Python · React · JavaScript · Tailwind CSS · Git</dd></div>
-        <div><dt>Interests</dt><dd>Game design · Interfaces</dd></div>
-        <div><dt>Writing</dt><dd><a href="#/yazilar">The model that beat BM25 in Turkish</a></dd></div>
-        <div><dt>Contact</dt><dd><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · <a href="https://github.com/RizgarOzan">GitHub</a> · <a href="https://www.linkedin.com/in/rizgarozan/">LinkedIn</a></dd></div>`,
-
-  'writing.kicker': 'Writing',
-  'writing.h2': 'Things I measured and wrote up',
-  'writing.lead': 'When I want to explain something I measured in a project at length, it goes here.',
-  'writing.writings': '<li><a href="yazilar/msvc-unordered-map.html"><time datetime="2026-10-12">12 October 2026</time><b>It worked on MSVC</b><span>I built my C++ simulation wrong on purpose, twice. The container bug broke no match on MSVC, 881 on gcc and 860 in the browser. Float was identical on all three compilers; a single compiler flag moved 12 matches.</span></a></li><li><a href="yazilar/turkce-bm25.html"><time datetime="2026-09-19">19 September 2026</time><b>The model that beat BM25 in Turkish</b><span>With my 58-question test set I checked whether an AI model can beat classic keyword matching (BM25) in Turkish search. The small multilingual model could not; the model trained for search did. The post is in Turkish.</span></a></li>',
-
-  'credits.fine': 'The models are fan works shared on Sketchfab, used under their authors’ Creative Commons licenses. The weapon designs and names belong to their games and publishers; this site is not commercial. Textures come from Poly Haven (CC0). Sound sources are <a href="assets/audio/CREDITS.txt">listed separately</a>. The fonts are Cormorant Garamond and EB Garamond (OFL); the scene runs on three.js and GSAP.',
+const TR = {
+  "brand": "Oyun araçları, backend servisleri ve LLM değerlendirmeleri geliştiriyorum.",
+  "brand.status": "Ankara · Haziran 2027’de mezun · Avrupa ve Türkiye’de staj ve yeni mezun pozisyonlarına açığım",
+  "q.projects": "Projeler",
+  "q.cv": "CV",
+  "a.cv": "CV’yi aç (PDF)",
+  "cv.href": "assets/cv/Rizgar_Ozan_CV_TR.pdf",
+  "a.quick": "Hızlı bağlantılar",
+  "nav.forge": "Demirhane",
+  "nav.about": "Hakkımda",
+  "nav.search": "Ara",
+  "nav.more": "Menü",
+  "up": "↑ Tarlaya çık",
+  "keys": "Projeler arasında ok tuşlarıyla geçebilirsin",
+  "sources": "kaynaklar",
+  "cue.m": "Aşağıda: Demirhane",
+  "cue.d": "Aşağı kaydır",
+  "bar.earlier": "Önceki",
+  "pal.foot": "<span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span>",
+  "cv": "CV’yi aç <small>PDF</small>",
+  "loading.note": "Sahne yükleniyor",
+  "loading.list": "beklemeden listeyi aç",
+  "a.sections": "Projeler",
+  "a.close": "Kapat",
+  "a.prev": "Önceki proje",
+  "a.next": "Sonraki proje",
+  "a.contact": "İletişim",
+  "a.email": "E-posta: rizgarozan7@gmail.com",
+  "a.palette": "Hızlı menü",
+  "a.query": "Proje, sayfa, bağlantı ara",
+  "a.search": "Ara",
+  "a.results": "Sonuçlar",
+  "a.loading": "Yükleniyor",
+  "rag.kicker": "<span>01</span> LLM değerlendirme",
+  "rag.lead": "Türkçe sorularda bir arama hattının hangi parçasının gerçekten işe yaradığını ölçen bir benchmark.",
+  "rag.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan/turkish-rag-eval\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>\n        <a class=\"btn\" href=\"yazilar/turkce-bm25.html\">Yazıyı oku</a>\n        <a class=\"btn\" href=\"https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval\">Veri seti</a>\n        <a class=\"btn\" href=\"https://pypi.org/project/turkish-rag-eval/\">PyPI</a>\n        <a class=\"btn\" href=\"https://huggingface.co/spaces/RizgarOzan/turkish-rag-eval-leaderboard\">Sıralama tablosu</a>",
+  "rag.p1": "RAG, bir dil modelinin önce belgelerden ilgili parçaları bulup sonra onlara dayanarak cevap vermesi demek. 3 metin bölme yöntemini, 4 arama yöntemini ve 6 embedding modelini elle etiketlediğim Türkçe bir altın set üzerinde karşılaştırdım; güven aralıklarını ve gecikmeyi de raporladım. Görev artık MTEB’de TurkishRAGEvalRetrieval adıyla yer alıyor. Elle etiketlediğim sette 58 soru var. 12 arama kurgusunu karşılaştırdım ve bütün sonuçlar tek komutla yeniden üretilebiliyor.",
+  "rag.facts": "<div><dt>Ana sonuç</dt><dd>Her kelimeyi ilk 5 harfine kısaltıp kök gibi kullanmak, BM25’in nDCG@10 skorunu her bölme yönteminde %23–29 artırıyor.</dd></div>\n        <div><dt>En iyi model</dt><dd>Mursit-Large-TR-Retrieval 0.781 nDCG@10’a ulaşıyor; kök almalı BM25 0.494’te kalıyor.</dd></div>\n        <div><dt>Yayın</dt><dd>PyPI’da komut satırı aracı ve paket, Hugging Face’te veri seti ve sıralama tablosu, MTEB’de görev.</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">Python · BM25 · sentence-transformers · pytest · Hugging Face</dd></div>\n        <div><dt>Model yanıtları</dt><dd>Claude Haiku, Sonnet ve Opus dahil 8 modelin yanıtlarının getirilen parçalara dayanıp dayanmadığını kontrol ettim. Yanıt yokken modeller %76–80 oranında bunu söyledi ve 25 sorunun 0–3’ünde yanıt uydurdu. Hakemi değiştirmek sayıyı bir yanıt oynattı.</dd></div>\n        <div><dt>Denemeler</dt><dd>Anahtar kelime araması (BM25), yoğun embedding’ler ve hibrit RRF. nDCG@10, Recall@5, MRR ve P95 gecikmeyi ölçtüm.</dd></div>",
+  "pc.kicker": "<span>02</span> Oyun araçları · yapay zekâ ajanları",
+  "pc.lead": "Oyun geliştiren yapay zekâ ajanları için bir araç takımı. Editörün gerçekten durulmasını bekliyor ve ajan devam etmeden önce değişikliğin yerine oturduğunu doğruluyor.",
+  "pc.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan/playcal\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>\n        <a class=\"btn\" href=\"https://pypi.org/project/playcal/\">PyPI</a>",
+  "pc.p1": "Oyun editöründe çalışan ajanlar sessizce hata yapıyor: derleme ya da domain reload bitmeden araç çalıştırıyor, Play Mode’da ilk karede takılıyor, açılan bir pencerenin arkasında bekliyor, prefab hiç kaydedilmemişken işi bitti diyor ya da konsolu okumak için 10 binden fazla token harcıyor. playcal tek bir döngü işletiyor: düzenle, editörün durulmasını bekle, değişikliğin oturduğunu doğrula, yalnızca değişene bak, kontrol et. Bot oyun testlerini gerçek oyuncularla da karşılaştırıyor.",
+  "pc.facts": "<div><dt>Ölçüm</dt><dd>Canlı Unity 6000.3 editörü, 3 tur, 22 Kasım 2026. Domain reload ortasında gönderilen bir yazma playcal olmadan 3 denemenin 0’ında, playcal ile 3’ünde de yerine oturdu; iki tarafta da yanlış başarı yok. Ortanca süre: playcal olmadan 1,2 sn, playcal ile 12,6 sn; aradaki fark reload’un kendisi.</dd></div>\n        <div><dt>Durum</dt><dd>Ön alfa, v0.1.0 · Apache-2.0 · PyPI’da</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">Python · MCP · Unity 6 · Godot</dd></div>",
+  "ls.kicker": "<span>03</span> C++ · deterministik çok oyunculu",
+  "ls.lead": "Simülasyonu MSVC, Apple clang ve WebAssembly’de bit bit aynı çalışan ve bunu CI’da kontrol eden bir taktik oyunu. Tarayıcıda yapay zekâya ya da bir arkadaşına karşı oynanıyor.",
+  "ls.actions": "<a class=\"btn primary\" href=\"https://rizgarozan.github.io/lockstep-tactics/\">Tarayıcıda oyna</a>\n        <a class=\"btn\" href=\"https://github.com/RizgarOzan/lockstep-tactics\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>",
+  "ls.p1": "Lockstep çok oyunculu oyunlarda her makine aynı simülasyonu kendi başına koşturur; tek bir bit kayarsa oyun ikiye bölünür. CI, x64 MSVC, arm64 Apple clang ve WebAssembly üzerinde 600 tick’lik 1.000 tohumlu maç oynatıp son hash’leri karşılaştırıyor. Hash’ler tutmazsa bir bisector ilk farklı tick’i ve alanı gösteriyor. Çevrim içi maçlar WebRTC üzerinden. Simülasyon sabit noktalı sayılar, kendi rastgele sayı üreteci ve sıralaması tanımlı veri yapıları kullanıyor. Yapay zekânın emirleri diğer oyuncularınki gibi tekrar dosyasına giriyor. CI her push’ta çalışıyor.",
+  "ls.facts": "<div><dt>Ölçüm</dt><dd>1.000 tohumlu maçın 1.000’i üç platformda da aynı hash’te bitiyor. Bisector, bilerek sokulan 100 ayrışmanın 100’ünde ilk farklı tick’i ve alanı buluyor.</dd></div>\n        <div><dt>Yapay zekâ ve hız</dt><dd>Yalnızca tamsayı kullanan yapay zekâ, rastgele oyuncuyu 1.000 maçta 998’e 2 yeniyor. Bir tick yol bulma olmadan 64–89 ns, A* ile yaklaşık 1,0 µs sürüyor.</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">C++20 · CMake · Emscripten · raylib · WebRTC · GitHub Actions</dd></div>\n        <div><dt>Ayrışma kontrolleri</dt><dd>Veri yapısı kuralı bilerek bozulduğunda gcc’de 995, tarayıcıda 996 maç ayrıştı. MSVC’de hiçbiri ayrışmadı. Hash’e size_t eklemek WebAssembly’de ilk tick’te ayrışma yaratıyor. Tarayıcıdaki görüntüleyici, her tick için hash içeren bir tekrar dosyası indirebiliyor.</dd></div>",
+  "m3.kicker": "<span>04</span> Oyun araçları",
+  "m3.lead": "Botların her seviyeyi binlerce kez oynadığı, böylece zorluğun ayarlanabilir bir sayıya dönüştüğü bir match-3 araç takımı.",
+  "m3.actions": "<a class=\"btn primary\" href=\"https://rizgarozan.github.io/match3-lab/\">Tarayıcıda oyna</a>\n        <a class=\"btn\" href=\"https://github.com/RizgarOzan/match3-lab\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>",
+  "m3.p1": "Kurallar Unity’ye hiç dokunmayan sade C#; aynı kod oyunda, testlerde ve botlarda çalışıyor. Seviyeler düz metin dosyaları. Paralel simülatör tek iş parçacığıyla aynı sonucu veriyor; komut satırında validate, sim, curve ve tune var, Unity içinde de bir seviye editörü.",
+  "m3.facts": "<div><dt>Ölçüm</dt><dd>Dizüstü bilgisayarda yaklaşık 4,3 saniyede 14.000 oyun. Seviye seviye açgözlü ve rastgele botun kazanma oranları (%): 100/70, 98/17, 91/27, 80/30, 60/9, 50/3, 74/4.</dd></div>\n        <div><dt>Hile yapan bot</dt><dd>İleriye bakarken rastgele sayı üretecini kopyalıyor ve gelecek dolumları görüyordu. Düzeltmeden sonra Hourglass %94’ten %60 civarına, Cold Storage %85’ten %50 civarına düştü.</dd></div>\n        <div><dt>Testler</dt><dd>60 çekirdek test ve 2 play-mode testi</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">C# · .NET · Unity 6 · xUnit · WebGL</dd></div>\n        <div><dt>Test seviyeleri</dt><dd>Simülatör yedi seviyenin her birinde bot başına 1.000 oyun oynatıyor. Unity’de simülatör penceresi de var.</dd></div>",
+  "ns.h2": "Bildirim servisi",
+  "ns.kicker": "<span>05</span> Backend · Go",
+  "ns.lead": "Sağlayıcı çağrıların bir kısmında hata verirken de göndermeye devam eden, Postgres kuyruğu üzerine kurulu, Go ile yazılmış bir SMS, e-posta ve push servisi.",
+  "ns.p1": "Insider One’ın Golang pozisyonu için yaptığım bir ev ödevi. Mesajlar HTTP ile geliyor ve bir Postgres kuyruğunda bekliyor; işçiler onları SELECT … FOR UPDATE SKIP LOCKED ile 30 saniyelik kiralarla alıyor, süresi dolan kiraları bir temizleyici geri açıyor. Idempotency anahtarları aynı mesajın iki kez gitmesini engelliyor; toplu istekler 1.000 mesaja kadar çıkıyor, her kanal saniyede 100 mesajla sınırlı ve öncelikler 60/30/10 bölünüyor, böylece düşük öncelikli mesajlar hiç aç kalmıyor.",
+  "ns.facts": "<div><dt>Ölçüm</dt><dd>1.000 SMS 0,1–0,2 saniyede kabul ediliyor. Sağlayıcı sağlıklıyken 1.000’inin gönderimi 10,5 saniye sürüyor; bu, hız sınırının kendisi. Sağlayıcı çağrıların %20’sine 503 dönerken de 1.000’i yaklaşık 40 saniyede gidiyor; toplam 1.252 sağlayıcı çağrısıyla.</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">Go · PostgreSQL · Docker Compose · Prometheus · OpenAPI</dd></div>",
+  "pt.kicker": "<span>06</span> Python · kendi bilgisayarında asistan",
+  "pt.lead": "Kendi bilgisayarında çalışan ve dışarıya dönük her işten önce izin isteyen kişisel bir yapay zekâ asistanı.",
+  "pt.p1": "Pentarch zaten kullandığın ajan CLI’ını (Claude Code, Gemini CLI, Codex, OpenCode) ya da yerel bir modeli çalıştırıyor ve seninle Telegram, e-posta, Discord, Slack veya Signal üzerinden konuşuyor. Hafıza tam metin aramalı düz markdown dosyalarında duruyor, sesli mesajlar senin bilgisayarında yazıya dökülüyor ve senin için rutinler çalıştırıyor.",
+  "pt.facts": "<div><dt>Güvenlik</dt><dd>Dışarıya dönük her eylem (gönderme, paylaşma, push, silme) senin Evet’e basmanı bekliyor. Anahtarlar hiçbir zaman prompt’lara ya da loglara girmiyor.</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">Python · SQLite FTS5 · Telegram</dd></div>",
+  "tmp.kicker": "<span>07</span> <span lang=\"en\">Unity</span> aracı",
+  "tmp.lead": "TextMeshPro fontlarının çizemediği karakterleri, oyuncular onları boş kutucuk olarak görmeden bulan bir Unity paketi.",
+  "tmp.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan/tmp-glyph-audit\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>\n        <a class=\"btn\" href=\"https://openupm.com/packages/com.rizgarozan.tmp-glyph-audit/\">OpenUPM</a>",
+  "tmp.p1": "Fontta karşılığı olmayan bir Türkçe ğ ya da bir satır Japonca, oyunda boş kutucuklara dönüşür. Paket bütün sahneleri, prefab’ları, oyun sırasında yüklenen metin dosyalarını ve Localization tablolarını tarıyor, TextMeshPro’nun yedek font zincirini izliyor ve eksikleri listeliyor.",
+  "tmp.facts": "<div><dt>Kullanımı</dt><dd>Bir editör penceresi ya da 0, 1 veya 2 koduyla çıkan bir CI adımı.</dd></div>\n        <div><dt>Yayın</dt><dd>OpenUPM’de · 3 sürüm · testli</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">C# · Unity 2023.2+ · TextMeshPro</dd></div>\n        <div><dt>Test ve kurulum</dt><dd>24 xUnit ve 5 EditMode testi. Paket UPM üzerinden Git adresiyle de kurulabiliyor.</dd></div>",
+  "sd.kicker": "<span>08</span> Oyun · üç kişilik ekip",
+  "sd.lead": "Restoran işletmeciliğini sıra tabanlı bir RPG’ye bağlayan, üç kişi geliştirdiğimiz bir Unity oyunu.",
+  "sd.actions": "<a class=\"btn primary\" href=\"https://drive.google.com/drive/folders/1sIkthGHMpalGORdFpKf-c-Et6PoN4gqY\">Proje klasörü (<span lang=\"en\">Google Drive</span>)</a>",
+  "sd.facts": "<div><dt>Benim payım</dt><dd>Restoran döngüsü, müşteri yapay zekâsı, QTE anları, dünya haritası ve ekibin kullandığı editör araçları.</dd></div>\n        <div><dt>Ölçek</dt><dd>273 script, 36 bin satır C#, 225 editör testi (Ekim 2026)</dd></div>\n        <div><dt>Durum</dt><dd>Prototip bir yayıncıya gitti. Kod kapalı.</dd></div>\n        <div><dt>Ekip ve demo</dt><dd>Dövüş ve oyuncu karakteri ekip arkadaşlarımın işi. Steam Next Fest için demo hazırlıyoruz. Unity 6, 2D URP ve 2.5D piksel sanat.</dd></div>",
+  "bd.kicker": "<span>09</span> Oyun · ders projesi",
+  "bd.lead": "Hacettepe’de ekipçe yaptığımız eğitsel bir dedektif oyunu.",
+  "bd.actions": "<a class=\"btn primary\" href=\"https://rizgarozan.itch.io/bilim-dedektifi\"><span lang=\"en\">itch.io</span>’da ücretsiz</a>",
+  "ce.kicker": "<span>10</span> Web · İlkhan Arda Akmaca ile",
+  "ce.lead": "Her öğrenciye göre şekillenen, matematik odaklı bir çalışma platformu.",
+  "ce.actions": "<a class=\"btn primary\" href=\"https://github.com/ilkhanarda/Code-Enigma\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>",
+  "ce.p1": "Arayüz tarafındayım: kişisel panel, öğrencinin kendini akranlarıyla karşılaştırdığı grafikler, filtreler ve ayar ekranları.",
+  "ce.facts": "<div><dt>Kullandıklarım</dt><dd class=\"stack\">React 19 · Vite · Tailwind CSS 4 · GSAP</dd></div>\n        <div><dt>Bölümler</dt><dd>Kişisel panel, değerlendirme testleri ve video dersleri.</dd></div>",
+  "anvil.kicker": "Demirhane · örste",
+  "anvil.h2": "Örsteki iş",
+  "anvil.lead": "Üzerinde çalıştığım kişisel bir proje.",
+  "anvil.p1": "Çekiç Ankara saatime göre iniyor. Okuldaysam ya da uyuyorsam örsün üstünde bekliyor.",
+  "oss.kicker": "Demirhane · açık kaynak",
+  "oss.h2": "Açık kaynak katkıları",
+  "oss.lead": "Kullandığım ama sahibi olmadığım projelere gönderdiğim, sahiplerinin birleştirdiği düzeltmeler.",
+  "oss.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan\"><span lang=\"en\">GitHub</span> profilinde gör</a>",
+  "oss.p1": "En büyük paylar mteb (23) ve kornia’da (18). kornia’daki her PR, sayısal kodda yeniden ürettiğim bir hatayla başladı (float16’da NaN, dejenere polinom kökleri) ve bir regresyon testiyle gitti.",
+  "oss.stats": "<span><b>167</b> birleşen PR</span><span><b>44</b> proje</span><span><b>10</b> açık PR</span>",
+  "oss.more": "…ve 32 proje daha.",
+  "about.kicker": "Hakkımda",
+  "about.lead": "Parçaların buluştuğu yerleri seviyorum: bir oyun mekaniği, altındaki veri modeli, üstündeki arayüz.",
+  "about.p1": "Ankara’da, Hacettepe Üniversitesi’nde son sınıftayım ve Haziran 2027’de mezun oluyorum. Avrupa’da ya da Türkiye’de oyun ve araç programlama, backend veya LLM değerlendirme alanlarında staj ve yeni mezun pozisyonları arıyorum. Bir şeyin çalıştığını söylemeden önce ölçmeyi alışkanlık edindim. Yurtta yaklaşık 25 KB/s’lik bir bağlantıyla yaşıyorum; bu site de bu yüzden böyle bir hatta açılacak şekilde yapıldı.",
+  "about.facts": "<div><dt>Deneyim</dt><dd>Yazılım Mühendisliği Stajyeri, Barko Elektronik, Ankara, Temmuz ve Ağustos 2026. Bir stajyer arkadaşımla şirketin kendi donanımında tamamen yerel çalışan bir LLM altyapısı kurduk: her kullanım alanı için 7 açık ağırlıklı modeli karşılaştırdık ve şirket geneline bir asistan açtık (Open WebUI, LDAP ile giriş). Oracle verisini canlı Power BI panolarına taşıyan, Docker’da çalışan FastAPI servisleri yazdık; elle hazırlanan raporların yerini aldılar. Departmanların web uygulamalarını da Active Directory (LDAP) üzerinde, rol tabanlı erişimli tek bir iç portalda birleştirdik.</dd></div>\n        <div><dt>Derece</dt><dd>Apart Research Swarm Alignment hackathonu, Kasım 2026: “The Aggregate Gap: Supervising a Swarm That Spends Money, Measured in Cents” başlıklı çalışma ilk %25’e girdi.</dd></div>\n        <div><dt>Eğitim</dt><dd>Hacettepe Üniversitesi, Bilgisayar ve Öğretim Teknolojileri Eğitimi (lisans), Haziran 2027’de mezun.</dd></div>\n        <div><dt>Diğer</dt><dd>Albedo: Ay yüzeyine düşen güneş ışığından saati okuyan NASA Space Apps 2026 projesi (three.js, LOLA yükseklik verisi).</dd></div>\n        <div><dt>Diller</dt><dd>Türkçe (ana dil), İngilizce (B2)</dd></div>\n        <div><dt>Kullandıklarım</dt><dd class=\"stack\">C# · C++ · Python · Go · Unity · Godot · FastAPI · PostgreSQL · Docker</dd></div>\n        <div><dt>Yazılar</dt><dd><a href=\"#/yazilar\">Ölçüp yazdığım iki yazı</a></dd></div>\n        <div><dt>İletişim</dt><dd><a href=\"mailto:rizgarozan7@gmail.com\">rizgarozan7@gmail.com</a> · <a href=\"https://github.com/RizgarOzan\" lang=\"en\">GitHub</a> · <a href=\"https://www.linkedin.com/in/rizgarozan/\" lang=\"en\">LinkedIn</a></dd></div>\n        <div><dt>İlgi alanlarım</dt><dd>Türkçe arama ve RAG, oyun tasarımı ve arayüzler. React, JavaScript, Tailwind CSS ve Git de kullanıyorum.</dd></div>",
+  "writing.kicker": "Yazılar",
+  "writing.h2": "Ölçüp yazdıklarım",
+  "writing.lead": "Projelerimde ölçtüğüm şeyler üzerine daha uzun notlar.",
+  "credits.fine": "Silahlar, hayranların Sketchfab’de paylaştığı modeller; yazarlarının Creative Commons lisanslarıyla kullanıyorum. Tasarımlar ve isimler ilgili oyunlara ve yayıncılarına ait, site ticari değil. Dokular Poly Haven’dan (CC0). Ses kaynakları <a href=\"assets/audio/CREDITS.txt\">ayrıca listelendi</a>. Yazı tipleri Cormorant Garamond, EB Garamond ve IBM Plex Mono (SIL Open Font License). Sahne three.js ve GSAP ile çalışıyor.",
+  "bd.facts": "<div><dt>Yayın</dt><dd>Gizemli bir ölümü araştıran dedektifin kısa macerası. Windows için indirilebilir.</dd></div>",
+  "sd.p1": "Takıntılı, şiddete meyilli bir şef dost canlısı yaratıkları avlıyor; onları öldürmek ya da bağışlamak oyuncunun kararı. Toplanan malzemelerle yemek pişiriyor, müşteri ağırlıyor ve şüpheyi üstüne çekmemeye çalışıyor. Her gün av, mutfak ve servis arasında dönüyor.",
+  "ns.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan/insider-notification\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>",
+  "pt.actions": "<a class=\"btn primary\" href=\"https://github.com/RizgarOzan/pentarch\">Kodu <span lang=\"en\">GitHub</span>’da gör</a>",
+  "about.email": "E-posta gönder",
+  "oss.repos": "<li><b>mteb</b><span>23 PR</span><em lang=\"tr\">Embedding benchmark’ı; Türkçe arama görevim de içinde</em></li>\n        <li><b>kornia</b><span>18 PR</span><em lang=\"tr\">Bilgisayarlı görü; polinom çözücülerde ve geometride sayısal uç durumlar</em></li>\n        <li><b>snapclaim</b><span>13 PR</span></li>\n        <li><b>docling</b><span>9 PR</span><em lang=\"tr\">Belge dönüştürme; OCR modeli indirme, AFP ve EBCDIC biçimleri</em></li>\n        <li><b>unity-mcp</b><span>9 PR</span><em lang=\"tr\">Unity editörünü yapay zekâ ajanlarına bağlıyor</em></li>\n        <li><b>LightRAG</b><span>7 PR</span><em lang=\"tr\">RAG çatısı; metin ayrıştırma ve Markdown düzeltmeleri</em></li>\n        <li><b>mozilla/ai-dev</b><span>6 PR</span></li>\n        <li><b>module-replacements</b><span>6 PR</span></li>\n        <li><b>telegram-mcp</b><span>6 PR</span></li>\n        <li><b>browser-compat-data</b><span>5 PR</span></li>\n        <li><b>mteb/results</b><span>5 PR</span></li>\n        <li><b>sentence-transformers</b><span>4 PR</span></li>",
+  "writing.writings": "<li><a href=\"yazilar/msvc-unordered-map.html\"><time datetime=\"2026-10-12\">12 Ekim 2026</time><b>MSVC’de çalışıyordu</b><span>C++ simülasyonumu hangi derleyicilerin fark edeceğini görmek için bilerek yanlış derledim. MSVC fark etmedi; gcc ve tarayıcı sürümü etti. Veri yapısı hatası gcc’de 881, tarayıcıda 860 maçı bozdu. Float üç derleyicide aynıydı; tek bir derleyici bayrağı 12 maçı kaydırdı.</span></a></li>\n        <li><a href=\"yazilar/turkce-bm25.html\"><time datetime=\"2026-09-19\">19 Eylül 2026</time><b>Türkçede BM25’i yenen model</b><span>Türkçe aramada klasik kelime eşleştirmeyi (BM25) bir yapay zekâ modelinin geçip geçemediğine 58 soruluk test setimle baktım. Küçük çok dilli model geçemedi, arama için eğitilmiş model geçti.</span></a></li>",
+  "nav.list": "Liste",
+  "nav.sound": "Ses açık",
 };
 
 // Strings built in JS, by their Turkish text.
 const UI = {
   'Ses açık': 'Sound on', 'Ses kapalı': 'Sound off', Liste: 'List', Sahne: 'Scene',
-  Demirhane: 'Forge', 'Demirhane’ye in': 'Go down to the forge', 'Rafta, sahibini bekliyor': 'On the rack, waiting for a project',
+  Demirhane: 'Forge', 'Demirhane’ye in': 'Go down to the forge', 'Rafta, yedek': 'Spare, on the rack',
   'Şu an örste': 'On the anvil now', 'Açık kaynak': 'Open source', 'Örsteki iş': 'On the anvil',
   Proje: 'Project', Hakkımda: 'About', Sayfa: 'Page', Yazılar: 'Writing', Yazı: 'Post',
   'Sahne görünümü': 'Scene view', 'Liste görünümü': 'List view', Görünüm: 'View',
   'Sesi kapat': 'Mute', 'Sesi aç': 'Turn sound on', Ses: 'Sound',
   'E-postayı kopyala': 'Copy email', Kopyalandı: 'Copied', Kaynaklar: 'Credits', Bulunamadı: 'Nothing found',
-  'CV’yi indir': 'Download CV', English: 'Türkçe', Dil: 'Language',
+  'Projeler': 'Projects', 'Önceki': 'Earlier', 'Menü': 'More',
+  'Hangi proje?': 'Which project?', 'Listenin tamamını aç': 'Open the full list',
+  'Bildirim servisi': 'Notification service', 'CV’yi aç': 'Open CV', English: 'Türkçe', Dil: 'Language',
 };
 
 const META = {
-  tr: {
-    description: 'Rızgar Ozan oyunlar, Unity araçları ve Türkçe yapay zekâ arama sistemleri geliştiriyor. Ankara.',
-    og: 'Ölçüm sistemleri kuruyorum: Türkçe retrieval değerlendirmeleri ve oyun araçları. Ankara.',
-    alt: 'Ay ışığında toprağa saplanmış kılıçlar ve arkada yıkık bir krallık',
-    locale: ['tr_TR', 'en_US'], toggle: 'Switch to English',
-  },
   en: {
-    description: 'Rızgar Ozan builds games, Unity tools and AI search systems for Turkish. Ankara.',
-    og: 'I build measurement systems: Turkish retrieval evaluations and game tools. Ankara.',
-    alt: 'Swords stuck in the ground under the moon, with a ruined kingdom behind them',
-    locale: ['en_US', 'tr_TR'], toggle: 'Türkçeye geç',
+    "title": "Rızgar Ozan · game tools, backend, LLM evaluation",
+    "description": "Rızgar Ozan builds game tools, backend services and LLM evaluations. 167 merged pull requests in 44 open-source repositories. Ankara, graduating June 2027.",
+    "og": "A moonlit field of swords, each one a project: game tools, backend services, LLM evaluation.",
+    "alt": "Swords stuck in the ground under the moon, with a ruined kingdom behind them",
+    "locale": ["en_US", "tr_TR"],
+    "toggle": "Türkçeye geç",
+  },
+  tr: {
+    "title": "Rızgar Ozan · oyun araçları, backend, LLM değerlendirme",
+    "description": "Rızgar Ozan oyun araçları, backend servisleri ve LLM değerlendirmeleri geliştiriyor. 44 açık kaynak projede 167 birleşen PR. Ankara, Haziran 2027’de mezun.",
+    "og": "Ay ışığında bir kılıç tarlası; her kılıç bir proje: oyun araçları, backend servisleri, LLM değerlendirme.",
+    "alt": "Ay ışığında toprağa saplanmış kılıçlar ve arkada yıkık bir krallık",
+    "locale": ["tr_TR", "en_US"],
+    "toggle": "Switch to English",
   },
 };
 
-export let lang = 'tr';
-export const t = (s) => (lang === 'en' && UI[s]) || s;
+export let lang = 'en';
+export const t = (s) => lang === 'tr' ? s : UI[s] || s;
 
-// The Turkish originals, taken before anything else touches the page (ui.js adds small caps afterwards).
+// The English originals, taken before anything else touches the page (ui.js adds small caps afterwards).
 const html = new Map();
 const attrs = new Map();
 const nodes = [...document.querySelectorAll('[data-i18n]')];
@@ -169,47 +158,51 @@ const attrNodes = [...document.querySelectorAll('[data-i18n-attr]')].map((el) =>
 });
 
 function apply(next) {
-  const en = next === 'en';
+  const tr = next === 'tr';
   nodes.forEach((el) => {
-    const v = en ? EN[el.dataset.i18n] : html.get(el);
+    const v = tr ? TR[el.dataset.i18n] : html.get(el);
     if (v != null && el.innerHTML !== v) el.innerHTML = v;
   });
   attrNodes.forEach(([el, pairs]) => pairs.forEach(([a, k]) => {
-    const v = en ? EN[k] : attrs.get(el)[a];
+    const v = tr ? TR[k] : attrs.get(el)[a];
     if (v != null) el.setAttribute(a, v);
   }));
   document.documentElement.lang = next;
   const m = META[next];
   const set = (sel, v) => document.querySelector(sel)?.setAttribute('content', v);
+  document.title = m.title;
+  set('meta[property="og:title"]', m.title);
+  set('meta[property="og:url"]', `https://rizgarozan.github.io/${tr ? '?lang=tr' : ''}`);
   set('meta[name="description"]', m.description);
   set('meta[property="og:description"]', m.og);
   set('meta[property="og:image:alt"]', m.alt);
   set('meta[property="og:locale"]', m.locale[0]);
   set('meta[property="og:locale:alternate"]', m.locale[1]);
-  document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://rizgarozan.github.io/${en ? '?lang=en' : ''}`);
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://rizgarozan.github.io/${tr ? '?lang=tr' : ''}`);
   const b = document.querySelector('[data-lang-toggle]');
-  if (b) { b.setAttribute('aria-label', m.toggle); b.lang = en ? 'tr' : 'en'; }
+  if (b) { b.setAttribute('aria-label', `EN|TR · ${m.toggle}`); b.lang = tr ? 'en' : 'tr'; }
 }
 
 export function setLang(next) {
-  if (next !== 'en') next = 'tr';
+  if (next !== 'tr') next = 'en';
   if (next === lang) return;
   lang = next;
   apply(next);
   try { localStorage.setItem(STORE, next); } catch { /* storage blocked: the link still carries it */ }
-  // linkable: ?lang=en (Turkish is the plain address); the hash route stays as it is
+  // linkable: ?lang=tr (English is the plain address); the hash route stays as it is
   const u = new URL(location.href);
-  if (next === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang');
+  if (next === 'tr') u.searchParams.set('lang', 'tr'); else u.searchParams.delete('lang');
   history.replaceState(history.state, '', u.pathname + u.search + u.hash);
   document.dispatchEvent(new CustomEvent('rz:lang', { detail: next }));
 }
 
 export const toggleLang = () => setLang(lang === 'en' ? 'tr' : 'en');
 
-// First choice: the link, then what this visitor picked last time, then Turkish.
+// First choice: the link, then what this visitor picked last time, then English.
 const asked = new URLSearchParams(location.search).get('lang');
 let start = asked === 'en' || asked === 'tr' ? asked : null;
-if (!start) { try { start = localStorage.getItem(STORE) === 'en' ? 'en' : 'tr'; } catch { start = 'tr'; } }
-if (start === 'en') { lang = 'en'; apply('en'); } else apply('tr');
-if (asked) { try { localStorage.setItem(STORE, start); } catch { /* not remembered */ } }
+if (!start) { try { start = localStorage.getItem(STORE) === 'tr' ? 'tr' : 'en'; } catch { start = 'en'; } }
+lang = start;
+apply(start);
+if (asked === 'tr' || asked === 'en') { try { localStorage.setItem(STORE, start); } catch { /* not remembered */ } }
 document.querySelector('[data-lang-toggle]')?.addEventListener('click', toggleLang);

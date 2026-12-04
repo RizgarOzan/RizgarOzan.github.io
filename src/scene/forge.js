@@ -239,12 +239,12 @@ async function boardCanvas(c, mood) {
   const serif = css.getPropertyValue('--serif').trim() || 'Georgia, serif';
   const sans = css.getPropertyValue('--sans').trim() || 'Georgia, serif';
   const lead = (document.querySelector('#gizli .lead')?.textContent || '').replace(/\s+/g, ' ').trim();
-  const lang = document.documentElement.lang === 'en' ? 'en' : 'tr';
+  const lang = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const [now, anvil] = lang === 'en' ? ['NOW', 'ON THE ANVIL'] : ['ŞU AN', 'ÖRSTE'];
   // load the exact faces drawn below, for the exact text (Turkish letters live in the latin-ext files)
   try {
     await Promise.all([
-      document.fonts.load(`500 66px ${serif}`, `${now} ${anvil}`),
+      document.fonts.load(`600 66px ${serif}`, `${now} ${anvil}`),
       document.fonts.load(`400 104px ${sans}`, mood.text),
       document.fonts.load(`italic 400 100px ${sans}`, lead),
     ]);
@@ -290,7 +290,7 @@ async function boardCanvas(c, mood) {
     }
   };
   const label = (text, y) => {
-    x.font = `500 66px ${serif}`;
+    x.font = `600 66px ${serif}`;
     x.letterSpacing = '12px';
     chalk(text, y, 0.62);
     x.letterSpacing = '0px';
@@ -520,7 +520,11 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
     const axe = mod.build();
     logSlot.getWorldQuaternion(axe.quaternion);
     logSlot.getWorldPosition(axe.position).addScaledVector(V(0, 1, 0).applyQuaternion(axe.quaternion), -0.02);
-    axe.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.envMapIntensity = 2.2; } });
+    axe.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.material.envMapIntensity = 2.2;
+    });
     parent.add(axe);
   }
   // whatever is already downloaded goes up with the room; the rest comes later

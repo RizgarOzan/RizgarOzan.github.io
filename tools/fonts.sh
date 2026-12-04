@@ -1,15 +1,17 @@
 #!/bin/sh
-# Subsets the site's four web fonts (Google Fonts TTFs, OFL) to the characters the pages use
-# and writes them as WOFF2 into assets/fonts/. Needs Python with fonttools and brotli:
-#   pip install fonttools brotli
-# Usage: sh tools/fonts.sh <CormorantGaramond-Medium.ttf> <EBGaramond-Italic.ttf> <EBGaramond-Regular.ttf> <EBGaramond-Medium.ttf>
-# Latin + Latin Extended-A (Turkish), general punctuation, arrows (the UI's ↑ ↓), ₺, ™.
-# Only kerning and standard ligatures are kept: small caps are set by hand (ui.js smallCaps).
+# Subset four OFL web fonts to Latin, Turkish and the punctuation used on the site.
+# Requires fonttools and brotli. Instantiate variable fonts before subsetting.
+# Usage: sh tools/fonts.sh <CormorantGaramond-600.ttf> <EBGaramond-Italic-400.ttf> <EBGaramond-400.ttf> <IBMPlexMono-Medium.ttf>
 set -e
 cd "$(dirname "$0")/.."
-UNI='U+0000-017F,U+2010-2027,U+2030-203A,U+2190-2193,U+20BA,U+2122'
-sub() { pyftsubset "$1" --output-file="assets/fonts/$2.woff2" --flavor=woff2 --unicodes="$UNI" --layout-features='kern,liga,ccmp,locl' --no-hinting --desubroutinize; echo "$2: $(wc -c < "assets/fonts/$2.woff2") bytes"; }
-sub "$1" cormorant-500
+UNI='U+0020-007E,U+00A0-00FF,U+011E-011F,U+0130-0131,U+015E-015F,U+2013,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032,U+2190-2193,U+2318,U+20BA'
+sub() {
+  out="assets/fonts/$2.woff2"
+  pyftsubset "$1" --output-file="$out" --flavor=woff2 --unicodes="$UNI" \
+    --layout-features='kern,liga,ccmp,locl,lnum,onum,tnum,pnum' --no-hinting --desubroutinize
+  echo "$2: $(wc -c < "$out") bytes"
+}
+sub "$1" cormorant-600
 sub "$2" ebgaramond-400i
 sub "$3" ebgaramond-400
-sub "$4" ebgaramond-500
+sub "$4" plexmono-500

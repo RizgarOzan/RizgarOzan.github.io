@@ -51,11 +51,19 @@ function heightOf(obj) {
   return { min: b.min.y, max: b.max.y, width: b.max.x - b.min.x };
 }
 
-// assets/weapons/<id>.glb; rejects when the file is missing (callers decide what stands in).
-export async function loadWeapon(id, priority) {
-  const gltf = await loadGLB(`assets/weapons/${id}.glb`, priority);
-  gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return { build: () => gltf.scene.clone(true), update: null };
+// Share decoded light models with the forge. Callers still build their own scene clones.
+const weaponModels = new Map();
+export function loadWeapon(id, priority) {
+  if (!weaponModels.has(id)) {
+    weaponModels.set(id, loadGLB(`assets/weapons/${id}.glb`, priority).then((gltf) => {
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      return { build: () => gltf.scene.clone(true), update: null };
+    }).catch((error) => {
+      weaponModels.delete(id);
+      throw error;
+    }));
+  }
+  return weaponModels.get(id);
 }
 
 const deg = THREE.MathUtils.degToRad;
@@ -339,13 +347,16 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     // It hangs outside root: root hides when faded, and a hidden light changes the
     // light count, which recompiles every lit shader. It dims instead.
     // Desaturated, so dark steel keeps its own colour and only takes a hint of the accent.
-    const lightCol = new THREE.Color(entry.accent);
-    const hsl = lightCol.getHSL({});
-    lightCol.setHSL(hsl.h, hsl.s * 0.3, Math.max(hsl.l, 0.6));
-    const light = new THREE.PointLight(lightCol, 0, 1.4, 2);
-    root.updateMatrixWorld();
-    light.position.set(0, 0.75, 0.45).applyMatrix4(root.matrixWorld);
-    outdoor.add(light);
+    let light = null;
+    if (entry.light !== false) {
+      const lightCol = new THREE.Color(entry.accent);
+      const hsl = lightCol.getHSL({});
+      lightCol.setHSL(hsl.h, hsl.s * 0.3, Math.max(hsl.l, 0.6));
+      light = new THREE.PointLight(lightCol, 0, 1.4, 2);
+      root.updateMatrixWorld();
+      light.position.set(0, 0.75, 0.45).applyMatrix4(root.matrixWorld);
+      outdoor.add(light);
+    }
     outdoor.add(root);
 
     let planted;
@@ -389,6 +400,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const own = (m) => {
       if (!clones.has(m)) {
         const c = m.clone();
+        if (entry.tint && c.color) c.color.multiply(new THREE.Color(entry.tint));
         if (c.isMeshStandardMaterial) patchBlade(c, bladeU);
         // r170 only applies envMapIntensity to a material's own envMap, so the
         // dark-blade boost needs the scene's reflection map set on the material
@@ -498,12 +510,23 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   const rig = { pos: INTRO.pos.clone(), look: INTRO.look.clone(), shiftX: 0, shiftY: 0, shake: 0 };
   const isPortrait = () => window.innerWidth < window.innerHeight * 0.9;
 
-  // Landscape sees the whole field; portrait is a carousel that frames one slot, held a
-  // little high so its foot clears the hint, the contact icons and the bar at the bottom.
+  let insets = { top: 0, bottom: 0, sheet: 0 };
+  const portraitShift = (bottom) => (window.innerHeight - insets.top - (bottom || window.innerHeight)) / (2 * window.innerHeight);
+
+  // Landscape sees the whole field; portrait fits the selected slot between the header and bar.
   function homePose(i) {
     if (!isPortrait()) return HOME;
-    const P = slots[Math.max(i, 0)].root.position;
-    return { pos: new THREE.Vector3(P.x * 0.9, 1.25, P.z + 5.2), look: new THREE.Vector3(P.x, 0.82, P.z - 0.4) };
+    const s = slots[Math.max(i, 0)];
+    const P = s.root.position;
+    const center = (s.top + 0.25) / 2;
+    const available = Math.max(window.innerHeight * 0.25, (insets.bottom || window.innerHeight) - insets.top - 48);
+    const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const distance = Math.max(5.2, (s.top + 0.25) * window.innerHeight / (available * 2 * halfFov));
+    return {
+      pos: new THREE.Vector3(P.x * 0.9, center + 0.42, P.z + distance),
+      look: new THREE.Vector3(P.x, center, P.z),
+      shiftY: portraitShift(insets.bottom),
+    };
   }
 
   function moveRig(pose, duration, ease = 'power3.inOut') {
@@ -511,6 +534,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const tl = gsap.timeline();
     tl.to(rig.pos, { x: pose.pos.x, y: pose.pos.y, z: pose.pos.z, duration, ease }, 0)
       .to(rig.look, { x: pose.look.x, y: pose.look.y, z: pose.look.z, duration, ease }, 0);
+    if (pose.shiftX === undefined) tl.to(rig, { shiftX: 0, shiftY: pose.shiftY || 0, duration, ease }, 0);
     return tl;
   }
   const parallax = { x: new Spring(0, 30), y: new Spring(0, 30), on: 1 };
@@ -522,7 +546,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const h = topY - bottom;
     const cy = bottom + h / 2;
     const portrait = window.innerWidth < window.innerHeight * 0.9;
-    const fit = portrait ? 0.42 : 0.8;
+    const fit = portrait ? Math.max(0.15, Math.min(0.42, (insets.sheet - insets.top - 24) / window.innerHeight)) : 0.8;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     let d = h / (fit * 2 * half);
     if (portrait) d = Math.max(d, 0.5 / (0.8 * 2 * half * camera.aspect));
@@ -536,7 +560,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       pos: new THREE.Vector3(P.x + F.x * d, cy + h * 0.04, P.z + F.z * d),
       look: new THREE.Vector3(P.x, cy, P.z),
       shiftX: portrait ? 0 : 0.2,
-      shiftY: portrait ? 0.27 : 0, // portrait: weapon sits above the bottom sheet
+      shiftY: portrait ? portraitShift(insets.sheet) : 0,
     };
   }
 
@@ -639,7 +663,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const tl = gsap.timeline();
     tl.to(rig.pos, { x: pose.pos.x, y: pose.pos.y, z: pose.pos.z, duration: dur, ease: 'power3.inOut' }, 0)
       .to(rig.look, { x: pose.look.x, y: pose.look.y, z: pose.look.z, duration: dur, ease: 'power3.inOut' }, 0)
-      .to(rig, { shiftX: name ? (isPortrait() ? 0 : 0.2) : 0, shiftY: name && isPortrait() ? 0.27 : 0, duration: dur, ease: 'power3.inOut' }, 0);
+      .to(rig, { shiftX: name ? (isPortrait() ? 0 : 0.2) : 0, shiftY: name && isPortrait() ? portraitShift(insets.sheet) : 0, duration: dur, ease: 'power3.inOut' }, 0);
     if (name) {
       const idx = entries.findIndex((e) => e.station === name);
       tl.add(() => onOpened?.(idx), reducedMotion ? 0.2 : 0.6);
@@ -725,7 +749,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const t0 = reducedMotion ? 0 : 0.15;
     tl.to(rig.pos, { x: home.pos.x, y: home.pos.y, z: home.pos.z, duration: dur, ease: 'power3.inOut' }, t0)
       .to(rig.look, { x: home.look.x, y: home.look.y, z: home.look.z, duration: dur, ease: 'power3.inOut' }, t0)
-      .to(rig, { shiftX: 0, shiftY: 0, duration: dur, ease: 'power3.inOut' }, t0)
+      .to(rig, { shiftX: 0, shiftY: home.shiftY || 0, duration: dur, ease: 'power3.inOut' }, t0)
       .to(s.c, { spin: 0, drag: 0, duration: reducedMotion ? 0.4 : 0.9, ease: 'power2.inOut' }, reducedMotion ? 0 : 0.1);
     if (reducedMotion) {
       tl.to(s.c, { straight: 0, raise: 0, duration: 0.42, ease: 'power2.in' }, 0.05)
@@ -761,7 +785,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       },
     });
     slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, 0.6 + k * 0.12));
-    return run(tl).then(() => { state = 'home'; settle(); });
+    return run(tl).then(() => { state = 'home'; if (isPortrait()) relayout(); settle(); });
   }
 
   // Portrait: bring a slot into frame without opening it.
@@ -772,10 +796,11 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
   // The window changed shape (a phone turned): frame whatever is in view again. While a
   // move is under way it waits for the move to end (update() calls it then).
-  function relayout() {
+  function relayout(next = insets) {
+    insets = next;
     if (busy || !(state === 'home' || state === 'open' || state === 'forge')) { relayoutQueued = true; return; }
     if (state === 'forge' && typeof at === 'string') { const target = at; at = null; request(target); return; }
-    if (state === 'home') moveRig(homePose(hovered), 0.6);
+    if (state === 'home') moveRig(homePose(hovered), reducedMotion ? 0 : 0.6);
     else if (state === 'open' && current >= 0) {
       // e.g. a phone turned while a weapon is open: frame it again for the new shape
       const pose = inspectPose(slots[current]);
@@ -850,7 +875,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       const hv = s.hover.v;
       const dimmed = current >= 0 && !isCur ? 0.25 : 1;
       const vis = Math.max(s.fade.v, 0) * s.appear.v;
-      s.light.intensity = (0.25 + hv * 0.6 + (isCur ? 0.2 : 0)) * s.glow.v * dimmed * vis;
+      if (s.light) s.light.intensity = (0.25 + hv * 0.6 + (isCur ? 0.2 : 0)) * s.glow.v * dimmed * vis;
       s.ring.material.uniforms.uA.value = hv * 0.18 * s.glow.v * vis;
 
       // glint: one sweep up the blade each time the hover starts (still light
@@ -944,9 +969,9 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   }
 
   // Screen position of a slot's label anchor (above the tallest blade).
-  function screenPos(i) {
+  function screenPos(i, base = false) {
     const s = slots[i];
-    tmp.set(0, s.top + 0.25, 0);
+    tmp.set(0, base ? 0 : s.top + 0.25, 0);
     s.root.localToWorld(tmp);
     tmp.project(camera);
     return { x: (tmp.x + 1) / 2 * window.innerWidth, y: (1 - tmp.y) / 2 * window.innerHeight, visible: tmp.z < 1 };
