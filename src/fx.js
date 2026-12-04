@@ -113,38 +113,41 @@ export function countStats(entry) {
   return () => cleanup.forEach((finish) => finish());
 }
 
+// Sparks and magnetic links (src/motion/, ported from React Bits, see CREDITS.md) are a
+// desktop extra: their code is fetched on the first mouse move, never for touch or
+// reduced motion, so the first view does not carry it.
+let pointerFx = null;
 export function initPointerEffects() {
-  const cv = document.querySelector('.q-cv');
-  let active;
-  let frame = 0;
-  let x, y;
-  function reset() {
-    active?.style.removeProperty('--shift-x');
-    active?.style.removeProperty('--shift-y');
-    active = null;
-  }
-  function update() {
-    frame = 0;
-    if (!fine.matches || reduced.matches) { reset(); return; }
-    const button = document.querySelector('body.is-open .entry.is-active .btn.primary');
-    const next = [cv, button].find((candidate) => {
-      if (!candidate) return false;
-      const box = candidate.getBoundingClientRect();
-      return box.width && Math.hypot(x - box.left - box.width / 2, y - box.top - box.height / 2) <= 60;
-    });
-    if (next !== active) reset();
-    if (!next) return;
-    active = next;
-    const box = next.getBoundingClientRect();
-    next.style.setProperty('--shift-x', `${(x - box.left - box.width / 2) / 15}px`);
-    next.style.setProperty('--shift-y', `${(y - box.top - box.height / 2) / 15}px`);
-  }
-  window.addEventListener('pointermove', (event) => {
-    if (!fine.matches || reduced.matches) return;
-    x = event.clientX;
-    y = event.clientY;
-    if (!frame) frame = requestAnimationFrame(update);
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', reset);
-  reduced.addEventListener('change', reset);
+  const load = (event) => {
+    if (event.pointerType !== 'mouse' || !fine.matches || reduced.matches) return;
+    window.removeEventListener('pointermove', load);
+    import('./motion/pointer.js')
+      .then((m) => { pointerFx = m.start(); })
+      .catch((err) => console.warn('pointer effects skipped', err));
+  };
+  window.addEventListener('pointermove', load, { passive: true });
+  reduced.addEventListener('change', () => { if (reduced.matches) pointerFx?.reset(); });
+}
+
+// A click (not a drag) on the scene: a small burst of gold sparks where it landed.
+export function spark(x, y) {
+  if (fine.matches && !reduced.matches) pointerFx?.spark(x, y);
+}
+
+// Panel prose rises line by line (React Bits SplitText on GSAP SplitText, src/motion/lines.js).
+// Its code comes after the intro, on an idle moment; until it is in, the blocks use the
+// plain CSS entrance (.ln), so nothing ever waits for it.
+let lines = null;
+let linesLoading = null;
+export function preloadLines() {
+  if (reduced.matches || linesLoading) return linesLoading;
+  linesLoading = import('./motion/lines.js')
+    .then((m) => { lines = m; })
+    .catch((err) => { console.warn('line reveal skipped', err); });
+  return linesLoading;
+}
+export function riseLines(blocks) {
+  if (reduced.matches) return null;
+  if (!lines) { preloadLines(); return null; }
+  return lines.riseLines(gsap, blocks);
 }

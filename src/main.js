@@ -6,6 +6,7 @@ import * as ui from './ui.js';
 import { createAudio } from './audio.js';
 import { localNow, daylight } from './clock.js';
 import { linkSpeed } from './scene/loader.js';
+import { spark } from './fx.js';
 
 const body = document.body;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,6 +71,7 @@ async function start() {
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
     if (moved > 6) return;
+    if (e.pointerType === 'mouse') spark(e.clientX, e.clientY);
     if (field.state === 'forge' && forge) {
       field.pointerMove(e.clientX, e.clientY);
       const i = forge.pick(field.ndc);

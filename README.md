@@ -87,3 +87,10 @@ non-commercial. Ground and stone textures from [Poly Haven](https://polyhaven.co
 `assets/textures/CREDITS.txt`). Sound recordings are listed in `assets/audio/CREDITS.txt`. Fonts:
 Cormorant Garamond, EB Garamond and IBM Plex Mono (SIL Open Font License). three.js (MIT) and GSAP (GreenSock
 standard license) are vendored in `vendor/`.
+
+**Animation credits.** The click sparks, the magnetic header links and the panel text rising
+line by line are ported from [React Bits](https://github.com/DavidHDev/react-bits) (David Haz,
+MIT + Commons Clause), the last one on GSAP's SplitText. The underline on the project bar comes
+from Codrops' [Line Hover Styles](https://github.com/codrops/LineHoverStyles) (MIT). Sources,
+what was changed and what was left out are in [CREDITS.md](CREDITS.md); license texts are in
+`LICENSES/`.

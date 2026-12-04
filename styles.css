@@ -78,6 +78,7 @@ html:has(body:not(.is-list):not(.no-webgl)), body:not(.is-list):not(.no-webgl) {
   .top { padding-left: 22px; }
   .top-nav { gap: 0; }
   .top-nav .link { padding-inline: 6px; white-space: nowrap; }
+  .top-nav .link::before { left: 6px !important; right: 6px !important; }
   .top-nav kbd { display: none; }
   .brand-status { display: none; }
 }
@@ -145,13 +146,30 @@ body.is-below:not(.is-open):not(.is-list):not(.no-webgl) .up { opacity: 1; visib
 }
 .index button .n { font: small-caps 500 11px/1.2 var(--mono); letter-spacing: 0.12em; }
 .index button .l { white-space: nowrap; font: 400 15px/1 var(--sans); letter-spacing: 0.01em; }
+/* The underline draws in from the left and leaves to the right: Codrops "Line Hover Styles",
+   link--metis (MIT, https://github.com/codrops/LineHoverStyles, see CREDITS.md), same 0.3 s
+   transition and origin swap as the source; the line keeps each sword's own colour. */
 .index button::after {
   content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1px;
-  background: var(--c, var(--bone)); transform: scaleX(0); transform-origin: left;
-  transition: transform 0.45s var(--ease);
+  background: var(--c, var(--bone));
+  transform-origin: 100% 50%; transform: scale3d(0, 1, 1);
+  transition: transform 0.3s;
 }
 .index button:hover, .index button.is-hot, .index button[aria-current='true'] { color: var(--bone); }
-.index button.is-hot::after, .index button[aria-current='true']::after { transform: scaleX(1); }
+.index button.is-hot::after, .index button[aria-current='true']::after { transform-origin: 0% 50%; transform: scale3d(1, 1, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .index button:hover::after { transform-origin: 0% 50%; transform: scale3d(1, 1, 1); }
+  /* the same thin line, in gold, under the header and quick links (not the boxed CV) */
+  .top-nav .link, .quick .link:not(.q-cv) { position: relative; }
+  .top-nav .link::before, .quick .link:not(.q-cv)::before {
+    content: ''; position: absolute; left: 12px; right: 12px; bottom: 11px; height: 1px;
+    background: var(--gold); pointer-events: none;
+    transform-origin: 100% 50%; transform: scale3d(0, 1, 1);
+    transition: transform 0.3s;
+  }
+  .top-nav .link:hover::before, .top-nav .link:focus-visible::before,
+  .quick .link:not(.q-cv):hover::before, .quick .link:not(.q-cv):focus-visible::before { transform-origin: 0% 50%; transform: scale3d(1, 1, 1); }
+}
 .index button[aria-current='true'] .n { color: var(--c); }
 /* the way down, at the end of the bar */
 .index .dig { position: relative; display: flex; align-items: center; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); }
@@ -201,6 +219,10 @@ body.is-open .panel { visibility: visible; opacity: 1; transform: none; transiti
 body.is-open .entry.is-active .ln { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 40ms + 60ms); }
 /* an entry swapped in while the panel stays open (smithy stations) comes in the same way */
 @starting-style { body.is-open .entry.is-active .ln { opacity: 0; transform: translateY(12px); } }
+/* a block whose lines rise on their own (src/motion/lines.js) is there at once; its lines move */
+body.is-open .entry.is-active .ln.is-rising { opacity: 1; transform: none; transition: none; }
+/* SplitText has already measured where each line breaks: a split line never wraps again */
+.is-rising .split-line { white-space: nowrap; }
 
 .kicker { margin: 0 0 16px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mist); }
 .kicker span { color: inherit; }
@@ -515,6 +537,13 @@ body:has(.palette.is-on) .cue { opacity: 0; }
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }
 .index button { min-height: 44px; }
+/* touch and narrow screens: every control is at least 44 px square (the earlier projects show
+   only their number, the contact icons and the credits tab were smaller) */
+@media (pointer: coarse), (max-width: 760px) {
+  .index button { min-width: 44px; justify-content: center; }
+  .contact .icons a { width: 44px; height: 44px; }
+  .sources > summary { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}
 @media (min-width: 761px) and (max-width: 1279px) {
   .index li:not(.dig) button:not(.is-hot):not([aria-current='true']):not(:focus-visible) .l {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
@@ -543,10 +572,4 @@ body:has(.palette.is-on) .cue { opacity: 0; }
 @keyframes ember-edge { to { --ember-angle: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .btn.primary:hover, .btn.primary:focus-visible { background: var(--bone); border-color: var(--accent); }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .btn.primary, .quick .q-cv {
-    transform: translate(var(--shift-x, 0), var(--shift-y, 0));
-    transition: transform 250ms var(--ease), color 250ms var(--ease);
-  }
 }

@@ -3,7 +3,7 @@
 // browser's back/forward buttons work like everywhere else.
 // "Hakkımda" and "Referanslar" are panel-only routes: they open over the scene
 // without pulling a sword. "#/demirhane" takes the camera down into the smithy.
-import { countStats, decodeHeading, finishDecode, initPointerEffects } from './fx.js';
+import { countStats, decodeHeading, finishDecode, initPointerEffects, preloadLines, riseLines } from './fx.js';
 import { entries, credits } from './data.js';
 import { initPalette, open as openPalette, isOpen as paletteOpen } from './palette.js';
 import { t, lang, toggleLang } from './i18n.js';
@@ -370,6 +370,8 @@ export function revealBrand() {
 export function introDone() {
   revealBrand();
   body.classList.remove('pre-ui');
+  // the panel's line reveal (a few KB) comes in on an idle moment, before a sword is opened
+  (window.requestIdleCallback || setTimeout)(() => preloadLines(), { timeout: 4000 });
   if (!flat() && !location.hash && !reduced.matches) {
     let played = false;
     try {
@@ -439,17 +441,23 @@ export function dig(dir) {
 
 let panelDecode;
 let finishStats;
+let rising = null;
 function cancelPanelDecode() {
   panelDecode?.abort();
   panelDecode = null;
   finishStats?.();
   finishStats = null;
+  rising?.finish();
+  rising = null;
   const title = els.panel.querySelector('.entry.is-active h2');
   if (title) finishDecode(title);
 }
 
 function revealEntry(article, title) {
   if (reduced.matches || !title) return;
+  // the summary and the prose paragraphs rise line by line with the panel (src/motion/lines.js)
+  // (every block carries .ln by now: the prose is the plain paragraphs and the summary)
+  rising = riseLines([...article.querySelectorAll(':scope > p:not(.kicker, .actions, .stats, .fine, .sr-only)')]);
   panelDecode = new AbortController();
   const { signal } = panelDecode;
   const opacity = els.panel.getAnimations().find((animation) => animation.transitionProperty === 'opacity');
