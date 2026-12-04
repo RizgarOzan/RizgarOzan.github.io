@@ -74,11 +74,14 @@ function labelBar() {
   els.dig.setAttribute('aria-label', t('Demirhane’ye in'));
 }
 function relang() {
+  cancelPanelDecode();
   finishDecode();
   prepText();
   labelBar();
   syncSound($('[data-sound-toggle]')?.getAttribute('aria-pressed') === 'true');
   $('[data-mode-toggle]').textContent = t(body.classList.contains('is-list') ? 'Sahne' : 'Liste');
+  layoutField();
+  relabelTag = true;
   lastHot = ''; // the hover tag redraws its words on the next frame
 }
 // List mode and the no-WebGL fallback show every entry as one plain page.
@@ -87,7 +90,8 @@ const flat = () => body.classList.contains('is-list') || body.classList.contains
 const seen = (k) => { try { return localStorage.getItem(k) === '1'; } catch { return false; } };
 const remember = (k) => { try { localStorage.setItem(k, '1'); } catch { /* private mode: shown again next time */ } };
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-const wide = window.matchMedia('(min-width: 761px)');
+const sheetLayout = matchMedia('(max-width: 760px), (max-width: 900px) and (orientation: portrait)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function navigate(slug) {
   if (slug) {
@@ -147,11 +151,13 @@ function hoverFromUI(i) {
   if (field?.state === 'home') field.setHover(i);
 }
 
+let headerBottom = 0;
 export function layoutField() {
   if (!field) return;
   const top = $('.top').getBoundingClientRect().bottom;
+  headerBottom = top;
   const bottom = els.index.getBoundingClientRect().top;
-  const sheet = matchMedia('(max-width: 760px)').matches ? window.innerHeight * 0.38 : bottom;
+  const sheet = sheetLayout.matches ? window.innerHeight * 0.38 : bottom;
   field.relayout({ top, bottom, sheet });
 }
 
@@ -183,7 +189,7 @@ export function init() {
   els.keys = $('.keys-hint');
   els.announce = $('[data-announce]');
   // a phone turned (or a window resized) while a panel is open: the bar beside it follows
-  wide.addEventListener('change', () => { if (body.classList.contains('is-open')) els.index.inert = !wide.matches; });
+  sheetLayout.addEventListener('change', () => { if (body.classList.contains('is-open')) els.index.inert = sheetLayout.matches; });
 
   els.buttons = sections.filter((e) => !inForge(e)).map((e) => {
     const i = entries.indexOf(e);
@@ -357,18 +363,21 @@ function paletteItems() {
 
 // First visits: until the visitor has been down once, a quiet pointer to the smithy after the intro.
 let cueTimer = 0;
-let brandRevealed = false;
 export function revealBrand() {
   body.classList.remove('pre-intro');
-  if (!brandRevealed && !flat() && !body.classList.contains('is-open')) {
-    brandRevealed = true;
-    decodeHeading($('.brand-name'));
-  }
 }
 
 export function introDone() {
   revealBrand();
   body.classList.remove('pre-ui');
+  if (!flat() && !location.hash && !reduced.matches) {
+    let played = false;
+    try {
+      played = sessionStorage.getItem('rz-name-decoded') === '1';
+      sessionStorage.setItem('rz-name-decoded', '1');
+    } catch { /* the effect may replay on reload */ }
+    if (!played) decodeHeading($('.brand-name'), 900, { stagger: 35, fixed: true });
+  }
   if (seen('rz-descended') || flat() || location.hash || !els.cue) return;
   cueTimer = setTimeout(() => {
     if (field?.state !== 'home' || location.hash || paletteOpen()) return;
@@ -398,6 +407,7 @@ export function attach(f, a) {
   audio = a;
   syncSound(a.enabled);
   layoutField();
+  document.fonts.ready.then(layoutField);
   route();
 }
 
@@ -427,12 +437,39 @@ export function dig(dir) {
   else if (dir < 0 && field.state === 'forge' && currentSlug() === FORGE) navigate(null);
 }
 
+let panelDecode;
+let finishStats;
+function cancelPanelDecode() {
+  panelDecode?.abort();
+  panelDecode = null;
+  finishStats?.();
+  finishStats = null;
+  const title = els.panel.querySelector('.entry.is-active h2');
+  if (title) finishDecode(title);
+}
+
+function revealEntry(article, title) {
+  if (reduced.matches || !title) return;
+  panelDecode = new AbortController();
+  const { signal } = panelDecode;
+  const opacity = els.panel.getAnimations().find((animation) => animation.transitionProperty === 'opacity');
+  const start = () => {
+    if (signal.aborted) return;
+    const number = article.querySelector('.kicker span:first-child');
+    decodeHeading(title, 700, { number: /^\d{2}$/.test(number?.textContent) ? number : null });
+    if (article.id === 'acik-kaynak') finishStats = countStats(article);
+  };
+  if (opacity) opacity.finished.then(start, () => {});
+  else start();
+}
+
 export function showEntry(iOrSlug) {
   const slug = typeof iOrSlug === 'number' ? slugAt(iOrSlug) : iOrSlug;
   // A late onOpened must not show an entry the route has already left (or any panel in list mode).
   if (!slug || slug !== currentSlug() || flat()) return;
   const e = entries.find((x) => x.slug === slug);
   const changed = els.articles[slug]?.classList.contains('is-active') !== true || !body.classList.contains('is-open');
+  if (changed) cancelPanelDecode();
   shown = entries.indexOf(e);
   Object.entries(els.articles).forEach(([id, a]) => a.classList.toggle('is-active', id === slug));
   body.style.setProperty('--accent', e?.accent || '#cfd8e6');
@@ -443,15 +480,11 @@ export function showEntry(iOrSlug) {
   els.panel.setAttribute('aria-hidden', 'false');
   els.panel.querySelector('.panel-body').scrollTop = 0;
   // desktop keeps the project bar beside the panel (current one marked); a phone's sheet covers it
-  els.index.inert = !wide.matches;
+  els.index.inert = sheetLayout.matches;
   hideCue();
   if (at >= 0 && list.length > 2) showKeys();
   const h = els.articles[slug]?.querySelector('h2');
   if (h) h.tabIndex = -1;
-  if (changed) {
-    decodeHeading(h);
-    if (slug === 'acik-kaynak') countStats(els.articles[slug]);
-  }
   if (!body.classList.contains('is-open')) {
     body.classList.add('is-open');
     lastFocus = document.activeElement;
@@ -461,10 +494,11 @@ export function showEntry(iOrSlug) {
     h.focus({ preventScroll: true });
     if (els.announce) els.announce.textContent = h.getAttribute('aria-label') || h.textContent;
   }
+  if (changed) revealEntry(els.articles[slug], h);
 }
 
 export function hidePanel() {
-  finishDecode();
+  cancelPanelDecode();
   const was = body.classList.contains('is-open');
   body.classList.remove('is-open');
   if (flat()) els.panel.removeAttribute('aria-hidden'); else els.panel.setAttribute('aria-hidden', 'true');
@@ -476,6 +510,8 @@ export function hidePanel() {
 // Per-frame: hover tag follows the hovered sword (or smithy station, or a blade on
 // the rack: name only, nothing to open), index mirrors the hover.
 let lastHot = '';
+let relabelTag = false;
+let tagHeight = 0;
 let sounded = false;
 export function frame() {
   const below = field.state === 'forge';
@@ -484,6 +520,8 @@ export function frame() {
   const free = below && forge && h < 0 ? forge.rackHovered : -1;
   const key = h >= 0 ? `e${h}` : free >= 0 ? `r${free}` : '';
   if (key !== lastHot) {
+    finishDecode(els.tagTitle);
+    els.tag.classList.remove('is-revealing');
     els.buttons.forEach((b) => b.classList.toggle('is-hot', b.dataset.slug === slugAt(h)));
     if (h >= 0) {
       const e = entries[h];
@@ -498,15 +536,23 @@ export function frame() {
       els.tagTitle.lang = 'en';
       smallCaps(els.tagTitle);
     }
+    if (h >= 0 && !below) {
+      els.tag.getBoundingClientRect();
+      els.tag.classList.add('is-revealing');
+      if (!relabelTag) decodeHeading(els.tagTitle, 300);
+    }
+    if (key) tagHeight = els.tag.offsetHeight;
     if (key && sounded) audio?.hover();
     if (key) sounded = true;
     els.tag.classList.toggle('is-on', !!key);
     els.tag.classList.toggle('is-free', free >= 0);
     if (h >= 0 && field.portrait && slugAt(h)) els.buttons.find((b) => b.dataset.slug === slugAt(h))?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     lastHot = key;
+    relabelTag = false;
   }
   if (key) {
     const p = h >= 0 ? (below ? forge : field).screenPos(h) : forge.rackPos(free);
-    els.tag.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+    const y = field.portrait && !below ? Math.max(p.y, headerBottom + tagHeight + 8) : p.y;
+    els.tag.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
   }
 }

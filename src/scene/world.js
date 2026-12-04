@@ -421,11 +421,14 @@ function patchRuin(material, far = false) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vRW; varying vec3 vRN;')
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         vRW = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vRN = normalize(mat3(modelMatrix) * objectNormal);`);
+        vRN = mat3(modelMatrix) * objectNormal; // normalized per fragment (safeNormal): a zero normal must not become NaN`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform vec3 uMoonW, uRim, uFogC; uniform float uRuinIn;
         varying vec3 vRW; varying vec3 vRN;
+        // normalize() of a zero vector is NaN, and one NaN pixel is spread over the
+        // whole frame by the bloom blur (the field went black once the far kingdom landed)
+        vec3 safeNormal(vec3 n) { float l = length(n); return l > 1e-5 ? n / l : vec3(0.0, 1.0, 0.0); }
         ${NOISE_GLSL}
         ${HAZE_GLSL}`)
       .replace('#include <fog_fragment>', `applyHaze(gl_FragColor.rgb, vRW);
@@ -433,14 +436,16 @@ function patchRuin(material, far = false) {
         gl_FragColor.rgb = mix(uFogC, gl_FragColor.rgb, uRuinIn * uRuinIn * (3.0 - 2.0 * uRuinIn));
         ${far ? `{
           float d = length(vRW - cameraPosition);
-          vec3 sil = uFogC * mix(0.6, 0.72, smoothstep(50.0, 95.0, d));
+          float face = 0.5 + 0.5 * dot(safeNormal(vRN), vec3(-0.4, 0.7, 0.6) / 1.0050);
+          float grain = vn(vRW.xz * 0.6 + vRW.y);
+          vec3 sil = uFogC * mix(0.76 + 0.09 * face + 0.035 * grain, 0.96, smoothstep(42.0, 100.0, d));
           sil = mix(sil, uFogC, exp(-max(vRW.y, 0.0) * 0.3) * 0.55);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, sil, smoothstep(36.0, 64.0, d));
         }` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
           float n = fbm(vRW.xz * 0.45 + vRW.y * 0.25);
-          float up = smoothstep(0.55, 0.92, vRN.y);
+          float up = smoothstep(0.55, 0.92, safeNormal(vRN).y);
           float moss = up * smoothstep(0.38, 0.62, n) + smoothstep(1.4, 0.0, vRW.y) * smoothstep(0.3, 0.7, n) * 0.8;
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.55, 0.4), clamp(moss, 0.0, 1.0));
           float streak = vn(vec2((vRW.x + vRW.z) * 2.7, vRW.y * 0.12));
@@ -878,9 +883,12 @@ const fxShader = {
     }`,
 };
 
-export function createWorld(canvas) {
+export function createWorld(canvas, { reducedMotion = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const pr = Math.min(window.devicePixelRatio, 1.75);
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = Boolean(info && /SwiftShader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  const pr = software ? 0.75 : Math.min(window.devicePixelRatio, 1.75);
   renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -926,7 +934,7 @@ export function createWorld(canvas) {
   const moon = new THREE.DirectionalLight(0xbcd0ff, 2.6);
   moon.position.copy(MOON_DIR).multiplyScalar(30).setY(16);
   moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
+  moon.shadow.mapSize.setScalar(software ? 1024 : 2048);
   Object.assign(moon.shadow.camera, { left: -12, right: 12, top: 10, bottom: -6, near: 1, far: 70 });
   moon.shadow.bias = -0.0004;
   moon.shadow.normalBias = 0.02;
@@ -1004,8 +1012,8 @@ export function createWorld(canvas) {
     stars.material.uniforms.uTime.value = t;
     mistLow.material.uniforms.uTime.value = t;
     mistHigh.material.uniforms.uTime.value = t;
-    if (ruinIn.value < 1) ruinIn.value = Math.min(1, ruinIn.value + dt / 3.5); // risen out of the fog, eased (shader)
-    if (groundRes && groundUniforms.uGMapIn.value < 1) groundUniforms.uGMapIn.value = Math.min(1, groundUniforms.uGMapIn.value + dt / 1.2); // the ground's maps fade in
+    if (ruinIn.value < 1) ruinIn.value = reducedMotion ? 1 : Math.min(1, ruinIn.value + dt / 3.5); // risen out of the fog, eased (shader)
+    if (groundRes && groundUniforms.uGMapIn.value < 1) groundUniforms.uGMapIn.value = reducedMotion ? 1 : Math.min(1, groundUniforms.uGMapIn.value + dt / 1.2); // the ground's maps fade in
     motes.material.uniforms.uTime.value = t;
     final.uniforms.uTime.value = t;
   }
@@ -1095,6 +1103,10 @@ export function createWorld(canvas) {
   // this puts that pause where it costs least (warm.js, main.js).
   function rehearse(below = false) {
     const rt = renderer.getRenderTarget(), wasUnder = under, hold = api.shadowHold;
+    // Exercise the real targets and shaders with a small viewport. Full-resolution
+    // rehearsal made late arrivals contend with the visible frame on slower GPUs.
+    const targets = [composer.readBuffer, composer.writeBuffer, bokeh.renderTargetDepth];
+    const viewports = targets.map((target) => target.viewport.clone());
     const touched = [], shown = [], fading = new Set();
     scene.traverse((o) => {
       if ((o.isMesh || o.isPoints || o.isSprite) && o.frustumCulled) { o.frustumCulled = false; touched.push(o); }
@@ -1107,6 +1119,7 @@ export function createWorld(canvas) {
     scene.traverse((l) => { if (l.isLight && l.castShadow) { lit.push([l, l.shadow.autoUpdate]); l.shadow.autoUpdate = true; } });
     try {
       if (below !== under) setUnderground(below);
+      targets.forEach((target) => target.viewport.set(0, 0, 64, 64));
       renderer.setRenderTarget(composer.readBuffer);
       renderer.shadowMap.needsUpdate = false;
       renderer.render(scene, camera); // takes stock of this set of lights
@@ -1127,6 +1140,7 @@ export function createWorld(canvas) {
       lit.forEach(([l, a]) => { l.shadow.autoUpdate = a; });
       touched.forEach((o) => { o.frustumCulled = true; });
       shown.forEach((o) => { o.visible = false; });
+      targets.forEach((target, i) => target.viewport.copy(viewports[i]));
       renderer.setRenderTarget(rt);
     }
   }
@@ -1137,7 +1151,7 @@ export function createWorld(canvas) {
     renderer, scene, camera, composer, resize, update, setFocus, setUnderground, setDaylight, mistHoles, crack,
     outdoor, underground, depthPass: bokeh.materialDepth, rehearse,
     shadowHold: 1, // frames to leave the shadow maps as they are (the first: no lights taken stock of yet)
-    quality: { dof: true, fx: true }, windPhase: null,
+    quality: { dof: !software, fx: !software && !reducedMotion, shadow: !software }, windPhase: null,
     render: () => {
       const u = fxPass.uniforms;
       fxPass.enabled = u.uStrata.value.w > 0 || u.uFlare.value.z > 0;

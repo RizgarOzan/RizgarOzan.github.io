@@ -35,7 +35,7 @@
 // A slow line only makes the loader wait longer (with a way out to the list); the page turns
 // into the plain list on its own only when a script fails to load or WebGL is missing.
 (function () {
-  var VERSION = '2026-12-05a';
+  var VERSION = '2026-12-05c';
   window.__rzFallback = function () {
     if (window.__rzStarted || !document.body) return;
     document.body.classList.remove('is-loading', 'pre-intro', 'pre-ui');
@@ -67,7 +67,7 @@
     performance.getEntriesByType('resource').forEach(function (r) { if (/\/dist\//.test(r.name)) got += r.encodedBodySize || 0; });
     bar.style.width = Math.min(25, 2 + 23 * got / 240000) + '%';
   }, 300);
-  var chunks = /*CHUNKS*/["chunk-PUSP3UEN.js","chunk-V6TATVIC.js"]/*CHUNKS*/;
+  var chunks = /*CHUNKS*/["chunk-656CFZ2B.js","chunk-NE6AXTIS.js"]/*CHUNKS*/;
   document.write('<script type="importmap">' + JSON.stringify({ imports: { 'meshopt-decoder': './vendor/three/examples/jsm/libs/meshopt_decoder.module.js' } }) + '<\/script>' +
     '<link rel="stylesheet" href="styles.css?v=' + VERSION + '">' +
     chunks.map(function (name) { return '<link rel="modulepreload" href="dist/' + name + '">'; }).join('') +
@@ -100,7 +100,7 @@
 <nav class="quick" aria-label="Quick links" data-i18n-attr="aria-label:a.quick">
   <button type="button" class="link q-proj" data-projects data-i18n="q.projects" onclick="__rzProjects()">Projects</button>
   <a class="link q-cv" href="assets/cv/Rizgar_Ozan_CV.pdf" target="_blank" rel="noopener" data-cv-link
-     data-i18n="q.cv" data-i18n-attr="href:cv.href,aria-label:a.cv" aria-label="Open CV (PDF)">CV</a>
+     data-i18n-attr="href:cv.href,aria-label:a.cv" aria-label="Open CV (PDF)">CV</a>
   <button type="button" class="link lang" data-lang-toggle aria-label="EN|TR · Türkçeye geç" lang="tr"><span lang="en" data-l="en">EN</span><span class="lang-sep">|</span><span lang="tr" data-l="tr">TR</span></button>
   <button type="button" class="link more" data-palette aria-haspopup="dialog" data-i18n="nav.more">More</button>
 </nav>
@@ -151,7 +151,7 @@
       </p>
       <p data-i18n="pc.p1">Agents working in a game editor fail quietly. They run tools before compilation or a domain reload has finished, get stuck on frame 1 of Play Mode, wait behind a modal dialog, report done when the prefab was never saved, or spend 10k+ tokens reading the console. playcal runs one loop: edit, wait until the editor has settled, check the change landed, look only at what changed, assert. It also checks bot playtests against real players.</p>
       <dl class="facts" data-i18n="pc.facts">
-        <div><dt>Measured</dt><dd>Live Unity 6000.3 editor, 3 rounds, 22 Nov 2026. A write sent in the middle of a domain reload landed 0 of 3 times without playcal and 3 of 3 with it, with no false successes on either side. Median time: 1.2 s without, 12.6 s with; the difference is the reload itself.</dd></div>
+        <div><dt>Measured</dt><dd>Live Unity 6000.3 editor, 3 rounds, 22 Nov 2026. A write sent in the middle of a domain reload landed 0 of 3 times without playcal and 3 of 3 with it, with no false successes on either side. Without playcal the call returns in 1.2 s and the write is lost. With it the call waits out the reload (median 12.6 s) and the write lands.</dd></div>
         <div><dt>Status</dt><dd>Pre-alpha, v0.1.0 · Apache-2.0 · on PyPI</dd></div>
         <div><dt>Built with</dt><dd class="stack">Python · MCP · Unity 6 · Godot</dd></div>
       </dl>
@@ -290,19 +290,13 @@
       <!-- GitHub search, 4 Dec 2026 15:30 Istanbul: merged 167, repos 44, open 10. -->
       <p class="stats" data-i18n="oss.stats"><span><b>167</b> merged PRs</span><span><b>44</b> repositories</span><span><b>10</b> open now</span></p>
       <ul class="repos" lang="en" data-i18n="oss.repos">
-        <li><b>mteb</b><span>23 PR</span><em lang="en">The embedding benchmark; my Turkish retrieval task is in it</em></li>
-        <li><b>kornia</b><span>18 PR</span><em lang="en">Computer vision; numerical edge cases in polynomial solvers and geometry</em></li>
-        <li><b>snapclaim</b><span>13 PR</span></li>
-        <li><b>docling</b><span>9 PR</span><em lang="en">Document conversion; OCR model download, AFP and EBCDIC formats</em></li>
-        <li><b>unity-mcp</b><span>9 PR</span><em lang="en">Connects the Unity editor to AI agents</em></li>
-        <li><b>LightRAG</b><span>7 PR</span><em lang="en">RAG framework; text parsing and Markdown fixes</em></li>
-        <li><b>mozilla/ai-dev</b><span>6 PR</span></li>
-        <li><b>module-replacements</b><span>6 PR</span></li>
-        <li><b>telegram-mcp</b><span>6 PR</span></li>
-        <li><b>browser-compat-data</b><span>5 PR</span></li>
-        <li><b>mteb/results</b><span>5 PR</span></li>
-        <li><b>sentence-transformers</b><span>4 PR</span></li>
+        <li><b>mteb</b><span>23 PRs</span><em lang="en">The embedding benchmark; my Turkish retrieval task is in it</em></li>
+        <li><b>kornia</b><span>18 PRs</span><em lang="en">Computer vision; numerical edge cases in polynomial solvers and geometry</em></li>
+        <li><b>docling</b><span>9 PRs</span><em lang="en">Document conversion; OCR model download, AFP and EBCDIC formats</em></li>
+        <li><b>unity-mcp</b><span>9 PRs</span><em lang="en">Connects the Unity editor to AI agents</em></li>
+        <li><b>LightRAG</b><span>7 PRs</span><em lang="en">RAG framework; text parsing and Markdown fixes</em></li>
       </ul>
+      <p class="fine" data-i18n="oss.also">Also: snapclaim 13 · mozilla/ai-dev 6 · module-replacements 6 · telegram-mcp 6 · browser-compat-data 5 · mteb/results 5 · sentence-transformers 4.</p>
       <p class="fine" data-i18n="oss.more">…and 32 more repositories.</p>
     </article>
 

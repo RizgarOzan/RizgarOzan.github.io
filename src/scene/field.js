@@ -446,7 +446,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       s.root.userData.landing = true;
       Object.assign(s, { weapons, top, sink, fadeMats: [...clones.values()], sway, hit, faded: undefined });
     };
-    const warmed = warm(world, stage, { shadows: ['depth'], depthPass: world.depthPass, fade: true, stage: putIn });
+    const warmed = warm(world, stage, { shadows: ['depth'], depthPass: world.depthPass, fade: true, stage: putIn, batch: i < 7 ? 'field' : 'field-late' });
     arrived();
     try { await warmed; } catch (err) { console.error(err); if (!s.hit) putIn(); }
     s.root.userData.landing = false;
@@ -458,7 +458,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
   // Front sword first: its crater and model are asked for before the next slot's.
   const mods = {};
-  const arrivals = slots.map((s) => {
+  function loadSlot(s, gate = null) {
     const id = s.entry.weapon;
     const earth = crater(world, s.i);
     mods[id] ||= loadWeapon(id, s.i).catch((err) => {
@@ -467,9 +467,15 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       return placeholder;
     });
     return new Promise((arrived) => {
-      Promise.all([mods[id], earth]).then(([mod, e]) => s.plant(mod, e, arrived)).catch((err) => { arrived(); console.error(err); });
+      Promise.all([mods[id], earth, gate]).then(([mod, e]) => s.plant(mod, e, arrived)).catch((err) => { arrived(); console.error(err); });
     });
-  });
+  }
+  const frontArrived = Promise.all(slots.slice(0, 7).map((s) => loadSlot(s)));
+  // Fetch the back rank at its normal priority, but build and warm it after
+  // the glide. A fast connection can have the models waiting in memory.
+  let startBackRank;
+  const backGate = new Promise((resolve) => { startBackRank = resolve; });
+  const backArrived = Promise.all(slots.slice(7).map((s) => loadSlot(s, backGate)));
 
   // Sharp copies: the field stands on light copies (512 px textures, simplified meshes). A
   // sword's full set, assets/weapons/<id>-hd.glb (same node and material names), is fetched
@@ -770,7 +776,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
   // Opening shot: the camera settles into the field, lights wake up one by one.
   // Any click, key or scroll hurries it (hurry()).
-  function intro() {
+  function intro(reveal) {
     if (isPortrait()) { hovered = 0; externalHover = true; }
     const end = homePose(0);
     const path = new THREE.CatmullRomCurve3([INTRO.pos.clone(), INTRO_VIA, end.pos.clone()], false, 'centripetal');
@@ -784,7 +790,9 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
         rig.look.lerpVectors(INTRO.look, end.look, THREE.MathUtils.smootherstep(g.p, 0.08, 1));
       },
     });
-    slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, 0.6 + k * 0.12));
+    tl.add(reveal, reducedMotion ? 0 : 1.7);
+    if (!reducedMotion) slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, 0.6 + k * 0.12));
+    else slots.forEach((s) => { s.glow.target = 1; });
     return run(tl).then(() => { state = 'home'; if (isPortrait()) relayout(); settle(); });
   }
 
@@ -982,7 +990,8 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     // every sword is in the ground
     planted: Promise.all(slots.map((s) => s.ready)),
     // every sword is downloaded and compiling (lands at the next settle)
-    arrived: Promise.all(arrivals),
+    arrived: frontArrived,
+    loadBackRank() { startBackRank(); return backArrived; },
     intro,
     hurry() { if (state === 'intro' && busy) busy.timeScale(4); },
     update,

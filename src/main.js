@@ -31,7 +31,7 @@ if (late || !hasWebGL()) {
 
 async function start() {
   const canvas = document.getElementById('scene');
-  const world = createWorld(canvas);
+  const world = createWorld(canvas, { reducedMotion });
   // The sky keeps Istanbul time; ?hour=14.5 pins it for testing.
   const pinned = parseFloat(new URLSearchParams(location.search).get('hour'));
   const skyTick = () => world.setDaylight(daylight(Number.isFinite(pinned) ? pinned : localNow().hour));
@@ -149,7 +149,6 @@ async function start() {
   // to arrive); the menus follow once the camera is nearly down.
   const reveal = ui.revealBrand;
   setTimeout(reveal, 1500);
-  setTimeout(() => body.classList.remove('pre-ui'), 7000); // never left hidden if the intro is held up
   // Once the field and its ruins are all in: the sharp ground maps, then the smithy.
   const settled = Promise.all([field.planted, world.ruins]);
   // the recordings only once the swords are in: on a slow line the field comes first
@@ -160,16 +159,18 @@ async function start() {
     .then(() => settle(world))
     .then(() => {
       reveal();
-      // the menus (and with them hover labels) only once the swords stand in the field
-      Promise.all([field.planted, sleep(reducedMotion ? 0 : 1700)]).then(() => body.classList.remove('pre-ui'));
-      return field.intro();
+      return field.intro(() => body.classList.remove('pre-ui'));
     })
     .then(() => ui.introDone())
     .then(async () => {
+      const backArrived = field.loadBackRank();
+      await settle(world, { soon: true });
       while (!allIn) {
         await Promise.race([arrived, sleep(3000)]);
         await settle(world);
       }
+      await backArrived;
+      await settle(world, { batch: 'field-late' });
     })
     // the far kingdom comes after the ring, one download at a time: land it when it is in
     .then(() => world.farArrived)
@@ -191,7 +192,7 @@ async function start() {
       }
       setTimeout(() => idle(loadForge, { timeout: 2000 }), 1000);
     })
-    .catch((err) => console.error('startup', err));
+    .catch((err) => { console.error('startup', err); ui.fallback(); });
 
   // GSAP advances inside our frame loop, so every tween step lands on a rendered frame.
   gsap.ticker.remove(gsap.updateRoot);
@@ -203,18 +204,19 @@ async function start() {
   // Adaptive quality: watch the frame time and trade effects, then resolution, for smoothness.
   // Shadows refresh every other frame; nothing that casts them moves fast.
   const renderer = world.renderer;
-  world.quality = { dof: true, fx: true, shadow: true };
   world.windPhase = () => audio.windPhase;
   renderer.shadowMap.autoUpdate = false;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const maxPR = Math.min(window.devicePixelRatio, 1.75);
   // a phone keeps its resolution (a soft picture on a sharp screen reads as broken); a desktop may go lower
-  const minPR = coarse ? Math.min(maxPR, 1.25) : 0.75;
-  let pr = maxPR, frames = 0, spent = 0, avgMs = 0, settleUntil = performance.now() + 4000;
+  const minPR = coarse && world.quality.shadow ? Math.min(maxPR, 1.25) : 0.75;
+  let pr = renderer.getPixelRatio(), frames = 0, spent = 0, avgMs = 0, maxMs = 0;
+  let settleUntil = performance.now() + 4000;
   function adapt(ms) {
     if (performance.now() < settleUntil) return;
     spent += ms; frames++;
-    if (frames < 60) return;
+    maxMs = Math.max(maxMs, ms);
+    if (frames < 60 && spent < 1200) return;
     const avg = avgMs = spent / frames;
     frames = 0; spent = 0;
     // First give up the light shafts and wind, then depth of field, then the moon's
@@ -226,7 +228,7 @@ async function start() {
     if (avg > 24 && q.shadow) { q.shadow = false; world.setShadowDetail(false); hold(); return; }
     if (avg < 13 && pr === maxPR && !q.shadow) { q.shadow = true; world.setShadowDetail(true); hold(); return; }
     if (avg < 13 && pr === maxPR && !q.dof) { q.dof = true; hold(); return; }
-    if (avg < 13 && pr === maxPR && !q.fx) { q.fx = true; hold(); return; }
+    if (!reducedMotion && avg < 13 && pr === maxPR && !q.fx) { q.fx = true; hold(); return; }
     const next = avg > 24 ? Math.max(minPR, pr - 0.25) : avg < 13 ? Math.min(maxPR, pr + 0.25) : pr;
     if (next === pr) return;
     pr = next;
@@ -245,7 +247,7 @@ async function start() {
       const q = world.quality;
       diag.textContent = `pr ${pr.toFixed(2)} (dpr ${window.devicePixelRatio}) ${renderer.domElement.width}x${renderer.domElement.height}
 fx ${q.fx} dof ${q.dof} shadow ${q.shadow}
-frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
+frame ${avgMs.toFixed(1)} ms  max ${maxMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
     }, 500);
   }
   let tick = 0;
@@ -267,7 +269,7 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
     try {
       gsap.updateRoot(clock);
       if (lost || document.hidden || body.classList.contains('is-list')) return;
-      t += dt;
+      if (!reducedMotion) t += dt;
       world.update(t);
       field.update(t, dt);
       forge?.update(t, dt, { active: field.below || field.state === 'moving', ndc: field.ndc });
@@ -281,7 +283,7 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
       if (hold) world.shadowHold--;
       renderer.shadowMap.needsUpdate = (tick++ & 1) === 0 && !hold;
       if (!world.paused) world.render(); // warm.js pauses drawing for a frame or two while it uploads
-      if (elapsed < 0.2) adapt(elapsed * 1000); // a tab switch is not a slow frame
+      if (!world.paused && elapsed < 1) adapt(elapsed * 1000);
       failures = 0;
     } catch (err) {
       if (failures++ === 0) console.error(err);

@@ -57,6 +57,7 @@ export function open(all, { placeholder } = {}) {
   items = all.map((it) => ({ ...it, hay: fold(`${it.label} ${it.group || ''} ${it.keys || ''}`), head: fold(it.label) }));
   lastFocus = document.activeElement;
   customPlaceholder = Boolean(placeholder);
+  root.querySelector('.pal-box').classList.toggle('is-projects', customPlaceholder);
   if (customPlaceholder) input.placeholder = placeholder;
   input.value = '';
   at = 0;
