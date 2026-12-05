@@ -15,4 +15,4 @@
 | [taniarascia.com](https://www.taniarascia.com) | Projects with Article / Demo / Source links | Each project ends in the same link order: live demo first, then source, then package. |
 | [cassidoo.co](https://cassidoo.co) | Short bio, recent posts, one call to action | One clear contact action (email) instead of an icon row. |
 
-Screens: `design/refs/` is not committed (third-party screenshots); they were used only for the critique.
+Screens of these sites were taken for the critique but are not committed (third-party screenshots).
