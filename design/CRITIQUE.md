@@ -36,3 +36,22 @@ All eight round-1 items fixed and checked on new screens (390 light, dark and re
 - The page is long on a phone (about 9,200 px). Every project earns its place, but a reader in a hurry needs the nav; it stays sticky.
 - At 768 px the hero is one column with empty space on the right; acceptable, since nobody judges a portfolio on a tablet in portrait.
 - No photo. Deliberate: the page is about the work, and there is no professional photo to use.
+
+## Round 3: outside review (Codex, harsh-reviewer prompt), then fixes
+
+22 findings. Accepted and fixed:
+- Precision of claims: the notification result now says "reach `sent` at a mock provider", not "arrived"; the hero names the subset (answers where retrieval missed the right passage) and drops "1 of 25 stands"; Pentarch says the agent "is told to ask" and routines ask through a Yes button (its README calls the hook a blocklist, not a sandbox); FAQ bot and TMP Glyph Audit lines say what is checked, not more; playcal's figure says "median 12.6 s end to end, most of it the reload".
+- Chart labels: named the MiniLM baseline and the RRF hybrid, put the metric and question set in the caption, units on every timeline tick, removed the striped fill that looked like individual failures, Match3 figure says "greedy bot" and names the laptop CPU.
+- Bars no longer depend on JavaScript: the class that hides them is set only after the observer exists, and never under reduced motion.
+- The red "4%" now arrives 0.55 s after load instead of 1.15 s, so nobody reads "20%" alone.
+- QR page: the quiet zone is part of the SVG (4 modules), so it scales with the code.
+- Dark-mode hover on the email button: text uses the paper colour on the red, not white.
+- Phone table: counts read "23 merged"; header "Example PR". Repeated "Source" / "PyPI" links carry the project name for screen readers.
+- 404: plain copy, links to home and to the project list. OG image added (1200×630).
+
+Rejected, with reason:
+- "Per-repo PR counts are unaudited": they were counted with `gh pr list --state merged` per repository on 5 Dec 2026; the full list is committed as `design/merged-prs-2026-12-05.txt` so anyone can check.
+- "Internship details and certificate IDs are unsupported": they come from his CV and the issued certificate files; the reviewer only had the README set.
+- "Cut the manifesto line": shortened instead. The correction is the page's one memorable idea and now fits, with its explanation, in the first phone screen.
+
+After the fixes: axe 0 violations at 390 px, no console errors or overflow at 390/768/1440, every external link answers 200 (LinkedIn blocks bots with 999), the QR on /qr/ and both PNGs decode to https://rizgarozan.github.io/.

@@ -20,8 +20,7 @@
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add('js')</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Rızgar Ozan","url":"https://rizgarozan.github.io/","jobTitle":"Software engineer (student)","alumniOf":"Hacettepe University","sameAs":["https://github.com/RizgarOzan","https://www.linkedin.com/in/rizgarozan/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Rızgar Ozan","url":"https://rizgarozan.github.io/","jobTitle":"Software engineer (student)","sameAs":["https://github.com/RizgarOzan","https://www.linkedin.com/in/rizgarozan/"]}</script>
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -50,16 +49,16 @@
   </div>
 
   <figure class="correction" aria-labelledby="corr-cap">
-    <p class="claim">I measure things before I say they work. Sometimes the first measurement is the thing that's wrong.</p>
+    <p class="claim">I measure things before I say they work, and then I check the measurement.</p>
     <div class="readout">
-      <span class="readout-label">Made-up answers in my RAG benchmark</span>
+      <span class="readout-label">Made-up answers when retrieval missed the right passage</span>
       <span class="nums">
         <s class="was"><span class="visually-hidden">First count: </span>20%</s>
         <span class="now"><span class="visually-hidden">After checking by hand: </span>4%</span>
       </span>
     </div>
-    <figcaption id="corr-cap">My scoring rule flagged 5 of 25 answers as made up. I read all five: four were stated in another passage the model had been given. 1 of 25 stands.
-      <a href="https://github.com/RizgarOzan/turkish-rag-eval/blob/main/docs/results.md#generation-groundedness">Results</a></figcaption>
+    <figcaption id="corr-cap">My first scoring rule flagged 5 of 25 answers in my Turkish RAG benchmark. I read those five by hand: four were stated in another retrieved passage, which leaves 4%.
+      <a href="https://github.com/RizgarOzan/turkish-rag-eval/blob/main/docs/results.md#generation-groundedness">How it was scored</a></figcaption>
   </figure>
 </section>
 
@@ -69,24 +68,24 @@
   <article class="proj" aria-labelledby="p-rag">
     <div class="proj-head">
       <h3 id="p-rag">Turkish RAG Eval</h3>
-      <p class="line">Turkish suffixes break keyword search. This benchmark measures which parts of a Turkish retrieval pipeline earn their cost: 3 chunkers, 4 retrievers and 6 embedding models on 58 questions I labelled by hand, with bootstrap confidence intervals and latency.</p>
-      <p class="result">Cutting every word to its first five letters lifts BM25 by 23–29% on every chunking strategy. The dataset is now an MTEB task, <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">TurkishRAGEvalRetrieval</a>.</p>
+      <p class="line">Turkish piles suffixes onto words, so a keyword index misses “diyabetin” when the article says “diyabet”. This benchmark measures which parts of a Turkish retrieval pipeline earn their cost: 3 chunkers, 4 retrievers and 6 embedding models on 58 questions I labelled by hand, with bootstrap confidence intervals and latency.</p>
+      <p class="result">Cutting every word to its first five letters lifts BM25’s nDCG@10 by 23–29% on every chunking strategy. The dataset is now an MTEB task, <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">TurkishRAGEvalRetrieval</a>.</p>
       <p class="stack">Python, BM25, sentence-transformers, Hugging Face, pytest</p>
       <ul class="links">
-        <li><a href="https://huggingface.co/spaces/RizgarOzan/turkish-rag-eval-leaderboard">Leaderboard</a></li>
-        <li><a href="https://github.com/RizgarOzan/turkish-rag-eval">Source</a></li>
-        <li><a href="https://pypi.org/project/turkish-rag-eval/">PyPI</a></li>
-        <li><a href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Dataset</a></li>
-        <li><a href="https://github.com/RizgarOzan/turkish-rag-eval/blob/main/docs/blog/2026-09-19-bm25-turkish-en.md">Write-up</a></li>
+        <li><a href="https://huggingface.co/spaces/RizgarOzan/turkish-rag-eval-leaderboard">Leaderboard<span class="visually-hidden">: Turkish RAG Eval</span></a></li>
+        <li><a href="https://github.com/RizgarOzan/turkish-rag-eval">Source<span class="visually-hidden">: Turkish RAG Eval</span></a></li>
+        <li><a href="https://pypi.org/project/turkish-rag-eval/">PyPI<span class="visually-hidden">: Turkish RAG Eval</span></a></li>
+        <li><a href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Dataset<span class="visually-hidden">: Turkish RAG Eval</span></a></li>
+        <li><a href="https://github.com/RizgarOzan/turkish-rag-eval/blob/main/docs/blog/2026-09-19-bm25-turkish-en.md">Write-up<span class="visually-hidden">: Turkish RAG Eval</span></a></li>
       </ul>
     </div>
     <figure class="fig bars" aria-labelledby="f-rag">
-      <figcaption id="f-rag">Retrieval quality, nDCG@10 (1.0 is a perfect ranking), same questions and chunks</figcaption>
+      <figcaption id="f-rag">Retrieval quality on 58 Turkish health questions, hierarchical chunks. nDCG@10, where 1.0 is a perfect ranking</figcaption>
       <ol class="bar-list">
         <li style="--v:.383"><span class="b-label">Keyword search (BM25)</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.383</span></li>
         <li style="--v:.494"><span class="b-label">BM25, words cut to 5 letters</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.494</span></li>
-        <li style="--v:.501"><span class="b-label">Default multilingual embeddings</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.501</span></li>
-        <li style="--v:.613"><span class="b-label">Hybrid of both (RRF)</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.613</span></li>
+        <li style="--v:.501"><span class="b-label">Default embeddings (MiniLM)</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.501</span></li>
+        <li style="--v:.613"><span class="b-label">Hybrid: BM25 + embeddings (RRF)</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.613</span></li>
         <li style="--v:.781" class="best"><span class="b-label">Turkish retrieval model, Mursit</span><span class="b-track"><span class="b-fill"></span></span><span class="b-val">0.781</span></li>
       </ol>
     </figure>
@@ -96,14 +95,14 @@
     <div class="proj-head">
       <h3 id="p-notif">Notification service</h3>
       <p class="line">A Go service that queues SMS, email and push in Postgres and keeps delivering when the provider has a bad minute. Workers claim rows with <code>FOR UPDATE SKIP LOCKED</code> under 30-second leases, a reaper frees rows from workers that died mid-send, and idempotency keys absorb client retries.</p>
-      <p class="result">1,000 SMS accepted in one call in 0.1–0.2 s. With the provider failing 20% of requests, all 1,000 still arrived.</p>
+      <p class="result">The API accepts 1,000 SMS in one call in 0.1–0.2 s. Against a mock provider that fails 20% of calls with a 503, all 1,000 still reach <code>sent</code>.</p>
       <p class="stack">Go, PostgreSQL, Docker Compose, Prometheus, OpenAPI. Built for a Go take-home case.</p>
       <ul class="links">
-        <li><a href="https://github.com/RizgarOzan/insider-notification">Source</a></li>
+        <li><a href="https://github.com/RizgarOzan/insider-notification">Source<span class="visually-hidden">: the notification service</span></a></li>
       </ul>
     </div>
     <figure class="fig timeline" aria-labelledby="f-notif">
-      <figcaption id="f-notif">Time until all 1,000 SMS were sent, channel limit 100 per second</figcaption>
+      <figcaption id="f-notif">Time until all 1,000 SMS reached <code>sent</code> at a mock provider, channel limit 100 per second</figcaption>
       <div class="tl">
         <div class="tl-row" style="--v:calc(10.5 / 45)">
           <span class="tl-label">Healthy provider</span>
@@ -115,7 +114,7 @@
           <span class="b-track"><span class="b-fill"></span></span>
           <span class="tl-val">about 40 s, 1,252 calls</span>
         </div>
-        <div class="tl-axis" aria-hidden="true"><span>0 s</span><span>15</span><span>30</span><span>45 s</span></div>
+        <div class="tl-axis" aria-hidden="true"><span>0 s</span><span>15 s</span><span>30 s</span><span>45 s</span></div>
       </div>
     </figure>
   </article>
@@ -123,17 +122,17 @@
   <article class="proj" aria-labelledby="p-lock">
     <div class="proj-head">
       <h3 id="p-lock">Lockstep Tactics</h3>
-      <p class="line">A C++20 tactics game whose simulation produces the same bits on MSVC, Apple clang and WebAssembly, so two browsers can play over WebRTC by sending only their orders. Fixed-point maths, an own PCG32, sorted commands, and a state hash on every tick.</p>
+      <p class="line">A C++20 tactics game whose simulation produces the same bits on MSVC, Apple clang and WebAssembly, so two browsers can play over WebRTC by sending only their orders. Fixed-point maths, its own PCG32 generator, sorted commands, and a state hash on every tick.</p>
       <p class="result">1,000 of 1,000 seeded matches end on the same hash on all three targets, checked in CI on every push. A bisector names the first differing tick and field in 100 of 100 injected desyncs.</p>
       <p class="stack">C++20, CMake, Emscripten, raylib, WebRTC, GitHub Actions</p>
       <ul class="links">
-        <li><a href="https://rizgarozan.github.io/lockstep-tactics/">Play in the browser</a></li>
-        <li><a href="https://github.com/RizgarOzan/lockstep-tactics">Source</a></li>
-        <li><a href="yazilar/msvc-unordered-map.html" hreflang="tr">Write-up (Turkish)</a></li>
+        <li><a href="https://rizgarozan.github.io/lockstep-tactics/">Play in the browser<span class="visually-hidden">: Lockstep Tactics</span></a></li>
+        <li><a href="https://github.com/RizgarOzan/lockstep-tactics">Source<span class="visually-hidden">: Lockstep Tactics</span></a></li>
+        <li><a href="yazilar/msvc-unordered-map.html" hreflang="tr">Write-up (Turkish)<span class="visually-hidden">: Lockstep Tactics</span></a></li>
       </ul>
     </div>
     <figure class="fig grids" aria-labelledby="f-lock">
-      <figcaption id="f-lock">1,000 matches, one square each. Filled: final hash identical across compilers.</figcaption>
+      <figcaption id="f-lock">1,000 seeded matches, one square each. Filled: the same final hash as on MSVC.</figcaption>
       <div class="grid-pair">
         <div>
           <svg viewBox="0 0 400 250" role="img" aria-label="1,000 of 1,000 matches identical"><defs><pattern id="cell-ok" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></pattern></defs><rect width="400" height="250" fill="url(#cell-ok)"/></svg>
@@ -141,7 +140,7 @@
         </div>
         <div class="broken">
           <svg viewBox="0 0 400 250" role="img" aria-label="995 of 1,000 matches differ"><defs><pattern id="cell-bad" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".75"/></pattern></defs><rect width="400" height="250" fill="url(#cell-bad)"/><g class="same"><rect x="71" y="21" width="8" height="8"/><rect x="231" y="61" width="8" height="8"/><rect x="121" y="141" width="8" height="8"/><rect x="341" y="181" width="8" height="8"/><rect x="31" y="221" width="8" height="8"/></g></svg>
-          <p><strong>995 of 1,000</strong> differ on gcc when units act in <code>unordered_map</code> order, a build I broke on purpose.</p>
+          <p><strong>995 of 1,000</strong> end on a different hash on gcc when units act in <code>unordered_map</code> order, a build I broke on purpose.</p>
         </div>
       </div>
     </figure>
@@ -150,19 +149,19 @@
   <article class="proj" aria-labelledby="p-playcal">
     <div class="proj-head">
       <h3 id="p-playcal">playcal</h3>
-      <p class="line">AI agents editing a Unity project act before the editor has settled and report success for changes that never landed. playcal gives them a loop they can trust: edit, wait until the editor has really settled, read the change back, then assert.</p>
+      <p class="line">AI agents editing a Unity project act before the editor has settled and report success for changes that never landed. playcal waits until the editor has really settled, makes the edit, then reads the change back before it reports anything.</p>
       <p class="result">Pre-alpha, on PyPI. Measured on a live Unity 6000.3 editor; neither side reported a false success.</p>
       <p class="stack">Python, MCP, Unity 6, Godot</p>
       <ul class="links">
-        <li><a href="https://github.com/RizgarOzan/playcal">Source</a></li>
-        <li><a href="https://pypi.org/project/playcal/">PyPI</a></li>
+        <li><a href="https://github.com/RizgarOzan/playcal">Source<span class="visually-hidden">: playcal</span></a></li>
+        <li><a href="https://pypi.org/project/playcal/">PyPI<span class="visually-hidden">: playcal</span></a></li>
       </ul>
     </div>
     <figure class="fig tally" aria-labelledby="f-playcal">
       <figcaption id="f-playcal">One write sent while Unity reloads its scripts, 3 rounds. Did it land?</figcaption>
       <dl>
         <div><dt>Plain Unity CLI call</dt><dd><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> 0 of 3, dropped during the reload</dd></div>
-        <div class="ok"><dt>Through playcal</dt><dd><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> 3 of 3, after waiting out the reload (median 12.6 s)</dd></div>
+        <div class="ok"><dt>Through playcal</dt><dd><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> 3 of 3, median 12.6 s end to end, most of it the reload</dd></div>
       </dl>
     </figure>
   </article>
@@ -170,16 +169,16 @@
   <article class="proj" aria-labelledby="p-m3">
     <div class="proj-head">
       <h3 id="p-m3">Match3 Lab</h3>
-      <p class="line">Match-3 rules in plain C# with no Unity reference, levels as text files, and a bot simulator that ranks levels by difficulty: 14,000 games in about 4.3 seconds on a laptop, same result in parallel as on one thread.</p>
+      <p class="line">Match-3 rules in plain C# with no Unity reference, levels as text files, and a bot simulator that ranks levels by difficulty: 14,000 games in about 4.3 seconds on a laptop (Ryzen 9 270, all cores), same result in parallel as on one thread.</p>
       <p class="result">My first bot cheated. Its look-ahead copied the random generator, so it knew which pieces would fall next. Look-ahead copies now get a different seed, with a test that they can't see the real spawn stream.</p>
       <p class="stack">C#, .NET, Unity 6, xUnit, WebGL</p>
       <ul class="links">
-        <li><a href="https://rizgarozan.github.io/match3-lab/">Play in the browser</a></li>
-        <li><a href="https://github.com/RizgarOzan/match3-lab">Source</a></li>
+        <li><a href="https://rizgarozan.github.io/match3-lab/">Play in the browser<span class="visually-hidden">: Match3 Lab</span></a></li>
+        <li><a href="https://github.com/RizgarOzan/match3-lab">Source<span class="visually-hidden">: Match3 Lab</span></a></li>
       </ul>
     </div>
     <figure class="fig strikes" aria-labelledby="f-m3">
-      <figcaption id="f-m3">Bot win rate before and after the fix</figcaption>
+      <figcaption id="f-m3">Greedy bot win rate before and after the fix, 1,000 games per level</figcaption>
       <dl>
         <div><dt>Hourglass</dt><dd><s><span class="visually-hidden">was </span>94%</s> <span class="fixed"><span class="visually-hidden">now </span>60%</span></dd></div>
         <div><dt>Cold Storage</dt><dd><s><span class="visually-hidden">was </span>85%</s> <span class="fixed"><span class="visually-hidden">now </span>50%</span></dd></div>
@@ -190,11 +189,11 @@
   <h3 class="sub">Smaller tools</h3>
   <ul class="small-list">
     <li>
-      <p><a href="https://github.com/RizgarOzan/pentarch"><strong>Pentarch</strong></a>: a personal assistant that runs on your own computer, talks over Telegram, and waits for a Yes button before anything it can't take back: sending, posting, pushing, deleting.</p>
+      <p><a href="https://github.com/RizgarOzan/pentarch"><strong>Pentarch</strong></a>: a personal assistant that runs on your own computer, talks over Telegram, and is told to ask before it sends, posts, pushes or deletes; its scheduled routines ask through a Yes button.</p>
       <p class="stack">Python, SQLite FTS5, Telegram; drives Claude Code, Gemini CLI, Codex or a local model</p>
     </li>
     <li>
-      <p><a href="https://github.com/RizgarOzan/faq-whatsapp-bot-kit"><strong>FAQ + WhatsApp bot kit</strong></a>: answers only from a business's own FAQ. When the keyword match is weak the LLM is never called and the customer goes to a person. <a href="https://sentinel-faq-bot-demo.netlify.app">Live demo</a></p>
+      <p><a href="https://github.com/RizgarOzan/faq-whatsapp-bot-kit"><strong>FAQ + WhatsApp bot kit</strong></a>: answers from a business's own FAQ and has to name the entry it used. When the keyword match is weak the LLM is never called and the customer gets a hand-off card. <a href="https://sentinel-faq-bot-demo.netlify.app">Live demo</a></p>
       <p class="stack">JavaScript, Cloudflare Workers, WhatsApp Cloud API</p>
     </li>
     <li>
@@ -202,7 +201,7 @@
       <p class="stack">Claude Code subagents</p>
     </li>
     <li>
-      <p><a href="https://github.com/RizgarOzan/tmp-glyph-audit"><strong>TMP Glyph Audit</strong></a>: finds every TextMeshPro text your fonts can't draw, such as Turkish ğ, through TMP's real fallback chain, with CI exit codes.</p>
+      <p><a href="https://github.com/RizgarOzan/tmp-glyph-audit"><strong>TMP Glyph Audit</strong></a>: finds TextMeshPro text your fonts can't draw, such as Turkish ğ, across scenes, prefabs and runtime text files, through TMP's real fallback chain, with CI exit codes.</p>
       <p class="stack">C#, Unity, published on <a href="https://openupm.com/packages/com.rizgarozan.tmp-glyph-audit/">OpenUPM</a></p>
     </li>
   </ul>
@@ -212,7 +211,7 @@
   <h2 id="oss-h">Open source</h2>
   <p class="lede">Pull requests merged into projects I don't own, counted on 5 December 2026. Each count links to the list on GitHub.</p>
   <table>
-    <thead><tr><th scope="col">Project</th><th scope="col" class="n">Merged</th><th scope="col">One of them</th></tr></thead>
+    <thead><tr><th scope="col">Project</th><th scope="col" class="n">Merged</th><th scope="col">Example PR</th></tr></thead>
     <tbody>
       <tr><th scope="row">mteb</th><td class="n"><a href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="23 merged in mteb">23</a></td><td><a href="https://github.com/embeddings-benchmark/mteb/pull/5615">Add TurkishRAGEvalRetrieval</a></td></tr>
       <tr><th scope="row">kornia</th><td class="n"><a href="https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="18 merged in kornia">18</a></td><td><a href="https://github.com/kornia/kornia/pull/4898">Solve half-precision cubics in float32</a></td></tr>
