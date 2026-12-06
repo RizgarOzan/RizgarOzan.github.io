@@ -237,26 +237,25 @@
 
 <section id="anvil" class="anvil" aria-labelledby="anvil-h">
   <h2 id="anvil-h" class="sec" data-i18n="anvil.h">On the anvil</h2>
-  <p class="sec-lede" data-i18n="anvil.lede">Planned, not built. Each line has a gate at week 4: if nobody outside uses it by then, I stop it and say so here.</p>
+  <p class="sec-lede" data-i18n="anvil.lede">Planned, not built. Each line has a finish line. If it isn't met, I stop the work and say so here.</p>
   <ol class="anvil-list">
     <li>
-      <p class="status planned" data-i18n="st.planned1">Planned · weeks 1–8</p>
-      <h3>rag-gate</h3>
-      <p data-i18n="anvil.rag">A GitHub Action that runs the same PDFs through two pinned parser versions (docling or markitdown) and fails the pull request when text inside a table cell disappears.</p>
-      <p class="why" data-i18n="anvil.rag.why">Why: <a href="https://github.com/docling-project/docling/issues/5136">docling #5136</a> is open: since docling-parse 7.21.0, table cells come out empty. Nothing on the user's side stops that upgrade today.</p>
-      <p class="gate" data-i18n="anvil.rag.gate">Done when: two teams outside mine run it in their CI on more than one PR.</p>
-    </li>
-    <li>
-      <p class="status planned" data-i18n="st.planned2">Planned · upstream only</p>
-      <h3 data-i18n="anvil.unity.h">Verification module for unity-mcp</h3>
-      <p data-i18n="anvil.unity">A series of pull requests into <a href="https://github.com/CoplayDev/unity-mcp">CoplayDev/unity-mcp</a> (16k stars) so AI agents can check their Unity edits. No new repo. I already have {{unity}} merged PRs there.</p>
-      <p class="gate" data-i18n="anvil.unity.gate">Starts only if a maintainer approves the design issue.</p>
+      <p class="status planned" data-i18n="st.main">Planned · main project</p>
+      <h3>unity-verify</h3>
+      <p data-i18n="anvil.uv">A Unity CLI plugin and a deterministic pull request gate. It checks that the project builds, the console has no errors, no references are missing, the tests pass and the mobile UI rules hold. When an AI agent changes a Unity project and breaks one of these, the pull request is stopped.</p>
+      <p class="why" data-i18n="anvil.uv.why">Closest comparison: <a href="https://github.com/ramenvr/autopilot">RamenVR/Aura Autopilot</a>, which explores a game by playing it. This is the fast, repeatable check that runs on every pull request. First targets: open Unity 6 projects that already use GameCI, <a href="https://github.com/unitystation/unitystation">unitystation</a>, <a href="https://github.com/RE-SS3D/SS3D">SS3D</a> and <a href="https://github.com/freezy/VisualPinball.Engine">VisualPinball</a>. The repo is not public yet.</p>
+      <p class="gate" data-i18n="anvil.uv.gate">Done when: it really runs in another team's CI. Proof: the merge link and a link to a later re-run.</p>
     </li>
     <li>
       <p class="status planned" data-i18n="st.planned3">Planned · data study first</p>
       <h3>repo2bench</h3>
-      <p data-i18n="anvil.r2b">Does an AGENTS.md file help a coding agent fix real bugs? One repo, one agent, at least 20 hand-checked tasks with and without the file; success, cost and time published. A tool only if people ask for one.</p>
+      <p data-i18n="anvil.r2b">Does an AGENTS.md file help a coding agent fix real bugs? First target: <a href="https://github.com/kornia/kornia">kornia</a>, where I have {{kornia}} merged PRs. A two-week pilot: at least 5 tasks and 30 runs, with and without the file, measuring success, cost and time. A tool only if people ask for one.</p>
       <p class="why" data-i18n="anvil.r2b.why">Prior work: <a href="https://arxiv.org/abs/2602.11988">arXiv 2602.11988</a> found such files do not always help and do add cost.</p>
+    </li>
+    <li>
+      <p class="status planned" data-i18n="st.oneoff">Planned · one-off</p>
+      <h3 data-i18n="anvil.doc.h">docling-parse fix</h3>
+      <p data-i18n="anvil.doc">A single upstream fix with a regression test for <a href="https://github.com/docling-project/docling/issues/5136">docling #5136</a>: since docling-parse 7.21.0, table cells come out empty. No new repo.</p>
     </li>
   </ol>
 </section>
