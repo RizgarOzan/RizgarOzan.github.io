@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rızgar Ozan: software engineer">
 <meta property="og:description" content="{{total}} merged PRs in {{repos}} open-source projects. Turkish RAG Eval is an MTEB task. Prototype v2 of the portfolio.">
-<meta property="og:image" content="https://rizgarozan.github.io/og.jpg">
+<meta property="og:image" content="https://rizgarozan.github.io/prototip/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070a17'/%3E%3Cpath d='M32 6 L36 44 L32 58 L28 44 Z' fill='%23c9b183'/%3E%3Crect x='20' y='42' width='24' height='4' fill='%23c9b183'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -112,7 +112,7 @@
           {{oss_chips}}
       <li class="more"><a href="#oss" data-i18n="up.more">+{{chip_rest}} in {{chip_rest_repos}} more</a></li>
     </ul>
-    <p class="creds"><span class="label" data-i18n="cred.h">Credentials</span> <span data-i18n="cred.line">Building with the Claude API (Anthropic Academy) · Introduction to LangGraph (LangChain Academy, ID 3isvnkdzug)</span></p>
+    <p class="creds"><span class="label" data-i18n="cred.h">Credentials</span> <span data-i18n="cred.line">Building with the Claude API (Claude Academy) · Introduction to LangGraph (LangChain Academy, ID 3isvnkdzug)</span></p>
   </div>
 
 </section>
@@ -249,7 +249,7 @@
     <li>
       <p class="status planned" data-i18n="st.planned2">Planned · upstream only</p>
       <h3 data-i18n="anvil.unity.h">Verification module for unity-mcp</h3>
-      <p data-i18n="anvil.unity">A series of pull requests into <a href="https://github.com/CoplayDev/unity-mcp">CoplayDev/unity-mcp</a> (16k stars) so AI agents can check their Unity edits. No new repo. I already have 9 merged PRs there.</p>
+      <p data-i18n="anvil.unity">A series of pull requests into <a href="https://github.com/CoplayDev/unity-mcp">CoplayDev/unity-mcp</a> (16k stars) so AI agents can check their Unity edits. No new repo. I already have {{unity}} merged PRs there.</p>
       <p class="gate" data-i18n="anvil.unity.gate">Starts only if a maintainer approves the design issue.</p>
     </li>
     <li>
@@ -263,7 +263,7 @@
 
 <section id="oss" class="oss" aria-labelledby="oss-h">
   <h2 id="oss-h" class="sec" data-i18n="oss.h">Open source</h2>
-  <p class="sec-lede" data-i18n="oss.lede">{{total}} pull requests merged into {{repos}} projects I don't own, counted with <code>gh</code> on {{asof_en}}. Each count opens the list on GitHub. Not counted: my own repos, and 13 PRs to a hackathon team repo.</p>
+  <p class="sec-lede" data-i18n="oss.lede">{{total}} pull requests merged into {{repos}} projects I don't own, counted with <code>gh</code> on {{asof_en}}. Each count opens the list on GitHub. Not counted: my own repos, and {{excluded}} PRs to a hackathon team repo.</p>
   <table>
     <thead><tr><th scope="col" data-i18n="oss.c1">Project</th><th scope="col" class="n" data-i18n="oss.c2">Merged</th><th scope="col" data-i18n="oss.c3">One of them</th></tr></thead>
     <tbody>
@@ -282,7 +282,7 @@
 </main>
 
 <footer class="foot">
-  <p data-i18n="foot">Prototype v2. The live site is <a href="../">rizgarozan.github.io</a>. Static HTML, two self-hosted fonts, no tracking, no WebGL on this page. Every number comes from <a href="data/proof.json">one file</a>, built from <code>gh</code> on {{asof_en}}.</p>
+  <p data-i18n="foot">Prototype v2. The live site is <a href="../">rizgarozan.github.io</a>. Static HTML, two self-hosted fonts, no tracking, no WebGL on this page. Every pull-request count comes from <a href="data/proof.json">one file</a>, built from <code>gh</code> on {{asof_en}}; project measurements come from each repo's README.</p>
 </footer>
 
 <script id="tr" type="application/json">/*TR*/{}</script>
