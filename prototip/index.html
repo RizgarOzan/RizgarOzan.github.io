@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rızgar Ozan: software engineer, AI evaluation and test infrastructure</title>
+<meta name="description" content="Rızgar Ozan builds evaluation and testing infrastructure for AI systems and games. 154 merged pull requests in 43 open-source projects, 23 of them in MTEB. Ankara, graduating 2027.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a17">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rızgar Ozan: software engineer">
+<meta property="og:description" content="154 merged PRs in 43 open-source projects. Turkish RAG Eval is an MTEB task. Prototype v2 of the portfolio.">
+<meta property="og:image" content="https://rizgarozan.github.io/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070a17'/%3E%3Cpath d='M32 6 L36 44 L32 58 L28 44 Z' fill='%23c9b183'/%3E%3Crect x='20' y='42' width='24' height='4' fill='%23c9b183'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  // Language before first paint: ?lang=tr, then a stored choice, else English.
+  (function () {
+    var q = new URLSearchParams(location.search).get('lang'), s = null;
+    try { s = localStorage.getItem('proto2-lang'); } catch (e) {}
+    var l = q === 'tr' || q === 'en' ? q : s === 'tr' ? 'tr' : 'en';
+    document.documentElement.lang = l;
+    document.documentElement.classList.add('js');
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="./">Rızgar Ozan</a>
+  <nav class="nav" aria-label="Sections" data-i18n-aria="nav.label">
+    <a href="#work" data-i18n="nav.work">Work</a>
+    <a href="#oss" data-i18n="nav.oss">Open source</a>
+    <a href="#experience" data-i18n="nav.exp">Experience</a>
+    <a href="#anvil" data-i18n="nav.anvil">On the anvil</a>
+    <a href="forge/" class="nav-forge" data-i18n="nav.forge">The forge (3D)</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-lang="tr" lang="tr" aria-pressed="false">TR</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="name">
+  <div class="id">
+    <p class="kicker" data-i18n="kicker">Software engineer · AI evaluation and test infrastructure</p>
+    <h1 id="name">Rızgar Ozan</h1>
+    <p class="role" data-i18n="role">I build the checks that show whether an AI system or a game really works: retrieval benchmarks, CI gates, simulations that must come out identical.</p>
+    <p class="open" data-i18n="open">Ankara · graduating 2027 · open to new-grad and internship roles in Europe and Türkiye.</p>
+    <ul class="reach">
+      <li><a class="btn primary" href="../assets/cv/Rizgar_Ozan_CV.pdf" data-i18n="cta.cv" data-i18n-href="cta.cv.href">CV (PDF)</a></li>
+      <li><a class="btn" href="mailto:rizgarozan7@gmail.com" data-i18n="cta.email">Email</a></li>
+      <li><a class="btn" href="https://github.com/RizgarOzan" lang="en">GitHub</a></li>
+      <li><a class="btn" href="https://www.linkedin.com/in/rizgarozan/" lang="en">LinkedIn</a></li>
+    </ul>
+  </div>
+
+  <ol class="proof" aria-label="Three numbers" data-i18n-aria="proof.label">
+    <li>
+      <a class="proof-n" href="https://github.com/search?q=author%3ARizgarOzan+is%3Apr+is%3Amerged+-user%3ARizgarOzan+-repo%3AParithosh-Varma%2Fsnapclaim&type=pullrequests" aria-label="154 merged pull requests, list on GitHub" data-i18n-aria="proof.1.a">154</a>
+      <p data-i18n="proof.1">merged pull requests in 43 open-source projects I don't own.</p>
+    </li>
+    <li>
+      <a class="proof-n" href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="23 merged in MTEB, list on GitHub" data-i18n-aria="proof.2.a">23</a>
+      <p data-i18n="proof.2">of them in MTEB, the embedding benchmark. <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">One adds my Turkish dataset</a> as a task.</p>
+    </li>
+    <li>
+      <a class="proof-n" href="https://github.com/RizgarOzan/lockstep-tactics" aria-label="1,000 of 1,000 identical matches, Lockstep Tactics source" data-i18n-aria="proof.3.a"><span data-i18n="proof.3.n">1,000<span class="of">/1,000</span></span></a>
+      <p data-i18n="proof.3">seeded matches end on the same state hash on MSVC, clang and WebAssembly, checked in CI.</p>
+    </li>
+  </ol>
+
+  <a class="plate" href="forge/">
+    <img src="img/forge-plate-680.webp" srcset="img/forge-plate-680.webp 680w, img/forge-plate.webp 1020w" sizes="(min-width: 1100px) 520px, 100vw" width="680" height="510" alt="" fetchpriority="high">
+    <span class="plate-cap"><span class="door-k" data-i18n="door.k">Enter the forge</span> <span data-i18n="door.t">The 3D sword field, now a WebGL case study. Opens muted.</span></span>
+  </a>
+
+  <div class="three" aria-labelledby="three-h">
+    <h2 id="three-h" class="label" data-i18n="three.h">Three projects</h2>
+    <ol class="three-list">
+      <li>
+        <span class="rn" aria-hidden="true">I</span>
+        <div>
+          <h3><a href="#p-rag">Turkish RAG Eval</a></h3>
+          <p data-i18n="three.1">Which parts of a Turkish retrieval pipeline earn their cost. Cutting words to five letters lifts BM25 by 23–29%. Now an MTEB task.</p>
+        </div>
+      </li>
+      <li>
+        <span class="rn" aria-hidden="true">II</span>
+        <div>
+          <h3><a href="#p-lock">Lockstep Tactics</a></h3>
+          <p data-i18n="three.2">A C++20 tactics game two browsers play by sending only their orders. A bisector finds the first differing tick in 100 of 100 injected desyncs.</p>
+        </div>
+      </li>
+      <li>
+        <span class="rn" aria-hidden="true">III</span>
+        <div>
+          <h3><a href="#p-notif" data-i18n="three.3h">Notification service</a></h3>
+          <p data-i18n="three.3">Go and Postgres. With the SMS provider failing 20% of calls, all 1,000 messages still reach <code>sent</code>.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="ledger">
+    <p class="label" id="up-h" data-i18n="up.h">Merged upstream</p>
+    <ul class="chips" aria-labelledby="up-h">
+          <li><a href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">23</span> <span class="chip-r">mteb</span></a></li>
+          <li><a href="https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">18</span> <span class="chip-r">kornia</span></a></li>
+          <li><a href="https://github.com/docling-project/docling/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">9</span> <span class="chip-r">docling</span></a></li>
+          <li><a href="https://github.com/CoplayDev/unity-mcp/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">9</span> <span class="chip-r">unity-mcp</span></a></li>
+          <li><a href="https://github.com/HKUDS/LightRAG/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">7</span> <span class="chip-r">LightRAG</span></a></li>
+          <li><a href="https://github.com/mozilla/ai-dev/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"><span class="chip-n">6</span> <span class="chip-r">mozilla/ai-dev</span></a></li>
+      <li class="more"><a href="#oss" data-i18n="up.more">+82 in 37 more</a></li>
+    </ul>
+    <p class="creds"><span class="label" data-i18n="cred.h">Credentials</span> <span data-i18n="cred.line">Building with the Claude API (Anthropic Academy) · Introduction to LangGraph (LangChain Academy, ID 3isvnkdzug)</span></p>
+  </div>
+
+</section>
+
+<section id="work" class="work" aria-labelledby="work-h">
+  <h2 id="work-h" class="sec" data-i18n="work.h">Work</h2>
+  <p class="sec-lede" data-i18n="work.lede">Each project: the hard part in one line, what I measured, and where to check it.</p>
+
+  <article class="proj" id="p-rag" aria-labelledby="p-rag-h">
+    <header class="proj-head">
+      <span class="rn" aria-hidden="true">I</span>
+      <h3 id="p-rag-h">Turkish RAG Eval</h3>
+      <p class="status shipped" data-i18n="st.shipped">Shipped</p>
+    </header>
+    <div class="proj-body">
+      <p class="line" data-i18n="rag.line">Turkish piles suffixes onto words, so a keyword index misses “diyabetin” when the article says “diyabet”. This benchmark measures which parts of a Turkish retrieval pipeline earn their cost: 3 chunkers, 4 retrievers and 6 embedding models on 58 questions I labelled by hand, with bootstrap confidence intervals and latency.</p>
+      <p class="result" data-i18n="rag.result">Cutting every word to its first five letters lifts BM25's nDCG@10 by 23–29% on every chunking strategy. The dataset is now an MTEB task, <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">TurkishRAGEvalRetrieval</a>.</p>
+      <p class="stack">Python · BM25 · sentence-transformers · Hugging Face · pytest</p>
+      <ul class="links">
+        <li><a href="https://github.com/RizgarOzan/turkish-rag-eval" data-i18n="l.source">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/RizgarOzan/turkish-rag-eval-leaderboard" data-i18n="l.board">Leaderboard</a></li>
+        <li><a href="https://pypi.org/project/turkish-rag-eval/">PyPI</a></li>
+        <li><a href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval" data-i18n="l.data">Dataset</a></li>
+      </ul>
+    </div>
+    <figure class="fig blades" aria-labelledby="f-rag">
+      <figcaption id="f-rag" data-i18n="rag.fig">nDCG@10 on 58 Turkish health questions, hierarchical chunks. 1.0 is a perfect ranking.</figcaption>
+      <ol>
+        <li style="--v:.383"><span class="b-l" data-i18n="rag.b1">Keyword search (BM25)</span><span class="blade"><i></i></span><span class="b-v">0.383</span></li>
+        <li style="--v:.494"><span class="b-l" data-i18n="rag.b2">BM25, words cut to 5 letters</span><span class="blade"><i></i></span><span class="b-v">0.494</span></li>
+        <li style="--v:.501"><span class="b-l" data-i18n="rag.b3">Default embeddings (MiniLM)</span><span class="blade"><i></i></span><span class="b-v">0.501</span></li>
+        <li style="--v:.613"><span class="b-l" data-i18n="rag.b4">Hybrid: BM25 + embeddings</span><span class="blade"><i></i></span><span class="b-v">0.613</span></li>
+        <li style="--v:.781" class="best"><span class="b-l" data-i18n="rag.b5">Turkish retrieval model (Mursit)</span><span class="blade"><i></i></span><span class="b-v">0.781</span></li>
+      </ol>
+    </figure>
+  </article>
+
+  <article class="proj" id="p-lock" aria-labelledby="p-lock-h">
+    <header class="proj-head">
+      <span class="rn" aria-hidden="true">II</span>
+      <h3 id="p-lock-h">Lockstep Tactics</h3>
+      <p class="status shipped" data-i18n="st.playable">Playable</p>
+    </header>
+    <div class="proj-body">
+      <p class="line" data-i18n="lock.line">A C++20 tactics game whose simulation produces the same bits on MSVC, Apple clang and WebAssembly, so two browsers can play over WebRTC by sending only their orders. Fixed-point maths, its own PCG32 generator, sorted commands and a state hash on every tick.</p>
+      <p class="result" data-i18n="lock.result">1,000 of 1,000 seeded matches end on the same hash on all three targets, checked in CI on every push. A bisector names the first differing tick and field in 100 of 100 injected desyncs.</p>
+      <p class="stack">C++20 · CMake · Emscripten · raylib · WebRTC · GitHub Actions</p>
+      <ul class="links">
+        <li><a href="https://rizgarozan.github.io/lockstep-tactics/" data-i18n="l.play">Play in the browser</a></li>
+        <li><a href="https://github.com/RizgarOzan/lockstep-tactics" data-i18n="l.source">Source</a></li>
+        <li><a href="https://github.com/RizgarOzan/lockstep-tactics/blob/main/docs/notes/06-breaking-it-on-purpose.md" data-i18n="lock.broke">Breaking it on purpose</a></li>
+      </ul>
+    </div>
+    <figure class="fig grids" aria-labelledby="f-lock">
+      <figcaption id="f-lock" data-i18n="lock.fig">1,000 seeded matches, one square each. Filled: same final hash as MSVC.</figcaption>
+      <div class="grid-pair">
+        <div>
+          <svg viewBox="0 0 200 125" role="img" aria-label="1,000 of 1,000 filled"><rect width="200" height="125" fill="url(#cell)"/><defs><pattern id="cell" width="5" height="5" patternUnits="userSpaceOnUse"><rect x=".6" y=".6" width="3.8" height="3.8" fill="var(--steel)"/></pattern><pattern id="cell0" width="5" height="5" patternUnits="userSpaceOnUse"><rect x=".9" y=".9" width="3.2" height="3.2" fill="none" stroke="var(--mist)" stroke-width=".5" opacity=".55"/></pattern></defs></svg>
+          <p data-i18n="lock.ok"><strong>1,000 of 1,000</strong> identical with the shipped rules.</p>
+        </div>
+        <div class="broken">
+          <svg viewBox="0 0 200 125" role="img" aria-label="5 of 1,000 filled"><rect width="200" height="125" fill="url(#cell0)"/><g fill="var(--steel)"><rect x="35.6" y="10.6" width="3.8" height="3.8"/><rect x="120.6" y="40.6" width="3.8" height="3.8"/><rect x="65.6" y="75.6" width="3.8" height="3.8"/><rect x="170.6" y="95.6" width="3.8" height="3.8"/><rect x="10.6" y="115.6" width="3.8" height="3.8"/></g></svg>
+          <p data-i18n="lock.bad"><strong>995 of 1,000</strong> differ on gcc when units act in <code>unordered_map</code> order, a build broken on purpose.</p>
+        </div>
+      </div>
+    </figure>
+  </article>
+
+  <article class="proj" id="p-notif" aria-labelledby="p-notif-h">
+    <header class="proj-head">
+      <span class="rn" aria-hidden="true">III</span>
+      <h3 id="p-notif-h" data-i18n="three.3h">Notification service</h3>
+      <p class="status shipped" data-i18n="st.shipped">Shipped</p>
+    </header>
+    <div class="proj-body">
+      <p class="line" data-i18n="notif.line">A Go service that queues SMS, email and push in Postgres and keeps delivering when the provider has a bad minute. Workers claim rows with <code>FOR UPDATE SKIP LOCKED</code> under 30-second leases, a reaper frees rows from workers that died mid-send, and idempotency keys absorb client retries.</p>
+      <p class="result" data-i18n="notif.result">The API accepts 1,000 SMS in one call in 0.1–0.2 s. Against a mock provider that fails 20% of calls with a 503, all 1,000 still reach <code>sent</code>.</p>
+      <p class="stack">Go · PostgreSQL · Docker Compose · Prometheus · OpenAPI</p>
+      <ul class="links">
+        <li><a href="https://github.com/RizgarOzan/insider-notification" data-i18n="l.source">Source</a></li>
+      </ul>
+    </div>
+    <figure class="fig blades time" aria-labelledby="f-notif">
+      <figcaption id="f-notif" data-i18n="notif.fig">Time until all 1,000 SMS reached <code>sent</code>, channel limit 100 per second.</figcaption>
+      <ol>
+        <li style="--v:calc(10.5 / 45)"><span class="b-l" data-i18n="notif.b1">Healthy provider</span><span class="blade"><i></i></span><span class="b-v" data-i18n="notif.v1">10.5 s, 1,000 calls</span></li>
+        <li style="--v:calc(40 / 45)" class="warn"><span class="b-l" data-i18n="notif.b2">20% of calls return 503</span><span class="blade"><i></i></span><span class="b-v" data-i18n="notif.v2">about 40 s, 1,252 calls</span></li>
+      </ol>
+    </figure>
+  </article>
+
+  <h3 class="sub" data-i18n="more.h">More work</h3>
+  <ul class="more-list">
+    <li><a href="https://github.com/RizgarOzan/playcal"><strong>playcal</strong></a> <span data-i18n="more.playcal">AI agents editing a Unity project report success for changes that never landed. playcal waits for the editor to settle, edits, then reads the change back. Pre-alpha, on PyPI.</span></li>
+    <li><a href="https://github.com/RizgarOzan/match3-lab"><strong>Match3 Lab</strong></a> <span data-i18n="more.match3">Match-3 rules in plain C# and a bot simulator that ranks levels by difficulty. My first bot cheated: it copied the random generator. Fixed, with a test. <a href="https://rizgarozan.github.io/match3-lab/">Play</a></span></li>
+    <li><a href="https://github.com/RizgarOzan/tmp-glyph-audit"><strong>TMP Glyph Audit</strong></a> <span data-i18n="more.tmp">Finds TextMeshPro text your fonts can't draw, such as Turkish ğ, through TMP's real fallback chain. On OpenUPM.</span></li>
+    <li><a href="https://github.com/RizgarOzan/pentarch"><strong>Pentarch</strong></a> <span data-i18n="more.pentarch">A personal assistant that runs on your own computer, talks over Telegram, and asks before it sends, posts, pushes or deletes.</span></li>
+    <li><a href="https://github.com/RizgarOzan/faq-whatsapp-bot-kit"><strong>FAQ + WhatsApp bot kit</strong></a> <span data-i18n="more.faq">Answers only from a business's own FAQ and names the entry it used; when the match is weak it hands off instead of guessing.</span></li>
+  </ul>
+</section>
+
+<section id="experience" class="cv" aria-labelledby="cv-h">
+  <h2 id="cv-h" class="sec" data-i18n="cv.h">Experience and education</h2>
+  <ol class="entries">
+    <li>
+      <h3 data-i18n="cv.barko.h">Software engineering intern, Barko Elektronik</h3>
+      <p class="when" data-i18n="cv.barko.when">Ankara · July–August 2026</p>
+      <p data-i18n="cv.barko">With one other intern, set up a fully local LLM stack on company hardware: compared 7 open-weight models per use case and rolled out a company-wide assistant behind Open WebUI with LDAP sign-in. Built FastAPI services in Docker that feed Oracle data into live Power BI dashboards, replacing manual reports.</p>
+    </li>
+    <li>
+      <h3 data-i18n="cv.edu.h">Hacettepe University</h3>
+      <p class="when" data-i18n="cv.edu.when">Ankara · final year, graduating 2027</p>
+      <p data-i18n="cv.edu">B.Sc. Computer Education and Instructional Technology.</p>
+    </li>
+  </ol>
+  <h3 class="sub" data-i18n="write.h">Writing, in Turkish</h3>
+  <ul class="writing" lang="tr">
+    <li><a href="../yazilar/turkce-bm25.html">Türkçede BM25’i yenen model: küçük multilingual değil, retrieval için eğitilmiş olan</a></li>
+    <li><a href="../yazilar/msvc-unordered-map.html">MSVC’de çalışıyordu: üç derleyiciden ikisinde görünen senkron hatası</a></li>
+  </ul>
+</section>
+
+<section id="anvil" class="anvil" aria-labelledby="anvil-h">
+  <h2 id="anvil-h" class="sec" data-i18n="anvil.h">On the anvil</h2>
+  <p class="sec-lede" data-i18n="anvil.lede">Planned, not built. Each line has a gate at week 4: if nobody outside uses it by then, I stop it and say so here.</p>
+  <ol class="anvil-list">
+    <li>
+      <p class="status planned" data-i18n="st.planned1">Planned · weeks 1–8</p>
+      <h3>rag-gate</h3>
+      <p data-i18n="anvil.rag">A GitHub Action that runs the same PDFs through two pinned parser versions (docling or markitdown) and fails the pull request when text inside a table cell disappears.</p>
+      <p class="why" data-i18n="anvil.rag.why">Why: <a href="https://github.com/docling-project/docling/issues/5136">docling #5136</a> is open: since docling-parse 7.21.0, table cells come out empty. Nothing on the user's side stops that upgrade today.</p>
+      <p class="gate" data-i18n="anvil.rag.gate">Done when: two teams outside mine run it in their CI on more than one PR.</p>
+    </li>
+    <li>
+      <p class="status planned" data-i18n="st.planned2">Planned · upstream only</p>
+      <h3 data-i18n="anvil.unity.h">Verification module for unity-mcp</h3>
+      <p data-i18n="anvil.unity">A series of pull requests into <a href="https://github.com/CoplayDev/unity-mcp">CoplayDev/unity-mcp</a> (16k stars) so AI agents can check their Unity edits. No new repo. I already have 9 merged PRs there.</p>
+      <p class="gate" data-i18n="anvil.unity.gate">Starts only if a maintainer approves the design issue.</p>
+    </li>
+    <li>
+      <p class="status planned" data-i18n="st.planned3">Planned · data study first</p>
+      <h3>repo2bench</h3>
+      <p data-i18n="anvil.r2b">Does an AGENTS.md file help a coding agent fix real bugs? One repo, one agent, at least 20 hand-checked tasks with and without the file; success, cost and time published. A tool only if people ask for one.</p>
+      <p class="why" data-i18n="anvil.r2b.why">Prior work: <a href="https://arxiv.org/abs/2602.11988">arXiv 2602.11988</a> found such files do not always help and do add cost.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="oss" class="oss" aria-labelledby="oss-h">
+  <h2 id="oss-h" class="sec" data-i18n="oss.h">Open source</h2>
+  <p class="sec-lede" data-i18n="oss.lede">154 pull requests merged into 43 projects I don't own, counted with <code>gh</code> on 6 December 2026. Each count opens the list on GitHub. Not counted: my own repos, and 13 PRs to a hackathon team repo.</p>
+  <table>
+    <thead><tr><th scope="col" data-i18n="oss.c1">Project</th><th scope="col" class="n" data-i18n="oss.c2">Merged</th><th scope="col" data-i18n="oss.c3">One of them</th></tr></thead>
+    <tbody>
+        <tr><th scope="row">mteb</th><td class="n"><a href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="23 merged in mteb">23</a></td><td><a href="https://github.com/embeddings-benchmark/mteb/pull/5615">#5615</a> <span class="pr-t">dataset: add TurkishRAGEvalRetrieval (Turkish passage retrieval, health)</span></td></tr>
+        <tr><th scope="row">kornia</th><td class="n"><a href="https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="18 merged in kornia">18</a></td><td><a href="https://github.com/kornia/kornia/pull/4898">#4898</a> <span class="pr-t">fix(solvers): solve half-precision cubics in float32 in solve_cubic</span></td></tr>
+        <tr><th scope="row">docling</th><td class="n"><a href="https://github.com/docling-project/docling/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="9 merged in docling">9</a></td><td><a href="https://github.com/docling-project/docling/pull/4297">#4297</a> <span class="pr-t">fix(afp): follow PTOCA control sequence chaining</span></td></tr>
+        <tr><th scope="row">unity-mcp</th><td class="n"><a href="https://github.com/CoplayDev/unity-mcp/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="9 merged in unity-mcp">9</a></td><td><a href="https://github.com/CoplayDev/unity-mcp/pull/1418">#1418</a> <span class="pr-t">fix: serialize Unity.Mathematics structs by their fields, not their swizzles</span></td></tr>
+        <tr><th scope="row">LightRAG</th><td class="n"><a href="https://github.com/HKUDS/LightRAG/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="7 merged in LightRAG">7</a></td><td><a href="https://github.com/HKUDS/LightRAG/pull/3976">#3976</a> <span class="pr-t">fix(markdown): treat an escaped pipe as cell text, not a column separator</span></td></tr>
+        <tr><th scope="row">mozilla/ai-dev</th><td class="n"><a href="https://github.com/mozilla/ai-dev/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="6 merged in mozilla/ai-dev">6</a></td><td><a href="https://github.com/mozilla/ai-dev/pull/7024">#7024</a> <span class="pr-t">Send hackbot emails off the event loop</span></td></tr>
+        <tr><th scope="row">MDN browser-compat-data</th><td class="n"><a href="https://github.com/mdn/browser-compat-data/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="5 merged in MDN browser-compat-data">5</a></td><td><a href="https://github.com/mdn/browser-compat-data/pull/30513">#30513</a> <span class="pr-t">Chrome 144 supports Temporal constructors</span></td></tr>
+        <tr><th scope="row">sentence-transformers</th><td class="n"><a href="https://github.com/huggingface/sentence-transformers/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="4 merged in sentence-transformers">4</a></td><td><a href="https://github.com/huggingface/sentence-transformers/pull/4061">#4061</a> <span class="pr-t">[fix] Keep leading dims when binary-quantizing a single embedding</span></td></tr>
+        <tr><th scope="row">Babylon.js</th><td class="n"><a href="https://github.com/BabylonJS/Babylon.js/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged" aria-label="3 merged in Babylon.js">3</a></td><td><a href="https://github.com/BabylonJS/Babylon.js/pull/19100">#19100</a> <span class="pr-t">Skip zero-count Buffer.updateDirectly uploads</span></td></tr>
+    </tbody>
+  </table>
+  <p class="all"><a href="https://github.com/search?q=author%3ARizgarOzan+is%3Apr+is%3Amerged+-user%3ARizgarOzan+-repo%3AParithosh-Varma%2Fsnapclaim&type=pullrequests" data-i18n="oss.all">All 154 on GitHub, including 70 more in 34 other projects</a> · <a href="data/proof.json" data-i18n="oss.data">the counts as JSON</a></p>
+</section>
+
+
+<section id="contact" class="contact" aria-labelledby="contact-h">
+  <h2 id="contact-h" class="sec" data-i18n="contact.h">Contact</h2>
+  <p class="big"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a></p>
+  <p data-i18n="contact.p">Email is the fastest way to reach me. CV: <a href="../assets/cv/Rizgar_Ozan_CV.pdf">English</a> · <a href="../assets/cv/Rizgar_Ozan_CV_TR.pdf" hreflang="tr">Turkish</a>.</p>
+</section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot">Prototype v2. The live site is <a href="../">rizgarozan.github.io</a>. Static HTML, two self-hosted fonts, no tracking, no WebGL on this page. Every number comes from <a href="data/proof.json">one file</a>, built from <code>gh</code> on 6 December 2026.</p>
+</footer>
+
+<script id="tr" type="application/json">{"skip":"İçeriğe geç","nav.label":"Bölümler","nav.work":"İşler","nav.oss":"Açık kaynak","nav.anvil":"Örsteki işler","nav.forge":"Demirhane (3B)","lang.label":"Dil","kicker":"Yazılım mühendisi · yapay zekâ değerlendirme ve test altyapısı","role":"Bir yapay zekâ sisteminin ya da oyunun gerçekten çalışıp çalışmadığını gösteren kontrolleri kuruyorum: retrieval benchmark'ları, CI kapıları, her makinede aynı sonucu vermek zorunda olan simülasyonlar.","open":"Ankara · 2027 mezunu · Avrupa ve Türkiye'de yeni mezun ve staj pozisyonlarına açığım.","cta.email":"E-posta","cta.cv":"CV (PDF)","cta.cv.href":"../assets/cv/Rizgar_Ozan_CV_TR.pdf","proof.label":"Üç sayı","proof.1":"sahibi olmadığım 43 açık kaynak projede merge edilmiş pull request.","proof.2":"tanesi MTEB'de, embedding benchmark'ında. \u003ca href=\"https://github.com/embeddings-benchmark/mteb/pull/5615\">Biri Türkçe veri setimi\u003c/a> görev olarak ekliyor.","proof.3":"tohumlu maç MSVC, clang ve WebAssembly'de aynı durum hash'iyle bitiyor; CI her push'ta kontrol ediyor.","three.h":"Üç proje","three.1":"Türkçe bir retrieval hattının hangi parçası maliyetine değer? Kelimeleri ilk beş harfe kesmek BM25'i %23–29 iyileştiriyor. Artık bir MTEB görevi.","three.2":"İki tarayıcının yalnız emirlerini göndererek oynadığı C++20 taktik oyunu. Bisector, yapay olarak sokulan 100 senkron hatasının 100'ünde ilk farklı tick'i buluyor.","three.3h":"Bildirim servisi","three.3":"Go ve Postgres. SMS sağlayıcısı çağrıların %20'sinde hata verirken bile 1.000 mesajın hepsi \u003ccode>sent\u003c/code> durumuna ulaşıyor.","up.h":"Merge edilen katkılar","up.more":"+82, 37 projede daha","cred.h":"Sertifikalar","cred.line":"Building with the Claude API (Anthropic Academy) · Introduction to LangGraph (LangChain Academy, ID 3isvnkdzug)","door.k":"Demirhaneye gir","door.t":"3B kılıç tarlası, şimdi bir WebGL vaka çalışması. Ses kapalı açılır.","work.h":"İşler","work.lede":"Her projede: zor kısım tek satırda, ne ölçtüğüm ve nereden kontrol edebileceğiniz.","st.shipped":"Yayında","st.playable":"Oynanabilir","rag.line":"Türkçe kelimelere ek üstüne ek ekler; makale “diyabet” derken anahtar kelime indeksi “diyabetin”i kaçırır. Bu benchmark, Türkçe bir retrieval hattının hangi parçasının maliyetine değdiğini ölçüyor: 3 parçalayıcı, 4 retriever ve 6 embedding modeli, elle etiketlediğim 58 soruda, bootstrap güven aralıkları ve gecikmeyle.","rag.result":"Her kelimeyi ilk beş harfine kesmek, BM25'in nDCG@10 skorunu her parçalama stratejisinde %23–29 artırıyor. Veri seti artık bir MTEB görevi: \u003ca href=\"https://github.com/embeddings-benchmark/mteb/pull/5615\">TurkishRAGEvalRetrieval\u003c/a>.","l.source":"Kaynak kod","l.board":"Sıralama tablosu","l.data":"Veri seti","l.play":"Tarayıcıda oyna","rag.fig":"58 Türkçe sağlık sorusunda nDCG@10, hiyerarşik parçalar. 1,0 kusursuz sıralama demek.","rag.b1":"Anahtar kelime araması (BM25)","rag.b2":"BM25, kelimeler 5 harfe kesilmiş","rag.b3":"Varsayılan embedding (MiniLM)","rag.b4":"Hibrit: BM25 + embedding","rag.b5":"Türkçe retrieval modeli (Mursit)","lock.line":"Simülasyonu MSVC, Apple clang ve WebAssembly'de aynı bitleri üreten bir C++20 taktik oyunu; böylece iki tarayıcı WebRTC üzerinden yalnız emirlerini göndererek oynayabiliyor. Sabit noktalı matematik, kendi PCG32 üreteci, sıralı komutlar ve her tick'te bir durum hash'i.","lock.result":"1.000 tohumlu maçın 1.000'i üç hedefte de aynı hash'le bitiyor; CI her push'ta kontrol ediyor. Bisector, yapay olarak sokulan 100 senkron hatasının 100'ünde ilk farklı tick'i ve alanı adıyla gösteriyor.","lock.broke":"Bilerek bozduğum sürüm","lock.fig":"1.000 tohumlu maç, her biri bir kare. Dolu kare: MSVC ile aynı son hash.","lock.ok":"\u003cstrong>1.000'de 1.000\u003c/strong> aynı, yayındaki kurallarla.","lock.bad":"Birimler \u003ccode>unordered_map\u003c/code> sırasıyla hareket edince gcc'de \u003cstrong>1.000'de 995\u003c/strong> farklı: bilerek bozulmuş bir derleme.","notif.line":"SMS, e-posta ve push bildirimlerini Postgres'te kuyruğa alan ve sağlayıcı kötü bir dakika geçirirken de teslim etmeye devam eden bir Go servisi. Worker'lar satırları 30 saniyelik kiralarla \u003ccode>FOR UPDATE SKIP LOCKED\u003c/code> ile alıyor, gönderim ortasında ölen worker'ların satırlarını bir temizleyici geri bırakıyor, idempotency anahtarları istemci tekrarlarını yutuyor.","notif.result":"API 1.000 SMS'i tek çağrıda 0,1–0,2 saniyede kabul ediyor. Çağrıların %20'sinde 503 dönen sahte bir sağlayıcıya karşı bile 1.000'inin hepsi \u003ccode>sent\u003c/code> durumuna ulaşıyor.","notif.fig":"1.000 SMS'in hepsinin \u003ccode>sent\u003c/code> olmasına kadar geçen süre, kanal sınırı saniyede 100.","notif.b1":"Sağlıklı sağlayıcı","notif.v1":"10,5 sn, 1.000 çağrı","notif.b2":"Çağrıların %20'si 503 dönüyor","notif.v2":"yaklaşık 40 sn, 1.252 çağrı","more.h":"Diğer işler","more.playcal":"Unity projesini düzenleyen yapay zekâ ajanları, hiç gerçekleşmemiş değişiklikler için “başarılı” diyor. playcal editörün oturmasını bekliyor, düzenlemeyi yapıyor, sonra değişikliği geri okuyor. Pre-alpha, PyPI'da.","more.match3":"Saf C# ile match-3 kuralları ve seviyeleri zorluğa göre sıralayan bir bot simülatörü. İlk botum hile yapıyordu: rastgele üreteci kopyalıyordu. Düzelttim, testini yazdım. \u003ca href=\"https://rizgarozan.github.io/match3-lab/\">Oyna\u003c/a>","more.tmp":"Fontlarınızın çizemediği TextMeshPro metinlerini, örneğin Türkçe ğ'yi, TMP'nin gerçek yedek font zinciri üzerinden buluyor. OpenUPM'de.","more.pentarch":"Kendi bilgisayarınızda çalışan, Telegram'dan konuşan ve göndermeden, paylaşmadan, push'lamadan ya da silmeden önce soran kişisel asistan.","more.faq":"Yalnız işletmenin kendi SSS'sinden cevap veriyor ve kullandığı maddeyi söylüyor; eşleşme zayıfsa tahmin etmek yerine insana devrediyor.","anvil.h":"Örsteki işler","anvil.lede":"Planlandı, henüz yapılmadı. Her hattın 4. haftada bir kapısı var: o zamana kadar dışarıdan kullanan yoksa durduruyorum ve burada yazıyorum.","st.planned1":"Planlandı · 1.–8. hafta","anvil.rag":"Aynı PDF'leri sabitlenmiş iki parser sürümünden (docling ya da markitdown) geçiren ve bir tablo hücresindeki metin kaybolunca pull request'i durduran bir GitHub Action.","anvil.rag.why":"Neden: \u003ca href=\"https://github.com/docling-project/docling/issues/5136\">docling #5136\u003c/a> açık: docling-parse 7.21.0'dan beri tablo hücreleri boş çıkıyor. Bugün kullanıcı tarafında bu yükseltmeyi durduran bir şey yok.","anvil.rag.gate":"Bitti sayılması için: benim dışımda iki ekip bunu kendi CI'ında birden fazla PR'da çalıştırıyor olmalı.","st.planned2":"Planlandı · yalnız upstream","anvil.unity.h":"unity-mcp için doğrulama modülü","anvil.unity":"\u003ca href=\"https://github.com/CoplayDev/unity-mcp\">CoplayDev/unity-mcp\u003c/a> (16 bin yıldız) içine, yapay zekâ ajanlarının Unity düzenlemelerini kontrol edebilmesi için bir dizi pull request. Yeni repo yok. Orada zaten 9 merge edilmiş PR'ım var.","anvil.unity.gate":"Ancak bir bakımcı tasarım issue'sunu onaylarsa başlar.","st.planned3":"Planlandı · önce veri çalışması","anvil.r2b":"Bir AGENTS.md dosyası, kodlama ajanının gerçek hataları düzeltmesine yardım ediyor mu? Tek repo, tek ajan, dosyalı ve dosyasız en az 20 elle doğrulanmış görev; başarı, maliyet ve süre yayımlanır. Araç ancak isteyen olursa yazılır.","anvil.r2b.why":"Önceki çalışma: \u003ca href=\"https://arxiv.org/abs/2602.11988\">arXiv 2602.11988\u003c/a>, bu dosyaların her zaman işe yaramadığını ve maliyeti artırdığını buldu.","oss.h":"Açık kaynak","oss.lede":"Sahibi olmadığım 43 projeye merge edilmiş 154 pull request; 6 Aralık 2026 tarihinde \u003ccode>gh\u003c/code> ile sayıldı. Her sayı GitHub'daki listeyi açar. Sayılmayanlar: kendi repolarım ve bir hackathon ekip reposuna giden 13 PR.","oss.c1":"Proje","oss.c2":"Merge","oss.c3":"Örnek","oss.all":"154 PR'ın hepsi GitHub'da; 34 başka projedeki 70 PR dahil","oss.data":"sayılar JSON olarak","cv.h":"Deneyim ve eğitim","cv.barko.h":"Yazılım mühendisliği stajyeri, Barko Elektronik","cv.barko.when":"Ankara · Temmuz–Ağustos 2026","cv.barko":"Bir stajyer arkadaşımla şirket donanımında tamamen yerel bir LLM yığını kurduk: her kullanım için 7 açık ağırlıklı modeli karşılaştırdık ve Open WebUI arkasında, LDAP girişli, şirket çapında bir asistan yaydık. Oracle verisini canlı Power BI panolarına taşıyan, Docker'da çalışan FastAPI servisleri yazdım; elle hazırlanan raporların yerini aldı.","cv.edu.h":"Hacettepe Üniversitesi","cv.edu.when":"Ankara · son sınıf, 2027 mezunu","cv.edu":"Bilgisayar ve Öğretim Teknolojileri Eğitimi, lisans.","write.h":"Türkçe yazılar","contact.h":"İletişim","contact.p":"Bana en hızlı e-postayla ulaşırsınız. CV: \u003ca href=\"../assets/cv/Rizgar_Ozan_CV.pdf\" hreflang=\"en\">İngilizce\u003c/a> · \u003ca href=\"../assets/cv/Rizgar_Ozan_CV_TR.pdf\">Türkçe\u003c/a>.","foot":"Prototip v2. Canlı site: \u003ca href=\"../\">rizgarozan.github.io\u003c/a>. Düz HTML, kendi sunduğu iki font, takip yok, bu sayfada WebGL yok. Her sayı \u003ccode>gh\u003c/code> ile 6 Aralık 2026 tarihinde üretilen \u003ca href=\"data/proof.json\">tek bir dosyadan\u003c/a> geliyor.","nav.exp":"Deneyim","proof.1.a":"154 merge edilmiş pull request, GitHub listesi","proof.2.a":"MTEB'de 23 merge, GitHub listesi","proof.3.a":"1.000 maçın 1.000'i aynı, Lockstep Tactics kaynak kodu","proof.3.n":"1.000\u003cspan class=\"of\">/1.000\u003c/span>"}</script>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* prototype v2 additions to the live site's stylesheet: the way back, and the case-study note */
+.proto2-forge .link.back { color: var(--gold); }
+.proto2-forge .study { position: fixed; left: 16px; bottom: 56px; z-index: 6; max-width: 360px; margin: 0; padding: 12px 14px;
+  font: 400 14px/1.45 var(--sans); color: var(--mist); background: rgb(7 10 23 / .78); border: 1px solid var(--line); border-radius: 2px; }
+.proto2-forge .study b { color: var(--bone); font-weight: 500; }
+.proto2-forge.is-list .study, .proto2-forge body.is-list .study { display: none; }
+@media (max-width: 760px) { .proto2-forge .study { display: none; } }
+@media (max-width: 760px) { .proto2-forge .top-nav .search, .proto2-forge .top-nav [data-about] { display: none; } }

@@ -1,0 +1,161 @@
+{
+  "asof": "2026-12-06",
+  "source": "gh search prs --author RizgarOzan --merged --limit 1000",
+  "all_merged": 177,
+  "outside_merged": 167,
+  "outside_repos": 44,
+  "excluded": [
+    {
+      "repo": "Parithosh-Varma/snapclaim",
+      "merged": 13
+    }
+  ],
+  "headline_merged": 154,
+  "headline_repos": 43,
+  "per_repo": {
+    "embeddings-benchmark/mteb": 23,
+    "kornia/kornia": 18,
+    "docling-project/docling": 9,
+    "CoplayDev/unity-mcp": 9,
+    "HKUDS/LightRAG": 7,
+    "chigwell/telegram-mcp": 6,
+    "mozilla/ai-dev": 6,
+    "e18e/module-replacements": 6,
+    "embeddings-benchmark/results": 5,
+    "mdn/browser-compat-data": 5,
+    "huggingface/sentence-transformers": 4,
+    "agentic-community/mcp-gateway-registry": 3,
+    "BabylonJS/Babylon.js": 3,
+    "huggingface/Repo2RLEnv": 3,
+    "PrismorSec/prismor": 3,
+    "modelscope/evalscope": 3,
+    "future-agi/future-agi": 3,
+    "ManimCommunity/manim": 3,
+    "mdn/content": 3,
+    "radzenhq/radzen-blazor": 3,
+    "neuml/txtai": 2,
+    "54yyyu/zotero-mcp": 2,
+    "marcinz606/NegPy": 2,
+    "atlassian-api/atlassian-python-api": 2,
+    "pylint-dev/pylint": 2,
+    "umbraco/Umbraco-CMS": 2,
+    "roypriyanshu02/awesome-github-profile-readme": 1,
+    "muhammad-hassaan-y2/Twin-": 1,
+    "punkpeye/awesome-mcp-servers": 1,
+    "pylint-dev/astroid": 1,
+    "NeuroTechX/moabb": 1,
+    "miracodeai/mira": 1,
+    "fsspec/filesystem_spec": 1,
+    "CoderGamester/mcp-unity": 1,
+    "endoflife-date/endoflife.date": 1,
+    "obsidian-full-calendar-remastered/plugin-full-calendar": 1,
+    "yairm210/Unciv": 1,
+    "pcottle/learnGitBranching": 1,
+    "SchemaStore/schemastore": 1,
+    "Effect-TS/effect": 1,
+    "openupm/openupm": 1,
+    "TheAlgorithms/Python": 1,
+    "oraios/serena": 1
+  },
+  "shown": [
+    {
+      "full": "embeddings-benchmark/mteb",
+      "label": "mteb",
+      "count": 23,
+      "example": {
+        "number": 5615,
+        "title": "dataset: add TurkishRAGEvalRetrieval (Turkish passage retrieval, health)",
+        "url": "https://github.com/embeddings-benchmark/mteb/pull/5615"
+      },
+      "search": "https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "kornia/kornia",
+      "label": "kornia",
+      "count": 18,
+      "example": {
+        "number": 4898,
+        "title": "fix(solvers): solve half-precision cubics in float32 in solve_cubic",
+        "url": "https://github.com/kornia/kornia/pull/4898"
+      },
+      "search": "https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "docling-project/docling",
+      "label": "docling",
+      "count": 9,
+      "example": {
+        "number": 4297,
+        "title": "fix(afp): follow PTOCA control sequence chaining",
+        "url": "https://github.com/docling-project/docling/pull/4297"
+      },
+      "search": "https://github.com/docling-project/docling/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "CoplayDev/unity-mcp",
+      "label": "unity-mcp",
+      "count": 9,
+      "example": {
+        "number": 1418,
+        "title": "fix: serialize Unity.Mathematics structs by their fields, not their swizzles",
+        "url": "https://github.com/CoplayDev/unity-mcp/pull/1418"
+      },
+      "search": "https://github.com/CoplayDev/unity-mcp/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "HKUDS/LightRAG",
+      "label": "LightRAG",
+      "count": 7,
+      "example": {
+        "number": 3976,
+        "title": "fix(markdown): treat an escaped pipe as cell text, not a column separator",
+        "url": "https://github.com/HKUDS/LightRAG/pull/3976"
+      },
+      "search": "https://github.com/HKUDS/LightRAG/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "mozilla/ai-dev",
+      "label": "mozilla/ai-dev",
+      "count": 6,
+      "example": {
+        "number": 7024,
+        "title": "Send hackbot emails off the event loop",
+        "url": "https://github.com/mozilla/ai-dev/pull/7024"
+      },
+      "search": "https://github.com/mozilla/ai-dev/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "mdn/browser-compat-data",
+      "label": "MDN browser-compat-data",
+      "count": 5,
+      "example": {
+        "number": 30513,
+        "title": "Chrome 144 supports Temporal constructors",
+        "url": "https://github.com/mdn/browser-compat-data/pull/30513"
+      },
+      "search": "https://github.com/mdn/browser-compat-data/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "huggingface/sentence-transformers",
+      "label": "sentence-transformers",
+      "count": 4,
+      "example": {
+        "number": 4061,
+        "title": "[fix] Keep leading dims when binary-quantizing a single embedding",
+        "url": "https://github.com/huggingface/sentence-transformers/pull/4061"
+      },
+      "search": "https://github.com/huggingface/sentence-transformers/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    },
+    {
+      "full": "BabylonJS/Babylon.js",
+      "label": "Babylon.js",
+      "count": 3,
+      "example": {
+        "number": 19100,
+        "title": "Skip zero-count Buffer.updateDirectly uploads",
+        "url": "https://github.com/BabylonJS/Babylon.js/pull/19100"
+      },
+      "search": "https://github.com/BabylonJS/Babylon.js/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged"
+    }
+  ]
+}
