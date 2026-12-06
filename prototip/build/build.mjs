@@ -61,6 +61,7 @@ const t = {
   asof_en: '6 December 2026',
   excluded: proof.excluded[0].merged,
   unity: per['CoplayDev/unity-mcp'].length,
+  kornia: per['kornia/kornia'].length,
   asof_tr: '6 Aralık 2026',
   total: fmt(proof.headline_merged),
   repos: fmt(proof.headline_repos),
