@@ -92,6 +92,13 @@ function forgeBlade(id) {
 }`],
 ]);
 
+// the smithy names its rack blades and loads a fan axe for the chopping log: our blade there, no names
+patch('src/scene/forge.js', [
+  ["const RACK_NAMES = { oathkeeper: 'Oathkeeper', purenail: 'Pure Nail', chaos: 'Blades of Chaos' };", 'const RACK_NAMES = {};'],
+  ["loadWeapon('leviathan', 15)", "loadWeapon('forged-9', 15)"],
+  ["console.error('leviathan failed'", "console.error('log blade failed'"],
+]);
+
 // ---------- sound off by default, own storage keys ----------
 patch('src/audio.js', [
   ["const KEY = 'kilic-ses';", "const KEY = 'proto2-forge-sound';"],
@@ -150,6 +157,8 @@ rep("'./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'", `'${UP}vendo
 rep('<link rel="modulepreload" href="vendor/', `<link rel="modulepreload" href="${UP}vendor/`);
 rep('<noscript><link rel="stylesheet" href="styles.css">', `<noscript><link rel="stylesheet" href="${UP}styles.css">`);
 rep('data-sound-toggle aria-pressed="true">Ses açık</button>', 'data-sound-toggle aria-pressed="false">Ses kapalı</button>');
+rep('content="https://rizgarozan.github.io/og.jpg"', 'content="https://rizgarozan.github.io/prototip/img/og.jpg"');
+rep(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="Moonlit ruins and plain steel swords planted in the ground">');
 rep('<title>Rızgar Ozan</title>', '<title>The forge · Rızgar Ozan (prototype v2)</title>\n<meta name="robots" content="noindex">');
 rep('<a class="link" href="#/demirhane" data-i18n="nav.forge">Demirhane</a>', `<a class="link back" href="../" data-i18n="nav.back">← Portfolyo</a>\n    <a class="link" href="#/demirhane" data-i18n="nav.forge">Demirhane</a>`);
 rep('<span class="brand-line" data-i18n="brand">Oyunlar, araçlar ve yapay zekâ sistemleri geliştiriyorum.</span>', '<span class="brand-line" data-i18n="brand">Demirhane: bir WebGL vaka çalışması, prototip v2.</span>');
