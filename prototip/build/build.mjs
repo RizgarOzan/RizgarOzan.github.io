@@ -59,8 +59,6 @@ writeFileSync(join(root, 'data/proof.json'), JSON.stringify(proof, null, 2) + '\
 const fmt = (n) => n.toLocaleString('en-US');
 const t = {
   asof_en: '6 December 2026',
-  excluded: proof.excluded[0].merged,
-  unity: per['CoplayDev/unity-mcp'].length,
   asof_tr: '6 Aralık 2026',
   total: fmt(proof.headline_merged),
   repos: fmt(proof.headline_repos),
