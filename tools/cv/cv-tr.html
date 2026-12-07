@@ -1,16 +1,55 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Rızgar Ozan — Özgeçmiş</title>
-<!-- Sitedeki Türkçe CV. Kaynak: sahibinin kendi CV verisi (menajer/cv/build_cv.py, TR metinleri), telefon, hedef şirket satırı
-     ve duyurulmamış ekip oyunu olmadan. Açık kaynak sayıları gh ile 2026-11-02 16:50'de (İstanbul) ölçüldü: RizgarOzan'ın
-     sahibi olmadığı 40 repoda 156 birleşen PR, 14 açık. Üretim: tools/cv/build.sh -> assets/cv/Rizgar_Ozan_CV_TR.pdf -->
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Rızgar Ozan — CV</title>
+<!-- Numbers: profile README + project READMEs, checked 2026-12-07. No phone number on purpose (public file). -->
 <link rel="stylesheet" href="cv.css"></head><body>
-<h1>Rızgar <span>Ozan</span></h1>
-<div class="role">Yazılım geliştirici · oyunlar, araçlar ve yapay zekâ arama sistemleri</div>
-<div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · Ankara · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a> · <a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a> · <a href="https://rizgarozan.github.io">rizgarozan.github.io</a></div>
-<p class="summary">Sistemleri ve doğru çalıştıklarını gösteren araçları yazan bir yazılım öğrencisiyim. Bu yaz Barko Elektronik'te yerel LLM altyapısı, FastAPI/Docker veri servisleri ve Active Directory'ye bağlı bir kurumsal portal geliştirdik. Kendi projelerimde motordan bağımsız kural çekirdeği, Bölüm Editörü ve bot simülasyonuyla zorluk eğrisi çıkaran bir match-3 aracı yaptım (5 saniyede 12.000 oyun). Bir projedeki eksik TextMeshPro karakterlerini bulan Unity paketim OpenUPM'de, Türkçe retrieval kıyaslamam tek komutla yeniden üretilebiliyor. C# ve Python'da rahatım; bir şeyin çalıştığını söylemeden önce ölçerim.</p>
-<h2>Eğitim</h2><div class="item"><span class="metar">Beklenen mezuniyet: Haziran 2027 · GNO 3,02 / 4,00</span><b>Hacettepe Üniversitesi, Ankara</b> — Bilgisayar ve Öğretim Teknolojileri Eğitimi (lisans)</div>
-<h2>Deneyim</h2><div class="item"><span class="metar">Temmuz 2026 – Ağustos 2026</span><div class="t">Yazılım Stajyeri <span class="meta">· Barko Elektronik, Ankara</span></div><ul><li>İki kişilik stajyer ekibi. Şirket donanımında tamamen yerel çalışan bir LLM altyapısı kurduk: 7 açık ağırlıklı modeli kullanım senaryosuna göre karşılaştırdık, Open WebUI ve LDAP girişiyle tüm çalışanlara açtık.</li><li>Oracle veritabanından veriyi otomatik çekip canlı Power BI panolarını besleyen FastAPI servisleri geliştirdik; hepsi Docker container'da çalışıyor.</li><li>Yerel yapay zekâyı iş süreçlerine uyguladık: CV analizi ve kategorizasyonu, geçmiş verilerde tutarsızlık tespiti, departmanlara özel asistanlar.</li><li>Departman uygulamalarını ortak tasarım standardında tek kurumsal portalda topladık; Active Directory'ye LDAP ile bağlayıp rol tabanlı yetkilendirmeyi kurduk.</li></ul></div>
-<h2>Seçilmiş projeler</h2><div class="item"><div class="t">Match3 Lab — match-3 kural çekirdeği, seviye formatı ve bot simülatörü</div><span class="meta">C# (.NET, netstandard2.1) · Unity 6 · xUnit · GitHub Actions</span> <span class="link">github.com/RizgarOzan/match3-lab</span><ul><li>Unity'den bağımsız, deterministik kural çekirdeği (PCG32, olay akışı); .NET CLI ve Unity sunum katmanı aynı kodu paylaşıyor; 51 xUnit + 2 PlayMode testi; tarayıcıda oynanan demo.</li><li>Paralel bot simülatörü seviye zorluğunu ölçüyor: bir dizüstünde ~5 saniyede 12.000 oyun; zorluk eğrisi, hamle bütçesi otomatik ayarlayıcı, CSV çıktı.</li><li>Botun gerçek rastgele sayı üretecini kopyalayarak kazanma oranını 20 puana kadar şişiren bir hatayı buldum ve düzelttim; kararı belgeledim (ADR).</li></ul></div><div class="item"><div class="t">turkish-rag-eval — Türkçe arama (retrieval) değerlendirme altyapısı</div><span class="meta">Python · BM25 · sentence-transformers · pytest · GitHub Actions</span> <span class="link">github.com/RizgarOzan/turkish-rag-eval</span><ul><li>Bir RAG hattının hangi parçasının Türkçe gibi eklemeli bir dilde maliyetini hak ettiğini ölçen, tekrar üretilebilir bir kıyaslama kurdum: 3 parçalama stratejisi × 4 getirici × 6 embedding modeli; 300 soruluk altın küme (58'i elle yazıldı, 242'si LLM taslağı ve ikinci bir modelle çapraz etiketlendi). Veri seti Hugging Face'te açık, MTEB görevi olarak önerildi.</li><li>nDCG@10, Recall@5, MRR ve CPU P95 gecikmesini ölçtüm. Cevaplanabilir 296 soruda: köklemeli BM25 0,557, multilingual-e5-base 0,644, hibrit RRF 0,662; 5 karakterlik önek kökleme tek başına BM25'i elle yazılan sette %23–29 artırıyor.</li><li>Hangi sorunun otomatik cevaplanabileceğine karar veren bir güven eşiği analizi ekledim.</li></ul></div><div class="item"><div class="t">tmp-glyph-audit — fontların çizemediği her metni bulan Unity paketi</div><span class="meta">C# · Unity Editor · UPM · OpenUPM · xUnit</span> <span class="link">github.com/RizgarOzan/tmp-glyph-audit</span><ul><li>Sahneleri, prefab'ları ve çalışma anı metnini TMP'nin gerçek yedek font zincirinden geçirip eksik karakterleri metin, obje ve karakter bazında raporluyor; editör penceresi ve CI çıkış koduyla çalışan CLI.</li><li>Saf C# çekirdek, 24 + 5 test; OpenUPM'de yayında (v0.2.0).</li></ul></div>
-<div class="item"><div class="t">lockstep-tactics — deterministik çok oyunculu taktik oyunu</div><span class="meta">C++20 · WebAssembly · WebRTC · GitHub Actions</span> <span class="link">github.com/RizgarOzan/lockstep-tactics</span><ul><li>İki tarayıcının WebRTC üzerinden senkron çalıştırdığı deterministik lockstep simülasyon; CI her push'ta MSVC, Apple clang ve WebAssembly üzerinde durum özetlerinin birebir aynı çıktığını doğruluyor.</li><li>Kural tabanlı yapay zekâ, rastgele oyuncuyu 1.000 maçın 998'inde, kaçış (kiting) betiğini 580-384 yeniyor.</li></ul></div><div class="item"><div class="t">Code:Enigma — kişiselleştirilmiş matematik öğrenme web uygulaması (2 kişilik ekip)</div><span class="meta">React 19 · Vite · Tailwind · Node/Express</span><ul><li>React Router tabanlı uygulamada React panel sayfalarını yazdım (filtreli öğrenme açıkları görünümü, ayarlar, akran ortalamaları ve ilerleme göstergesi); arka uçta LLM öğretmen istemlerini sunan Node/Express API var.</li></ul></div><h2>Açık kaynak</h2><div class="item"><div class="t">Açık kaynak katkıları — sahibi olmadığım 40 repoya 156 birleşen pull request (2026)</div><ul><li>Yapay zekâ / ML: embeddings-benchmark/mteb (23) ve results (5), kornia/kornia (18: polinom çözücüler ve geometride sayısal uç durumlar, ör. float16'da NaN, dejenere kökler), HKUDS/LightRAG (4), docling (8), huggingface/sentence-transformers (4). Unity: CoplayDev/unity-mcp (9).</li><li>mdn, radzen-blazor, atlassian-python-api, manim, pylint, openupm ve başka projelerde de birleşti; 14 PR daha açık, incelemede. Her PR'da hatayı önce yeniden ürettim, regresyon testi yazdım, açmadan önce bütün yerel CI kontrollerini koştum.</li></ul></div>
-<h2>Yetenekler</h2><table class="sk"><tr><td>Diller</td><td>Python, C#, C++20, TypeScript, JavaScript, SQL, HTML/CSS</td></tr><tr><td>Full stack</td><td>React (Code:Enigma), Node.js ve Express (Code:Enigma API), MongoDB ve Supabase (ders çalışması), FastAPI ile REST API</td></tr><tr><td>Motor ve araçlar</td><td>FastAPI, Docker, Oracle / SQL, LDAP / Active Directory, Unity 6 (editör araçları, UPM), .NET, xUnit, pytest, Git/GitHub Actions</td></tr><tr><td>Yapay zekâ / veri</td><td>Yerel LLM kurulumu (Open WebUI), arama kalitesi ölçümü (nDCG, MRR), BM25 / yoğun / hibrit getirim, RAG, sentence-transformers, Power BI</td></tr><tr><td>Konuşulan diller</td><td>Türkçe (anadil), İngilizce (B2, çalışma seviyesi)</td></tr><tr><td>Ayrıca</td><td><b>Bilim Dedektifi</b>: yayımlanmış eğitsel dedektif oyunu, Hacettepe ders projesi (Unity, C#). <span class="link">rizgarozan.itch.io/bilim-dedektifi</span></td></tr></table>
+<header>
+  <div><h1>Rızgar <b>Ozan</b></h1><div class="role">Yazılım Mühendisi · backend, bulut AIOps, YZ değerlendirme</div></div>
+  <div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a><br>Ankara, Türkiye<br><a href="https://rizgarozan.github.io">rizgarozan.github.io</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a><br><a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a></div>
+</header>
 
+<div class="stats">
+  <div><strong>154 PR birleşti</strong><span>sahibi olmadığım 43 projede: mteb, kornia, docling</span></div>
+  <div><strong>90 / 90 Top-1</strong><span>kök-neden doğruluğu, %99,6 alarm sıkıştırma (.NET 10, K8s)</span></div>
+  <div><strong>0 çift faturalama</strong><span>~400 ACID işlem/sn, p99 6,2 ms (Java 21, Kafka Outbox)</span></div>
+  <div><strong>1,000 / 1,000</strong><span>MSVC, Apple clang ve WASM'da bit düzeyinde aynı C++20 maçı</span></div>
+</div>
+
+<p class="summary">Hacettepe'de son sınıf lisans öğrencisi (Haziran 2027); backend sistemlerini kanıtlayan testler, ölçümler ve canlı demolarla birlikte teslim ederim. Güçlü olduğum alanlar: olay güdümlü servisler (Kafka, PostgreSQL, Kubernetes, Azure), deterministik C#/C++ motorları, erişim değerlendirme. Avrupa ve Türkiye'de yazılım / bulut / YZ rolleri arıyorum.</p>
+
+<h2>Deneyim</h2>
+<div class="item"><div class="row"><div class="t">Yazılım Mühendisliği Stajyeri <small>· Barko Elektronik, Ankara</small></div><div class="when">Tem – Ağu 2026</div></div>
+<ul>
+<li>İki kişilik ekipte şirket donanımında <b>7 açık ağırlıklı LLM</b> kıyasladı; <b>LDAP girişli</b> şirket içi Open WebUI asistanını devreye aldı.</li>
+<li>Oracle verisini canlı <b>Power BI</b> panolarına taşıyan <b>FastAPI + Docker</b> servisleri yazdı.</li>
+<li>Birim web araçlarını Active Directory girişli, rol tabanlı erişimli tek portalda birleştirdi; yerel LLM ile özgeçmiş sınıflandırmayı otomatikleştirdi.</li>
+</ul></div>
+
+<h2>Projeler</h2>
+<div class="item"><div class="row"><div class="t">Nöbet <small>· telekom kök-neden korelasyon motoru</small></div><div class="stack">C# · .NET 10 · Kubernetes · Azure Bicep · OpenTelemetry</div></div>
+<ul><li>10 servisli topolojide kök nedeni kurbanlardan ayırır: tekli arıza senaryolarında <b>90/90 Top-1</b>, <b>%99,6</b> NOC alarm sıkıştırma (21.915 alarm → 90 olay), <b>92 bin örnek/sn</b>. 13 xUnit testi.</li></ul></div>
+<div class="item"><div class="row"><div class="t">telco-billing-engine <small>· kullanım ücretlendirme ve fatura defteri</small></div><div class="stack">Java 21 · Spring Boot 3 · Kafka · PostgreSQL · Redis · Helm</div></div>
+<ul><li>İdempotency anahtarları, <b>Transactional Outbox</b> ve dead-letter topic ile çift faturalama ve zehirli mesaj tıkanması ortadan kalkar: <b>~400 ACID işlem/sn, p99 6,2 ms</b>, EmbeddedKafka ile 14/14 test.</li></ul></div>
+<div class="item"><div class="row"><div class="t">turkish-rag-eval <small>· Türkçe erişim kıyaslaması</small></div><div class="stack">Python · MTEB · Hugging Face · PyPI</div></div>
+<ul><li>Elle etiketlenmiş altın sette 12 erişim yapılandırması, %95 bootstrap güven aralıklı; görev <b>embeddings-benchmark/mteb'e birleşti</b> (#5615): nDCG@10 0,779 vs 0,501.</li></ul></div>
+<div class="item"><div class="row"><div class="t">lockstep-tactics <small>· deterministik çok oyunculu taktik oyunu</small></div><div class="stack">C++20 · WebAssembly · WebRTC</div></div>
+<ul><li>Durum özetleri MSVC, Apple clang ve WebAssembly'da bit bit aynı çıkan sabit noktalı motor (<b>1.000/1.000 maç</b>, CI'da kapıda).</li></ul></div>
+<div class="item"><div class="row"><div class="t">WaveBench <small>· tarayıcıda Maxwell FDTD / RF tezgâhı</small></div><div class="stack">TypeScript · WebGL2 · WebAssembly</div></div>
+<ul><li>GPU'da 16 hücreli PML'li (87,1 dB) 2B FDTD ve 2,1 KB WASM çekirdeği: <b>159,7 Mhücre/sn</b> (düz JS'in 2,06 katı).</li></ul></div>
+<div class="item"><div class="row"><div class="t">dotnet-ai-pr-reviewer <small>· Roslyn PR analyzer, GitHub Action</small></div><div class="stack">C# · .NET 8 · Roslyn · SARIF</div></div>
+<ul><li>8 özel kurallı, LLM'siz çevrimdışı diff analizcisi: Dapper, Polly, Serilog ve eShop'un 120.882 satırında 62 bulgu; 20/20 test.</li></ul></div>
+<div class="also"><b>Ayrıca:</b> insider-notification (Go, Postgres kuyruğu: %20 hata ve SIGKILL altında 1.000 iş teslim) · Match3 Lab (C# kural çekirdeği, 12 bin bot oyunu) · tmp-glyph-audit (OpenUPM) · playcal (PyPI).</div>
+
+<h2>Açık kaynak</h2>
+<div class="item"><ul><li><b>43 harici depoda 154 birleşen PR (2026)</b>, hepsi regresyon testli: embeddings-benchmark/mteb (23), kornia (18, geometri çözücülerde NaN ve dejenere durumlar), CoplayDev/unity-mcp (9), docling (8), mozilla/bugbug (6), sentence-transformers (4).</li></ul></div>
+
+<div class="cols">
+<div><h2>Yetenekler</h2><dl class="sk">
+<dt>Diller</dt><dd>C#, Java 21, C++20, Python, TypeScript, SQL, Go</dd>
+<dt>Backend</dt><dd>.NET 10 / ASP.NET Core, Spring Boot, Kafka, PostgreSQL, Redis, Oracle, FastAPI</dd>
+<dt>Bulut</dt><dd>Docker, Kubernetes (Helm), Azure Container Apps, OpenTelemetry, Prometheus, GitHub Actions</dd>
+<dt>YZ / veri</dt><dd>Erişim değerlendirme, BM25 / yoğun / hibrit, yerel LLM, Power BI</dd>
+</dl></div>
+<div><h2>Eğitim</h2>
+<div class="item"><div class="t">Hacettepe Üniversitesi, Ankara</div><div>Bilgisayar ve Öğretim Teknolojileri Eğitimi (Lisans)</div><div class="stack" style="white-space:normal">Eyl 2023 – Haz 2027 (beklenen)</div></div>
+<h2 style="margin-top:3mm">Yabancı dil</h2><div>Türkçe (anadil) · İngilizce (B2)</div></div>
+</div>
 </body></html>

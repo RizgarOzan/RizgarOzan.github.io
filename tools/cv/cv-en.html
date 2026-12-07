@@ -1,17 +1,55 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Rızgar Ozan — CV</title>
-<!-- Public CV for the site. Source: the owner's own CV data (menajer/cv/build_cv.py, google + epic variants, 2026-09-28),
-     without the phone number, the target-company line and the unannounced team game.
-     Open-source numbers measured with gh on 2026-11-02 16:50 (Istanbul): 156 merged PRs by RizgarOzan in 40 repositories
-     he does not own, 14 open. Build: tools/cv/build.sh -> assets/cv/Rizgar_Ozan_CV.pdf -->
+<!-- Numbers: profile README + project READMEs, checked 2026-12-07. No phone number on purpose (public file). -->
 <link rel="stylesheet" href="cv.css"></head><body>
-<h1>Rızgar <span>Ozan</span></h1>
-<div class="role">Software engineer · games, tools and AI retrieval</div>
-<div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · Ankara, Türkiye · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a> · <a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a> · <a href="https://rizgarozan.github.io">rizgarozan.github.io</a></div>
-<p class="summary">Software engineer in training who builds systems and the tools that prove they work. This summer our team shipped a local LLM stack, FastAPI/Docker data services and an Active Directory-backed internal portal at Barko Elektronik. On my own: a match-3 workbench with an engine-independent rules core, a Level Editor and a bot-driven difficulty curve (12,000 games in ~5 s), a Unity package (OpenUPM) that audits missing TextMeshPro glyphs across a whole project, and a reproducible Turkish retrieval benchmark. Comfortable in C# and Python; tests and measurements before claims.</p>
-<h2>Education</h2><div class="item"><span class="metar">Expected graduation June 2027 · GPA 3.02 / 4.00</span><b>Hacettepe University, Ankara</b> — B.Sc. Computer Education and Instructional Technology (CEIT)</div>
-<h2>Experience</h2><div class="item"><span class="metar">Jul 2026 – Aug 2026</span><div class="t">Software Engineering Intern <span class="meta">· Barko Elektronik, Ankara</span></div><ul><li>Two-person intern team. Deployed a fully local LLM stack on company hardware: benchmarked 7 open-weight models per use case and rolled out a company-wide assistant via Open WebUI with LDAP sign-in.</li><li>Built FastAPI services, containerised with Docker, that pull data from Oracle and feed live Power BI dashboards, replacing manual reporting.</li><li>Applied the local LLM to business workflows: CV analysis and categorisation, inconsistency detection in historical records, department-specific assistants.</li><li>Unified department web apps into one internal portal on a shared design standard; integrated it with Active Directory over LDAP and implemented role-based access control.</li></ul></div>
-<h2>Selected projects</h2><div class="item"><div class="t">Match3 Lab — match-3 rules core, level format and bot simulator</div><span class="meta">C# (.NET, netstandard2.1) · Unity 6 · xUnit · GitHub Actions</span> <span class="link">github.com/RizgarOzan/match3-lab</span><ul><li>Engine-independent, deterministic rules core (PCG32, event stream instead of callbacks) shared by a .NET CLI and a Unity presentation layer; 51 xUnit + 2 PlayMode tests; playable web demo.</li><li>Parallel bot simulator measures level difficulty: 12,000 games in ~5 s on a laptop; difficulty curve, move-budget auto-tuner and CSV export.</li><li>Found and fixed a bot 'foresight' bug (bot cloned the real RNG) that inflated win rates by up to 20 points; documented as an ADR.</li></ul></div><div class="item"><div class="t">turkish-rag-eval — Turkish retrieval evaluation harness</div><span class="meta">Python · BM25 · sentence-transformers · pytest · GitHub Actions</span> <span class="link">github.com/RizgarOzan/turkish-rag-eval</span><ul><li>Reproducible benchmark: which parts of a RAG pipeline earn their cost in Turkish? 3 chunking strategies × 4 retrievers × 6 embedding models; 300-question gold set (58 human-written, 242 LLM-drafted and cross-labelled by a second model). Dataset public on Hugging Face, proposed as an MTEB task.</li><li>Measured nDCG@10, Recall@5, MRR and CPU P95 latency. On 296 answerable questions: stemmed BM25 0.557, multilingual-e5-base 0.644, hybrid RRF 0.662; a 5-character prefix stemmer alone lifts BM25 by 23–29 % on the human-written set.</li><li>Implemented abstention analysis (coverage vs. selective accuracy) and showed the top-1 margin on fused scores carries no signal; raw cosine does.</li></ul></div><div class="item"><div class="t">tmp-glyph-audit — Unity package that finds every TextMeshPro text your fonts cannot draw</div><span class="meta">C# · Unity Editor · UPM · OpenUPM · xUnit</span> <span class="link">github.com/RizgarOzan/tmp-glyph-audit</span><ul><li>Walks scenes, prefabs and runtime text through TMP's real fallback chain and reports missing glyphs per text/object/character; editor window plus CLI with CI exit codes.</li><li>Pure C# core with 24 tests + 5 EditMode tests; published on OpenUPM (v0.2.0).</li></ul></div>
-<div class="item"><div class="t">lockstep-tactics — deterministic multiplayer tactics game</div><span class="meta">C++20 · WebAssembly · WebRTC · GitHub Actions</span> <span class="link">github.com/RizgarOzan/lockstep-tactics</span><ul><li>Deterministic lockstep simulation that two browsers run in sync over WebRTC; a CI job checks bit-identical state hashes on MSVC, Apple clang and WebAssembly on every push.</li><li>Rule-based AI that beats a random player in 998 of 1,000 matches and a kiting script 580 to 384.</li></ul></div><div class="item"><div class="t">Code:Enigma — personalised math learning web app (2-person team)</div><span class="meta">React 19 · Vite · Tailwind · Node/Express</span><ul><li>Built the React dashboard pages (learning-gaps view with filters, settings, peer averages and progress marker) on a React Router app backed by a Node/Express API that serves LLM tutor prompts.</li></ul></div><h2>Open source</h2><div class="item"><div class="t">Open-source contributions — 156 merged pull requests to 40 repositories I do not own (2026)</div><ul><li>ML / AI: embeddings-benchmark/mteb (23) and results (5), kornia/kornia (18: numerical edge cases in polynomial solvers and geometry, e.g. NaN on float16 or degenerate roots), HKUDS/LightRAG (4), docling (8), huggingface/sentence-transformers (4). Unity: CoplayDev/unity-mcp (9).</li><li>Also mdn, radzen-blazor, atlassian-python-api, manim, pylint, openupm and others; 14 more are open and in review. Every PR reproduced first, with a regression test and full local CI.</li></ul></div>
-<h2>Skills</h2><table class="sk"><tr><td>Languages</td><td>Python, C#, C++20, TypeScript, JavaScript, SQL, HTML/CSS</td></tr><tr><td>Full stack</td><td>React (Code:Enigma), Node.js and Express (Code:Enigma API), MongoDB and Supabase (coursework), REST APIs with FastAPI</td></tr><tr><td>Engines &amp; tools</td><td>FastAPI, Docker, Oracle / SQL, LDAP / Active Directory, Unity 6 (Editor tooling, UPM), .NET, xUnit, pytest, Git/GitHub Actions</td></tr><tr><td>AI / data</td><td>Local LLM deployment (Open WebUI), retrieval evaluation (nDCG, MRR), BM25 / dense / hybrid retrieval, RAG, sentence-transformers, Power BI</td></tr><tr><td>Spoken</td><td>Turkish (native), English (B2, working proficiency)</td></tr><tr><td>Also shipped</td><td><b>Bilim Dedektifi</b>: released educational detective game, team course project at Hacettepe (Unity, C#). <span class="link">rizgarozan.itch.io/bilim-dedektifi</span></td></tr></table>
+<header>
+  <div><h1>Rızgar <b>Ozan</b></h1><div class="role">Software Engineer · backend, cloud AIOps, AI evaluation</div></div>
+  <div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a><br>Ankara, Türkiye<br><a href="https://rizgarozan.github.io">rizgarozan.github.io</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a><br><a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a></div>
+</header>
 
+<div class="stats">
+  <div><strong>154 PRs merged</strong><span>into 43 projects I don't own: mteb, kornia, docling</span></div>
+  <div><strong>90 / 90 Top-1</strong><span>root-cause accuracy, 99.6 % alert compression (.NET 10, K8s)</span></div>
+  <div><strong>0 double-billing</strong><span>~400 ACID ops/s, p99 6.2 ms (Java 21, Kafka Outbox)</span></div>
+  <div><strong>1,000 / 1,000</strong><span>bit-identical C++20 matches on MSVC, Apple clang and WASM</span></div>
+</div>
+
+<p class="summary">Final-year B.Sc. student (Hacettepe, June 2027) who ships backend systems with the tests, benchmarks and live demos to prove them. Strongest in event-driven services (Kafka, PostgreSQL, Kubernetes, Azure), deterministic C#/C++ engines and retrieval evaluation. Looking for SWE / cloud / AI roles in Europe and Türkiye.</p>
+
+<h2>Experience</h2>
+<div class="item"><div class="row"><div class="t">Software Engineering Intern <small>· Barko Elektronik, Ankara</small></div><div class="when">Jul – Aug 2026</div></div>
+<ul>
+<li>In a two-person team, benchmarked <b>7 open-weight LLMs</b> on company hardware and rolled out an internal Open WebUI assistant behind <b>LDAP sign-in</b>.</li>
+<li>Built <b>FastAPI + Docker</b> services that move Oracle data into live <b>Power BI</b> dashboards, replacing manual reporting.</li>
+<li>Merged department web apps into one internal portal with Active Directory login and role-based access; automated CV classification on the local LLM.</li>
+</ul></div>
+
+<h2>Projects</h2>
+<div class="item"><div class="row"><div class="t">Nöbet <small>· telecom root-cause correlation engine</small></div><div class="stack">C# · .NET 10 · Kubernetes · Azure Bicep · OpenTelemetry</div></div>
+<ul><li>Separates root cause from victims across a 10-service topology: <b>90/90 Top-1</b> on single-fault scenarios, <b>99.6 %</b> NOC alert compression (21,915 alarms → 90 incidents) at <b>92k samples/s</b>. 13 xUnit tests, live demo.</li></ul></div>
+<div class="item"><div class="row"><div class="t">telco-billing-engine <small>· usage rating and billing ledger</small></div><div class="stack">Java 21 · Spring Boot 3 · Kafka · PostgreSQL · Redis · Helm</div></div>
+<ul><li>Idempotency keys, <b>Transactional Outbox</b> and a dead-letter topic remove double billing and poison-pill stalls: <b>~400 ACID ops/s, p99 6.2 ms</b>, 14/14 tests with EmbeddedKafka. Helm and Azure Bicep included.</li></ul></div>
+<div class="item"><div class="row"><div class="t">turkish-rag-eval <small>· Turkish retrieval benchmark</small></div><div class="stack">Python · MTEB · Hugging Face · PyPI</div></div>
+<ul><li>12 retrieval configs on a hand-labelled gold set with 95 % bootstrap CIs; the task was <b>merged into embeddings-benchmark/mteb</b> (#5615): 0.779 vs 0.501 nDCG@10.</li></ul></div>
+<div class="item"><div class="row"><div class="t">lockstep-tactics <small>· deterministic multiplayer tactics game</small></div><div class="stack">C++20 · WebAssembly · WebRTC</div></div>
+<ul><li>Fixed-point engine whose state hashes match bit for bit on MSVC, Apple clang and WebAssembly (<b>1,000/1,000 matches</b>, gated in CI).</li></ul></div>
+<div class="item"><div class="row"><div class="t">WaveBench <small>· in-browser Maxwell FDTD / RF workbench</small></div><div class="stack">TypeScript · WebGL2 · WebAssembly</div></div>
+<ul><li>2D FDTD with 16-cell PML (87.1 dB) on the GPU and a 2.1 KB WASM kernel at <b>159.7 Mcells/s</b> (2.06× plain JS).</li></ul></div>
+<div class="item"><div class="row"><div class="t">dotnet-ai-pr-reviewer <small>· Roslyn PR analyzer, GitHub Action</small></div><div class="stack">C# · .NET 8 · Roslyn · SARIF</div></div>
+<ul><li>Offline diff analyzer with 8 custom rules, no LLM: 62 findings across 120,882 LOC of Dapper, Polly, Serilog and eShop; 20/20 tests.</li></ul></div>
+<div class="also"><b>Also:</b> insider-notification (Go, Postgres <code style="font:inherit">SKIP LOCKED</code> queue: 1,000 jobs delivered under 20 % 503s and SIGKILL) · Match3 Lab (C# rules core, 12k bot games) · tmp-glyph-audit (OpenUPM) · playcal (PyPI).</div>
+
+<h2>Open source</h2>
+<div class="item"><ul><li><b>154 merged PRs in 43 external repositories (2026)</b>, each reproduced first and shipped with a regression test: embeddings-benchmark/mteb (23), kornia (18, NaN and degenerate cases in geometry solvers), CoplayDev/unity-mcp (9), docling (8), mozilla/bugbug (6), sentence-transformers (4).</li></ul></div>
+
+<div class="cols">
+<div><h2>Skills</h2><dl class="sk">
+<dt>Languages</dt><dd>C#, Java 21, C++20, Python, TypeScript, SQL, Go</dd>
+<dt>Backend</dt><dd>.NET 10 / ASP.NET Core, Spring Boot, Kafka, PostgreSQL, Redis, Oracle, FastAPI</dd>
+<dt>Cloud</dt><dd>Docker, Kubernetes (Helm), Azure Container Apps, OpenTelemetry, Prometheus, GitHub Actions</dd>
+<dt>AI / data</dt><dd>Retrieval evaluation, BM25 / dense / hybrid, local LLMs, Power BI</dd>
+</dl></div>
+<div><h2>Education</h2>
+<div class="item"><div class="t">Hacettepe University, Ankara</div><div>B.Sc. Computer Education and Instructional Technology</div><div class="stack" style="white-space:normal">Sep 2023 – Jun 2027 (expected)</div></div>
+<h2 style="margin-top:3mm">Languages</h2><div>Turkish (native) · English (B2)</div></div>
+</div>
 </body></html>

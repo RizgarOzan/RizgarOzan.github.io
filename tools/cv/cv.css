@@ -1,16 +1,38 @@
-/* Same look as the owner's CVs (menajer/cv/build_cv.py CSS). */
-@page { size: A4; margin: 10mm 12mm; }
-/* 3 % smaller than the source so the merged content (one extra row) stays on one page */
-html { zoom: 0.97; }
-body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.8pt; line-height: 1.28; color: #1b1b1b; margin: 0; }
-h1 { font-size: 20pt; margin: 0; letter-spacing: .3px; } h1 span { color: #b5472a; }
-.role { color: #555; font-size: 10pt; margin: 2px 0 4px; }
-.contact { font-size: 8.8pt; color: #333; border-bottom: 2px solid #1b1b1b; padding-bottom: 6px; margin-bottom: 8px; }
-.contact a { color: #333; text-decoration: none; }
-h2 { font-size: 9.6pt; color: #b5472a; text-transform: uppercase; letter-spacing: 1.2px; margin: 8px 0 3px; border-bottom: 1px solid #ddd; padding-bottom: 2px; }
-.item { margin: 4px 0; page-break-inside: avoid; }
-.t { font-weight: 600; } .meta { color: #666; font-size: 8.2pt; } .metar { color: #666; font-size: 8.2pt; float: right; }
-.link { color: #8a3a22; font-size: 8.6pt; }
-ul { margin: 2px 0 0 16px; padding: 0; } li { margin: 1.5px 0; }
-.sk td { padding: 1px 14px 1px 0; vertical-align: top; font-size: 9.3pt; } .sk td:first-child { color: #666; white-space: nowrap; }
-.summary { margin: 4px 0 2px; }
+/* One-page A4 CV. Single column, real text (ATS-safe), Inter. Build: tools/cv/build.sh */
+@page { size: A4; margin: 0; }
+:root { --ink:#1c1a18; --mut:#5d5851; --rule:#e4ded4; --acc:#a9321c; --tint:#f7f3ec; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 8.4pt/1.36 'Inter', 'Segoe UI', Arial, sans-serif; color: var(--ink); width: 210mm; height: 296.5mm; overflow: hidden; padding: 12mm 14mm 9mm; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3.2mm; background: var(--acc); }
+a { color: inherit; text-decoration: none; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; padding-bottom: 3.2mm; border-bottom: 1.2px solid var(--ink); }
+h1 { margin: 0; font-size: 25pt; font-weight: 700; letter-spacing: -.4px; line-height: 1; }
+h1 b { color: var(--acc); font-weight: 700; }
+.role { margin-top: 1.6mm; font-size: 10pt; color: var(--mut); font-weight: 500; }
+.contact { text-align: right; font-size: 8.3pt; line-height: 1.5; color: var(--mut); }
+.contact a { color: var(--ink); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 3.4mm 0 0; background: var(--tint); border-radius: 1.4mm; }
+.stats div { padding: 2.2mm 3.2mm 2.3mm; border-left: 1px solid var(--rule); }
+.stats div:first-child { border-left: 0; }
+.stats strong { display: block; font-size: 13.5pt; line-height: 1.15; letter-spacing: -.2px; color: var(--acc); font-weight: 700; }
+.stats span { display: block; margin-top: .4mm; font-size: 7.3pt; line-height: 1.3; color: var(--mut); }
+.summary { margin: 3.2mm 0 0; font-size: 8.9pt; line-height: 1.45; }
+h2 { margin: 3.6mm 0 1.4mm; font-size: 7.9pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); display: flex; align-items: center; gap: 2.5mm; }
+h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.item { margin: 0 0 2.1mm; break-inside: avoid; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+.t { font-weight: 650; font-size: 9pt; }
+.t small { font-weight: 450; color: var(--mut); font-size: 8.3pt; }
+.stack, .when { font-size: 7.7pt; color: var(--mut); white-space: nowrap; }
+.when { font-weight: 500; }
+ul { margin: .7mm 0 0; padding: 0; list-style: none; }
+li { position: relative; padding-left: 3.4mm; margin: .45mm 0; }
+li::before { content: ""; position: absolute; left: .6mm; top: 1.55mm; width: 1.15mm; height: 1.15mm; background: var(--acc); border-radius: 50%; }
+li b { font-weight: 650; }
+.cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 0 9mm; }
+.sk { display: grid; grid-template-columns: 19mm 1fr; gap: .9mm 2mm; margin: 0; }
+.sk dt { color: var(--mut); font-weight: 500; font-size: 7.9pt; }
+.sk dd { margin: 0; }
+.also { font-size: 8.2pt; color: var(--mut); margin-top: .5mm; }
+.also b { color: var(--ink); font-weight: 600; }
