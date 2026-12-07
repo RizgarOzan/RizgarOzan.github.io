@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rızgar Ozan</title>
-<meta name="description" content="Rızgar Ozan oyunlar, Unity araçları ve Türkçe yapay zekâ arama sistemleri geliştiriyor. Ankara.">
+<title>Rızgar Ozan — Yazılım Mühendisi</title>
+<meta name="description" content="Rızgar Ozan: dağıtık backend sistemleri, telekom ve bulut AIOps, Türkçe yapay zekâ değerlendirme ve deterministik C++20/.NET motorları. Ankara.">
 <link rel="canonical" href="https://rizgarozan.github.io/">
 <link rel="alternate" hreflang="tr" href="https://rizgarozan.github.io/">
 <link rel="alternate" hreflang="en" href="https://rizgarozan.github.io/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://rizgarozan.github.io/">
-<meta property="og:title" content="Rızgar Ozan">
-<meta property="og:description" content="Ölçüm sistemleri kuruyorum: Türkçe retrieval değerlendirmeleri ve oyun araçları. Ankara.">
+<meta property="og:title" content="Rızgar Ozan — Yazılım Mühendisi">
+<meta property="og:description" content="Dağıtık backend sistemleri, telekom/bulut AIOps, Türkçe RAG değerlendirmesi ve deterministik C++20/.NET motorları. Ankara.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rizgarozan.github.io/">
 <meta property="og:image" content="https://rizgarozan.github.io/og.jpg">
@@ -27,15 +27,12 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070a17'/%3E%3Cpath d='M32 6 L36 44 L32 58 L28 44 Z' fill='%23cfd8e6'/%3E%3Crect x='20' y='42' width='24' height='4' fill='%23cfd8e6'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ebgaramond-400i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jbmono-500.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-// VERSION: bump it when publishing; the stylesheet and the bundle load with ?v=VERSION.
-// The scene's code (ours, three.js and GSAP) is one bundle in dist/ (tools/build.mjs), fetched
-// in three parts: the main file, a shared chunk, and the smithy when it is first needed.
-// A slow line only makes the loader wait longer (with a way out to the list); the page turns
-// into the plain list on its own only when a script fails to load or WebGL is missing.
 (function () {
-  var VERSION = '2026-11-22a';
+  var VERSION = '2026-12-07f';
   window.__rzFallback = function () {
     if (window.__rzStarted || !document.body) return;
     document.body.classList.remove('is-loading', 'pre-intro', 'pre-ui');
@@ -43,18 +40,17 @@
     var p = document.querySelector('.panel');
     if (p) p.removeAttribute('aria-hidden');
   };
-  // A script that throws while loading would leave the loader up forever.
   window.addEventListener('error', function (e) {
     if (!window.__rzStarted && /\/dist\//.test(e.filename || '')) window.__rzFallback();
   });
-  // "Open the list": before the scripts are in, just the class; after, the real toggle.
+  setTimeout(function () { if (!window.__rzStarted) window.__rzFallback(); }, 8000);
   window.__rzList = function () {
-    var b = document.body, t = document.querySelector('[data-mode-toggle]');
+    var b = document.body, t = document.querySelector('[data-mode-toggle]'), p = document.querySelector('.panel');
+    if (p) p.removeAttribute('aria-hidden');
     if (window.__rzStarted && t) { if (!b.classList.contains('is-list')) t.click(); return; }
     b.classList.add('is-list');
-    b.classList.remove('pre-intro', 'pre-ui');
+    b.classList.remove('is-loading', 'pre-intro', 'pre-ui');
   };
-  // The scripts' share of the loader bar (up to 25 %), by bytes of the bundle in, until main.js reports on its own.
   var poll = setInterval(function () {
     var bar = document.querySelector('.loader-bar');
     if (window.__rzStarted || !bar) { if (window.__rzStarted) clearInterval(poll); return; }
@@ -64,12 +60,11 @@
   }, 300);
   document.write('<script type="importmap">' + JSON.stringify({ imports: { 'meshopt-decoder': './vendor/three/examples/jsm/libs/meshopt_decoder.module.js' } }) + '<\/script>' +
     '<link rel="stylesheet" href="styles.css?v=' + VERSION + '">' +
-    // the language switch on its own, so it works even when the scene's code never arrives
     '<script type="module" src="dist/i18n.js?v=' + VERSION + '"><\/script>' +
     '<script type="module" src="dist/main.js?v=' + VERSION + '" onerror="__rzFallback()"><\/script>');
 })();
 </script>
-<noscript><link rel="stylesheet" href="styles.css"><style>body { overflow: auto; }</style></noscript>
+<noscript><link rel="stylesheet" href="styles.css"><style>body{overflow:auto;height:auto} #scene,.loader,.tag,.index,.panel-tools,.panel-close,.panel-foot,.up,[data-mode-toggle],[data-sound-toggle],[data-palette]{display:none!important} .top,.top-nav,.brand,.contact,.sources{position:static;opacity:1!important;visibility:visible!important;pointer-events:auto!important} .panel{position:static!important;width:auto!important;max-width:1120px;margin:0 auto;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;background:none!important} .panel-body{overflow:visible;padding:24px 20px 64px} .entry,.list-dir{display:block!important} .entry{padding:40px 0;border-bottom:1px solid rgba(236,230,214,.14)} .entry .ln,.brand-name,.brand-line,.brand-meta{filter:none!important;transform:none!important;opacity:1!important}</style></noscript>
 <link rel="modulepreload" href="vendor/three/examples/jsm/libs/meshopt_decoder.module.js">
 </head>
 <body class="is-loading pre-intro pre-ui">
@@ -79,13 +74,16 @@
 <header class="top">
   <a class="brand" href="#" data-home>
     <h1 class="brand-name">Rızgar Ozan</h1>
-    <span class="brand-line" data-i18n="brand">Oyunlar, araçlar ve yapay zekâ sistemleri geliştiriyorum.</span>
+    <span class="brand-line" data-i18n="brand">Yazılım Mühendisi · Dağıtık Backend, Bulut/Telekom ve Yapay Zekâ Sistemleri</span>
+    <span class="brand-meta" data-i18n="brand.meta">Hacettepe ’27 · Barko Staj · 43 açık kaynak deposunda 154 birleşen PR</span>
   </a>
   <nav class="top-nav" aria-label="Site">
+    <a class="link cv-nav" href="assets/cv/Rizgar_Ozan_CV_TR.pdf" download data-cv-nav data-i18n="nav.cv" data-i18n-attr="href:cv.href">CV</a>
+    <a class="link" href="#/acik-kaynak" data-i18n="nav.oss">Açık kaynak</a>
     <a class="link" href="#/demirhane" data-i18n="nav.forge">Demirhane</a>
     <a class="link" href="#/hakkimda" data-about data-i18n="nav.about">Hakkımda</a>
     <button type="button" class="link" data-mode-toggle aria-pressed="false">Liste</button>
-    <button type="button" class="link" data-sound-toggle aria-pressed="true">Ses açık</button>
+    <button type="button" class="link" data-sound-toggle aria-pressed="false">Ses kapalı</button>
     <button type="button" class="link search" data-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><span data-i18n="nav.search">Ara</span> <kbd>Ctrl K</kbd></button>
     <button type="button" class="link lang" data-lang-toggle><span data-l="tr">TR</span><span class="lang-sep">/</span><span data-l="en">EN</span></button>
   </nav>
@@ -99,124 +97,173 @@
 <a class="up" href="#" data-home data-i18n="up">↑ Tarla</a>
 
 <aside class="panel" aria-hidden="true">
+  <div class="panel-tools">
+    <button type="button" class="panel-pill" data-panel-list data-i18n="panel.list">Liste</button>
+    <button type="button" class="panel-pill lang" data-panel-lang><span data-l="tr">TR</span><span class="lang-sep">/</span><span data-l="en">EN</span></button>
+  </div>
   <button type="button" class="panel-close" aria-label="Kapat" data-back data-i18n-attr="aria-label:a.close">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="currentColor" stroke-width="1.6"/></svg>
   </button>
   <div class="panel-body">
 
-    <article class="entry" id="turkish-rag-eval">
-      <img class="thumb" src="assets/thumbs/buster.webp" alt="" width="83" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="rag.kicker"><span>01</span> Yapay zekâ</p>
-      <h2 lang="en">Turkish RAG Eval</h2>
-      <p class="lead" data-i18n="rag.lead">Türkçe sorularda bir arama sisteminin hangi parçasının gerçekten işe yaradığını ölçtüğüm deney.</p>
-      <p class="actions" data-i18n="rag.actions">
-        <a class="btn primary" href="https://github.com/RizgarOzan/turkish-rag-eval">Kodu <span lang="en">GitHub</span>’da gör</a>
-        <a class="btn" href="yazilar/turkce-bm25.html">Yazıyı oku</a>
-        <a class="btn" href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Veri seti</a>
+    <article class="entry" id="hakkimda">
+      <p class="kicker" data-i18n="about.kicker">Hakkımda · Haziran 2027 Mezunu</p>
+      <h2>Rızgar Ozan</h2>
+      <p class="lead" data-i18n="about.lead">Dağıtık backend servisleri, telekom/bulut gözlemlenebilirliği, Türkçe yapay zekâ değerlendirme ve deterministik C++20 motorları geliştiriyorum.</p>
+      <p class="actions" data-i18n="about.actions">
+        <a class="btn primary" href="assets/cv/Rizgar_Ozan_CV_TR.pdf" download data-cv>CV indir <small>PDF</small></a>
+        <a class="btn" href="https://github.com/RizgarOzan"><span lang="en">GitHub</span></a>
+        <a class="btn" href="https://www.linkedin.com/in/rizgarozan/"><span lang="en">LinkedIn</span></a>
       </p>
-      <p data-i18n="rag.p1">RAG, bir dil modelinin cevap vermeden önce belgelerden ilgili parçaları bulup okuması demek. 12 farklı arama kurgusunu, elle etiketlediğim 58 soruluk Türkçe bir test setinde karşılaştırdım. Bütün sonuçlar tek komutla yeniden üretilebiliyor.</p>
-      <dl class="facts" data-i18n="rag.facts">
-        <div><dt>Öne çıkan sonuç</dt><dd>Kelimelerin ilk 5 harfini kök gibi kullanmak, arama başarısını (nDCG) tek başına %23–29 artırıyor. Ağır bir biçimbilim aracına gerek kalmıyor.</dd></div>
-        <div><dt>Model cevapları</dt><dd>Claude Haiku, Sonnet ve Opus dahil 8 modelin cevaplarını bulunan parçalara dayanıyor mu diye ölçtüm. Cevap bulunamadığında %76–80 oranında “bilmiyorum” diyorlar, uydurma 25 sorunun 0–3’ünde. Hakemi değiştirince sonuç tek cevap oynadı, bu yüzden aralarında sıralama yapmıyorum.</dd></div>
-        <div><dt>Denediklerim</dt><dd>Anahtar kelimeyle arama (BM25), anlamla arama (dense embedding), ikisinin birleşimi (hybrid RRF) ve 3 farklı metin bölme yöntemi</dd></div>
-        <div><dt>Ölçtüklerim</dt><dd>nDCG@10 · Recall@5 · MRR · P95 gecikme · Python</dd></div>
+      <p data-i18n="about.p1">Ankara’da yaşıyorum; yazılım mühendisliği, bulut/backend ve yapay zekâ rollerine başvuruyorum. Yazdığım sistemleri tamamlandı saymadan önce hata enjeksiyonu, CI kapıları ve tekrarlanabilir kıyaslamalarla ölçüyorum; dış bakımcıların incelediği 43 açık kaynak projesinde 154 PR’ım birleşti.</p>
+      <dl class="facts" data-i18n="about.facts">
+        <div><dt>Staj deneyimi</dt><dd><b>Barko Elektronik</b> — Yazılım Mühendisliği Stajyeri (Temmuz–Ağustos 2026, Ankara). İki kişilik stajyer ekibinde şirket donanımında 7 açık ağırlıklı LLM’i gecikme ve Türkçe kalitesine göre kıyaslayıp LDAP kimlik doğrulamalı şirket içi <span lang="en">Open WebUI</span> asistanını devreye aldık (CV sınıflandırma ve geçmiş kayıt tutarsızlık taramasında kullanıldı). El ile yürütülen raporlamayı değiştirmek için <span lang="en">Oracle</span> verisini canlı <span lang="en">Power BI</span> panolarına aktaran Docker’lı <span lang="en">Python FastAPI</span> servislerini yazdım ve departman web araçlarını <span lang="en">Active Directory (LDAP)</span> rol tabanlı yetkilendirmeli tek iç portalda birleştirdim.</dd></div>
+        <div><dt>Eğitim</dt><dd>Hacettepe Üniversitesi, Bilgisayar ve Öğretim Teknolojileri Eğitimi Lisans (Eylül 2023 – Haziran 2027 beklenen).</dd></div>
+        <div><dt>Diller</dt><dd>C# (.NET 8/10) · C++20 (WebAssembly) · Python · Java 21 · SQL · TypeScript · <small>(proje düzeyinde React, C, Go)</small></dd></div>
+        <div><dt>Backend ve bulut</dt><dd>ASP.NET Core · Spring Boot 3.4 · FastAPI · Apache Kafka · PostgreSQL · Oracle · Redis · Docker · Kubernetes (Helm) · Azure Container Apps (Bicep) · OpenTelemetry · Prometheus · GitHub Actions CI</dd></div>
+        <div><dt>Teknik yazılar</dt><dd><a href="yazilar/msvc-unordered-map.html">MSVC’de çalışıyordu (0 / 881 / 860 derleyici sapması)</a> · <a href="yazilar/turkce-bm25.html">Türkçede BM25’i yenen model</a></dd></div>
+        <div><dt>İletişim</dt><dd><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a> · <a href="https://www.linkedin.com/in/rizgarozan/">linkedin.com/in/rizgarozan</a> · <a href="https://huggingface.co/RizgarOzan">Hugging Face</a></dd></div>
+      </dl>
+      <div class="list-dir" data-i18n="about.dir">
+        <p class="dir-head">Hızlı proje dizini</p>
+        <ul class="dir-grid">
+          <li><a href="#nobet"><span>01</span><b>Nöbet</b><em>.NET 10 · AIOps · K8s/Azure — 90/90 tekil arıza Top-1, %99,6 alarm sıkıştırma</em></a></li>
+          <li><a href="#telco-billing-engine"><span>02</span><b>Telco Billing Engine</b><em>Java 21 · Kafka · Outbox/DLT — 14/14 test, ~400 ACID işlem/sn, 0 çift düşüm</em></a></li>
+          <li><a href="#turkish-rag-eval"><span>03</span><b>Turkish RAG Eval</b><em>Python · MTEB #5615 — 58 soru, 6 model, 0,779 vs 0,501 nDCG@10</em></a></li>
+          <li><a href="#lockstep-tactics"><span>04</span><b>Lockstep Tactics</b><em>C++20 · WASM — MSVC/Clang/WASM 1.000×600 tick bit-özdeş simülasyon</em></a></li>
+          <li><a href="#dotnet-ai-pr-reviewer"><span>05</span><b>Roslyn PR Analyzer</b><em>.NET 8 · Roslyn · SARIF — 120.882 satırda 62 kural eşleşmesi, 0 LLM</em></a></li>
+          <li><a href="#wavebench"><span>06</span><b>WaveBench</b><em>WebGL2 · 2,10 KB WASM — 2B Maxwell FDTD, 159,7 Mhücre/sn, 87,1 dB PML</em></a></li>
+          <li><a href="#suspicious-delicacies"><span>07</span><b>Suspicious Delicacies</b><em>Unity 6 · C# — 3 kişilik RPG/restoran oyunu (restoran mimarisi + Match3 Lab)</em></a></li>
+          <li><a href="#acik-kaynak"><span>+</span><b>Açık kaynak &amp; Go kuyruk</b><em>43 dış repoda 154 birleşen PR (MTEB, Kornia, Docling) + Go SKIP LOCKED servisi</em></a></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="entry" id="nobet">
+      <img class="thumb" src="assets/thumbs/buster.webp" alt="" width="83" height="600" loading="lazy" decoding="async">
+      <p class="kicker" data-i18n="nobet.kicker"><span>01</span> AIOps · .NET 10 · Bulut</p>
+      <h2 lang="tr">Nöbet</h2>
+      <p class="lead" data-i18n="nobet.lead">Telekom ve mikroservis topolojilerinde ikincil alarm fırtınalarını nedensel kök-nedene indiren deterministik AIOps motoru.</p>
+      <p class="actions" data-i18n="nobet.actions">
+        <a class="btn primary" href="https://rizgarozan.github.io/nobet/">İstemci içi canlı demo</a>
+        <a class="btn" href="https://github.com/RizgarOzan/nobet">Kodu <span lang="en">GitHub</span>’da gör</a>
+        <a class="btn" href="https://github.com/RizgarOzan/nobet/actions/workflows/ci.yml">CI ve kıyaslama</a>
+      </p>
+      <p data-i18n="nobet.p1">10 servisli bir telekom grafında birincil veritabanı kilidi veya SMSC tıkanıklığı, çağıran servislerde yüzlerce semptom alarmı üretir. Nöbet; bağımlılık yönü, ilk bozulma zaman farkı (<span lang="en">temporal lead</span>) ve anomali anında dondurulan 30 tick’lik taban çizgisiyle (<a href="https://github.com/RizgarOzan/nobet/blob/main/docs/decisions/0003-baseline-freeze.md">ADR-0003</a>) kurban servisleri kök nedenden ayırır; sıfır LLM bağımlılığıyla iz/alarm kimlikli olay raporu ve 180 tick geri-sarma konsolu sunar.</p>
+      <dl class="facts" data-i18n="nobet.facts">
+        <div><dt>Ölçüm ve sınır</dt><dd>Tekil arıza sentetik test paketinde (30 arıza senaryosu × 3 PCG32 tohumu = 90 koşu) 90/90 Top-1 isabet, %99,6 alarm sıkıştırma (21.915 ham alarm → 90 olay), tek çekirdek Release koşusunda ~92 bin örnek/sn. Bilinen sınır: eşzamanlı bağımsız çift arızalar şu an tek pencerede birleşir; bağlı bileşen ayrımı yol haritasındadır.</dd></div>
+        <div><dt>Mimari ve paket</dt><dd>Sıfır NuGet bağımlılıklı saf C# çekirdek · ASP.NET Core SSE sunucusu · OpenTelemetry <span lang="en">ActivitySource</span> · Prometheus <span lang="en">/metrics</span> · Kubernetes HPA/PDB ve Azure Container Apps Bicep şablonları.</dd></div>
+        <div><dt>Doğrulama</dt><dd>13 xUnit testi, FNV-1a durum özeti determinizm kapısı ve her push’ta çalışan GitHub Actions CI.</dd></div>
+        <div><dt>Yığın</dt><dd>C# · .NET 10 · ASP.NET Core · OpenTelemetry · Prometheus · Docker · Kubernetes · Azure Bicep</dd></div>
       </dl>
     </article>
 
-    <article class="entry" id="match3-lab">
+    <article class="entry" id="telco-billing-engine">
       <img class="thumb" src="assets/thumbs/rebellion.webp" alt="" width="99" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="m3.kicker"><span>02</span> Oyun aracı</p>
-      <h2 lang="en">Match3 Lab</h2>
-      <p class="lead" data-i18n="m3.lead">Match-3 oyunlarında seviye tasarlamayı ve zorluğunu ölçmeyi kolaylaştıran bir araç takımı.</p>
-      <p class="actions" data-i18n="m3.actions">
-        <a class="btn primary" href="https://rizgarozan.github.io/match3-lab/">Tarayıcıda oyna</a>
-        <a class="btn" href="https://github.com/RizgarOzan/match3-lab">Kodu <span lang="en">GitHub</span>’da gör</a>
+      <p class="kicker" data-i18n="bill.kicker"><span>02</span> Dağıtık BSS · Java 21 · Kafka</p>
+      <h2 lang="en">Telco Billing Engine</h2>
+      <p class="lead" data-i18n="bill.lead">Tekrar teslim edilen CDR’larda çift ücretlendirmeyi ve veritabanı–Kafka yazma kaymasını önleyen olay güdümlü ücretlendirme servisi.</p>
+      <p class="actions" data-i18n="bill.actions">
+        <a class="btn primary" href="https://rizgarozan.github.io/telco-billing-engine/">Etkileşimli kural konsolu</a>
+        <a class="btn" href="https://github.com/RizgarOzan/telco-billing-engine">Kodu <span lang="en">GitHub</span>’da gör</a>
+        <a class="btn" href="https://github.com/RizgarOzan/telco-billing-engine/actions/workflows/ci.yml">CI (Maven + Helm)</a>
       </p>
-      <p data-i18n="m3.p1">Oyunun kurallarını Unity’den bağımsız, saf C# ile yazdım; aynı kurallar oyunda da testlerde de botlarda da çalışıyor. Seviyeler elle yazılabilen sade bir biçimde duruyor. Botlar her seviyeyi binlerce kez oynayıp zorluğu sayıya döküyor.</p>
-      <dl class="facts" data-i18n="m3.facts">
-        <div><dt>Ölçüm</dt><dd>7 seviye, her biri 1000 bot oyunuyla. Açgözlü ve rastgele botun kazanma oranları zorluk eğrisini çiziyor.</dd></div>
-        <div><dt>Araçlar</dt><dd>Komut satırı (validate · sim · curve · tune) · Unity seviye editörü · simülatör penceresi</dd></div>
-        <div><dt>Kullandıklarım</dt><dd>C# / .NET · Unity 6 · xUnit · WebGL</dd></div>
+      <p data-i18n="bill.p1">Şebeke aracılarından en-az-bir-kez teslimle gelen ses, veri ve SMS CDR’larında yeniden denemeler çift düşüme, bozuk yükler ise partition durmasına yol açar. Servis; <span lang="en">usage_records.event_id</span> birincil anahtarıyla eşzamanlı idempotency, <span lang="en">@Version</span> iyimser kilitleme, kuruş bazlı <span lang="en">long</span> alt-birim + dolaşım çarpanlarında <span lang="en">BigDecimal</span> aritmetiği, aynı SQL işleminde <span lang="en">Transactional Outbox</span> (tüketici tarafı tekilleştirme için deterministik olay kimliğiyle) ve <span lang="en">cdr.usage.dlt</span> izolasyonu uygular.</p>
+      <dl class="facts" data-i18n="bill.facts">
+        <div><dt>Ölçüm ortamı</dt><dd><span lang="en">mvn -B test</span> (Java 21 + EmbeddedKafka + H2 PostgreSQL uyumluluk modu): 14/14 JUnit 5 testi yeşil (tekrar teslimde 0 çift düşüm, 8 iş parçacığı × 24 olayda tam bakiye tutarlılığı, HTTP 429 burst sınırı, DLT yönlendirme); sıralı 500 ACID işlemde ~400 işlem/sn (p50 2,1 ms · p99 6,2 ms).</dd></div>
+        <div><dt>Altyapı ve sınır</dt><dd>Flyway SQL şeması · Redis ZSET hız sınırı (önbellek düşerse bellek içi yedekli) · CI’da <span lang="en">helm lint / helm template</span> ve Docker derlemesi · Üretim ölçeği (100 bin+ CDR/sn) için yoklamalı Outbox yerine Debezium WAL CDC gerekir.</dd></div>
+        <div><dt>Yığın</dt><dd>Java 21 · Spring Boot 3.4 · Apache Kafka · PostgreSQL (Flyway) · Redis · Helm / Kubernetes · Azure Bicep · Docker</dd></div>
+      </dl>
+    </article>
+
+    <article class="entry" id="turkish-rag-eval">
+      <img class="thumb" src="assets/thumbs/oathkeeper.webp" alt="" width="170" height="600" loading="lazy" decoding="async">
+      <p class="kicker" data-i18n="rag.kicker"><span>03</span> Yapay zekâ · Değerlendirme · MTEB</p>
+      <h2 lang="en">Turkish RAG Eval</h2>
+      <p class="lead" data-i18n="rag.lead">Türkçe RAG hatlarında hangi bileşenin maliyeti hak ettiğini ölçen, resmi MTEB kütüphanesine kabul edilmiş kıyaslama paketi.</p>
+      <p class="actions" data-i18n="rag.actions">
+        <a class="btn primary" href="https://github.com/embeddings-benchmark/mteb/pull/5615">MTEB PR #5615</a>
+        <a class="btn" href="https://github.com/RizgarOzan/turkish-rag-eval">Kodu <span lang="en">GitHub</span>’da gör</a>
+        <a class="btn" href="yazilar/turkce-bm25.html">Analiz yazısı</a>
+        <a class="btn" href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Veri seti</a>
+      </p>
+      <p data-i18n="rag.p1">Elle etiketlediğim 58 soruluk Türkçe altın test setinde 3 parçalama stratejisi, 4 erişimci (gövdesiz BM25, 5-harf önek BM25, yoğun vektör, hibrit RRF) ve 6 embedding modelini eşleştirilmiş %95 bootstrap güven aralığı ve sorgu gecikmesiyle karşılaştırdım; hem kendi belgelerinizde koşan bir PyPI CLI’ı olarak yayımladım hem de resmi <span lang="en">embeddings-benchmark/mteb</span> deposuna birleştirdim.</p>
+      <dl class="facts" data-i18n="rag.facts">
+        <div><dt>Üst akış kabulü</dt><dd>Görev ve veri seti <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">embeddings-benchmark/mteb#5615</a> ile ana depoya girdi; MTEB koşusunda Mursit 0,779, çok dilli MiniLM 0,501 nDCG@10 verdi.</dd></div>
+        <div><dt>Ölçülen bulgular</dt><dd>5-harf önek gövdeleme BM25 nDCG@10 skorunu ağır morfoloji olmadan %23–29 yükseltiyor (+0,111; %95 GA [+0,026, +0,204]). İlk iki RRF sonucu arasındaki farkla “cevap verme” eşiği kurmak taban çizgisinin gerisinde kaldı (0,25’e karşı 0,47); ham yoğun kosinüs skoru ve 8 LLM’de cevapsız soruda çekimserlik (%76–80) ayrıca ölçüldü.</dd></div>
+        <div><dt>Yığın</dt><dd>Python · PyPI · Hugging Face · MTEB · sentence-transformers · BM25 · pytest</dd></div>
       </dl>
     </article>
 
     <article class="entry" id="lockstep-tactics">
-      <img class="thumb" src="assets/thumbs/oathkeeper.webp" alt="" width="170" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="ls.kicker"><span>03</span> <span lang="en">C++</span></p>
+      <img class="thumb" src="assets/thumbs/chaos.webp" alt="" width="174" height="600" loading="lazy" decoding="async">
+      <p class="kicker" data-i18n="ls.kicker"><span>04</span> Sistemler · C++20 · WebAssembly</p>
       <h2 lang="en">Lockstep Tactics</h2>
-      <p class="lead" data-i18n="ls.lead">Üç derleyicide bit bit aynı sonucu veren, her push’ta bunu kanıtlayan ve tarayıcıda yapay zekâya karşı oynanabilen bir C++ taktik oyunu.</p>
+      <p class="lead" data-i18n="ls.lead">MSVC x64, Apple Clang arm64 ve WebAssembly üzerinde her tick’te bit düzeyinde aynı durum özetini üreten C++20 simülasyon motoru.</p>
       <p class="actions" data-i18n="ls.actions">
         <a class="btn primary" href="https://rizgarozan.github.io/lockstep-tactics/">Tarayıcıda oyna</a>
         <a class="btn" href="https://github.com/RizgarOzan/lockstep-tactics">Kodu <span lang="en">GitHub</span>’da gör</a>
+        <a class="btn" href="yazilar/msvc-unordered-map.html">Derleyici deneyi yazısı</a>
+        <a class="btn" href="https://github.com/RizgarOzan/lockstep-tactics/actions/workflows/determinism.yml">Determinizm CI</a>
       </p>
-      <p data-i18n="ls.p1">Çok oyunculu oyunlarda her makine aynı simülasyonu kendi başına koşturur; bir bit bile ayrışırsa oyun kopar. Simülasyonu kayan nokta yerine sabit noktalı sayılarla, kendi rastgele sayı üreticisiyle ve sıralaması tanımlı veri yapılarıyla yazdım. Rakip yalnızca tamsayı kullanan küçük bir yapay zekâ; emirleri tekrar dosyasına herkesinki gibi giriyor. Her commit’te 1000 maç MSVC, Apple clang (arm64) ve WebAssembly’de ayrı ayrı oynanıp hash’leri karşılaştırılıyor.</p>
+      <p data-i18n="ls.p1">Kayan nokta birleştirme farkları, <span lang="en">unordered_map</span> dolaşım sırası ve STL dağılımları derleyiciler arasında sessizce ayrışır. Çekirdeği Q16.16 sabit noktalı aritmetik, kendi PCG32 üreteci ve kimlik sıralı dizilerle yazdım; kuralların gerçekten işe yaradığını kanıtlamak için <span lang="en">unordered_map</span> hatasını bilerek açtığımda MSVC’de 0 maç bozulurken GCC’de 881, WebAssembly’de 860 maç ayrıştı.</p>
       <dl class="facts" data-i18n="ls.facts">
-        <div><dt>Ölçüm</dt><dd>1000 maçın 1000’i üç derleyicide aynı hash’te bitiyor; yapay zekâ rastgele oyuncuya karşı 998’ini kazanıyor. Kurallardan biri bilerek bozulunca gcc’de 995, tarayıcıda 996 maç ayrışıyor, MSVC’de hiçbiri; hash’e bir <span lang="en">size_t</span> girince 64 bit derleyiciler anlaşıyor, WebAssembly ilk tick’te kopuyor. Yani “bende çalışıyor” yetmiyor.</dd></div>
-        <div><dt>Araçlar</dt><dd>Tekrar dosyası (tick başına hash) · ayrışmayı tick ve alan düzeyinde bulan araç (enjekte edilen 100 hatanın 100’ü) · tarayıcıda oynanan raylib arayüzü; maçı tekrar dosyası olarak indiriyor</dd></div>
-        <div><dt>Kullandıklarım</dt><dd>C++20 · CMake · MSVC / clang / gcc / Emscripten · raylib · GitHub Actions</dd></div>
+        <div><dt>CI kanıtı</dt><dd>Her push’ta 1.000 tohumlu maç × 600 tick üç derleyicide (MSVC, Apple Clang, Emscripten WASM) birebir aynı durum hash’iyle bitiyor; bir tick maliyeti A* öncesi 64–89 ns, A* dahil ~1,0 µs.</dd></div>
+        <div><dt>Ayrışma avcısı</dt><dd>Tick başına hash kaydeden tekrar biçimi ve enjekte edilen 100/100 senkron hatasını ilk ayrışan tick ve struct alanına kadar bulan <span lang="en">bisector</span> aracı (WebRTC eşler arası mod yerel/tarayıcı demosu düzeyindedir).</dd></div>
+        <div><dt>Yığın</dt><dd>C++20 · CMake · MSVC / Clang / GCC / Emscripten · WebAssembly · WebRTC · raylib · GitHub Actions</dd></div>
+      </dl>
+    </article>
+
+    <article class="entry" id="dotnet-ai-pr-reviewer">
+      <img class="thumb" src="assets/thumbs/revolver.webp" alt="" width="93" height="600" loading="lazy" decoding="async">
+      <p class="kicker" data-i18n="prr.kicker"><span>05</span> Geliştirici aracı · .NET 8 · Roslyn</p>
+      <h2 lang="en">Roslyn PR Analyzer</h2>
+      <p class="lead" data-i18n="prr.lead">C# pull request’lerinde derleyici sözdizimi ve semantik modelini tarayıp yalnız değişen diff satırları için SARIF 2.1.0 üreten çevrimdışı analiz aracı.</p>
+      <p class="actions" data-i18n="prr.actions">
+        <a class="btn primary" href="https://github.com/RizgarOzan/dotnet-ai-pr-reviewer">RizgarOzan/dotnet-ai-pr-reviewer</a>
+        <a class="btn" href="https://github.com/RizgarOzan/dotnet-ai-pr-reviewer/actions/workflows/ci.yml">CI ve öz-tarama</a>
+      </p>
+      <p data-i18n="prr.p1">Tam <span lang="en">dotnet restore</span> veya dış LLM API’si beklemeden Roslyn derlemesi kurar; 8 özel <span lang="en">DiagnosticAnalyzer</span> kuralını (<span lang="en">DPR001–DPR008</span>: <span lang="en">async void</span>, <span lang="en">new HttpClient</span>, dispose edilmeyen <span lang="en">IDisposable/IAsyncDisposable</span>, kontrolsüz <span lang="en">Nullable.Value</span>, <span lang="en">.Result/.Wait()</span> kilitlenmesi, boş <span lang="en">catch</span>, SQL metin birleştirme, döngüde <span lang="en">string +=</span>) ve <span lang="en">CS8600–CS8625</span> nullable akış uyarılarını çalıştırıp sonuçları SHA-256 satır parmak iziyle yalnız PR diff hunk’larına filtreler.</p>
+      <dl class="facts" data-i18n="prr.facts">
+        <div><dt>Açık kaynak taraması</dt><dd><span lang="en">Dapper, Polly, Serilog</span> ve <span lang="en">eShop</span> üzerinde 120.882 satır C# kodunda 62 kural eşleşmesi raporladı; kendi kod tabanında CI öz-taraması 0 bulgu ve 20/20 xUnit testi yeşil.</dd></div>
+        <div><dt>Tasarım ödünleşimi</dt><dd>Hızlı ve sıfır kurulumlu çalışmak için tam MSBuild paket çözümlemesi yerine hafif Roslyn referans kümesi kullanır; projeler arası dış tip semantiği gerektiren durumlar kapsam dışıdır.</dd></div>
+        <div><dt>Yığın</dt><dd>C# · .NET 8 · Microsoft.CodeAnalysis (Roslyn) · SARIF 2.1.0 · xUnit · Docker · GitHub Actions</dd></div>
+      </dl>
+    </article>
+
+    <article class="entry" id="wavebench">
+      <img class="thumb" src="assets/thumbs/master.webp" alt="" width="119" height="600" loading="lazy" decoding="async">
+      <p class="kicker" data-i18n="wb.kicker"><span>06</span> RF simülasyon · WebGL2 · WASM</p>
+      <h2 lang="en">WaveBench</h2>
+      <p class="lead" data-i18n="wb.lead">WebGL2 GPGPU shader’ları, 2,10 KB WebAssembly sayısal çekirdeği ve TypeScript referans çözücüsüyle 2B TMz Maxwell FDTD dalga laboratuvarı.</p>
+      <p class="actions" data-i18n="wb.actions">
+        <a class="btn primary" href="https://rizgarozan.github.io/wavebench/">Canlı laboratuvar</a>
+        <a class="btn" href="https://github.com/RizgarOzan/wavebench">Kodu <span lang="en">GitHub</span>’da gör</a>
+        <a class="btn" href="https://github.com/RizgarOzan/wavebench/actions/workflows/ci.yml">Fizik ve a11y CI</a>
+      </p>
+      <p data-i18n="wb.p1">Kademeli Yee ızgarası ve 16 hücreli bölünmüş alanlı Berenger PML soğurucu sınırlarını aynı Courant katsayılarıyla üç arka uçta çözer: etkileşimli görünüm için WebGL2 <span lang="en">RGBA32F</span> ping-pong shader’ları, 2,10 KB derlenmiş AssemblyScript WASM çekirdeği (uygulama kabuğu hariç saf çözücü) ve <span lang="en">Float32Array</span> referans motoru. 3,5 GHz 8 elemanlı 5G faz dizili hüzme yönlendirme (-55°..+55°), 2,4 GHz Wi-Fi daire planı, dielektrik mercek, çift yarık ve dalga kılavuzu sahnelerini içerir.</p>
+      <dl class="facts" data-i18n="wb.facts">
+        <div><dt>Tekrarlanabilir ölçüm</dt><dd><span lang="en">npm run bench</span> (Node/Vitest başsız 320×220 ızgara koşusu): WASM çekirdeğinde 159,7 Mhücre/sn (JS referansından 2,06× hızlı, tek duyarlıklı sapma maks |ΔEz| = 3,17e-7) · PEC duvara kıyasla 87,1 dB PML yansıma bastırma · vakum ışık hızı c₀ ile %0,82 faz hızı hatası.</dd></div>
+        <div><dt>Doğrulama</dt><dd>7/7 analitik fizik ve arka-uç eşdeğerlik testi · klavye ile tam kontrol ve otomatik <span lang="en">axe-core</span> WCAG 2.2 AA taramasında 0 ihlal.</dd></div>
+        <div><dt>Yığın</dt><dd>TypeScript · AssemblyScript (WASM) · WebGL2 GLSL · HTML5 Canvas · Vite · Vitest · GitHub Pages</dd></div>
       </dl>
     </article>
 
     <article class="entry" id="suspicious-delicacies">
-      <img class="thumb" src="assets/thumbs/chaos.webp" alt="" width="174" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="sd.kicker"><span>04</span> Oyun · ekip projesi</p>
-      <h2 lang="en">Suspicious Delicacies</h2>
-      <p class="lead" data-i18n="sd.lead">Restoran işletmeciliğiyle sıra tabanlı RPG’yi tek döngüde birleştiren, üç kişiyle geliştirdiğimiz Unity oyunu.</p>
-      <p class="actions" data-i18n="sd.actions">
-        <a class="btn primary" href="https://drive.google.com/drive/folders/1sIkthGHMpalGORdFpKf-c-Et6PoN4gqY">Proje klasörü (<span lang="en">Google Drive</span>)</a>
-      </p>
-      <p data-i18n="sd.p1">Takıntılı, şiddete meyilli bir şef dost canlısı yaratıkları avlıyor; onları öldürmek ya da bağışlamak oyuncunun kararı. Toplanan malzemelerle yemek pişiriyor, müşteri ağırlıyor ve şüpheyi üstüne çekmemeye çalışıyor. Her gün av, mutfak ve servis arasında dönüyor.</p>
-      <dl class="facts" data-i18n="sd.facts">
-        <div><dt>Benim payım</dt><dd>Restoran döngüsü, müşteri yapay zekâsı, hızlı tepki (QTE) anları, dünya haritası ve ekibin kullandığı editör araçları. Savaş ve oyuncu karakteri diğer iki arkadaşımda.</dd></div>
-        <div><dt>Durum</dt><dd>Prototip bir yayıncıya gitti; şimdi <span lang="en">Steam Next Fest</span> kalitesinde bir demo hazırlıyoruz. Sayfası açılınca linki buraya gelecek.</dd></div>
-        <div><dt>Ölçek</dt><dd>273 script, 36 bin satır C#, 225 editör testi (Ekim 2026) · Unity 6 · 2D URP · 2.5D piksel sanatı</dd></div>
-      </dl>
-    </article>
-
-    <article class="entry" id="tmp-glyph-audit">
-      <img class="thumb" src="assets/thumbs/revolver.webp" alt="" width="93" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="tmp.kicker"><span>05</span> <span lang="en">Unity</span> aracı</p>
-      <h2 lang="en">TMP Glyph Audit</h2>
-      <p class="lead" data-i18n="tmp.lead">Oyundaki yazılarda fontta karşılığı olmayan harfleri, oyun çıkmadan bulan Unity paketi.</p>
-      <p class="actions" data-i18n="tmp.actions">
-        <a class="btn primary" href="https://github.com/RizgarOzan/tmp-glyph-audit">Kodu <span lang="en">GitHub</span>’da gör</a>
-      </p>
-      <p data-i18n="tmp.p1">Unity’de yazılar TextMeshPro ile çizilir; fontta olmayan bir harf (ğ ya da ş gibi) oyunda kutucuk olarak görünür. Paket bütün sahneleri, prefab’ları ve oyun sırasında yüklenen metin dosyalarını tarıyor, fontların yedek zincirini de hesaba katıp eksik harfleri raporluyor.</p>
-      <dl class="facts" data-i18n="tmp.facts">
-        <div><dt>Kullanımı</dt><dd>Editördeki bir pencereden ya da otomatik derlemede (CI) komutla. Sonucu 0, 1 ya da 2 çıkış koduyla bildiriyor.</dd></div>
-        <div><dt>Test</dt><dd>24 xUnit ve 5 EditMode testi</dd></div>
-        <div><dt>Kullandıklarım</dt><dd>C# · TextMeshPro · Unity 2023.2+ · açık kaynak, git adresiyle kurulur (UPM)</dd></div>
-      </dl>
-    </article>
-
-    <article class="entry" id="bilim-dedektifi">
-      <img class="thumb" src="assets/thumbs/master.webp" alt="" width="119" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="bd.kicker"><span>06</span> Oyun</p>
-      <h2 lang="tr">Bilim Dedektifi</h2>
-      <p class="lead" data-i18n="bd.lead">Gizemli bir ölümü araştıran bir dedektifin gözünden ilerleyen, eğitsel kısa bir macera oyunu.</p>
-      <p class="actions" data-i18n="bd.actions">
-        <a class="btn primary" href="https://rizgarozan.itch.io/bilim-dedektifi"><span lang="en">itch.io</span>’da indir</a>
-      </p>
-      <p data-i18n="bd.p1">Hacettepe’de ders projesi olarak ekipçe geliştirdik. Oyun itch.io’da ücretsiz yayında.</p>
-      <dl class="facts" data-i18n="bd.facts">
-        <div><dt>Durum</dt><dd>Yayında · ücretsiz · Windows için indirilebilir</dd></div>
-        <div><dt>Tür</dt><dd>Eğitsel dedektif ve gizem oyunu</dd></div>
-        <div><dt>Ekip</dt><dd>Hacettepe ders projesi, ekip çalışması</dd></div>
-      </dl>
-    </article>
-
-    <article class="entry" id="code-enigma">
       <img class="thumb" src="assets/thumbs/zangetsu.webp" alt="" width="97" height="600" loading="lazy" decoding="async">
-      <p class="kicker" data-i18n="ce.kicker"><span>07</span> Web</p>
-      <h2 lang="en">Code-Enigma</h2>
-      <p class="lead" data-i18n="ce.lead">Matematik odaklı, öğrenciye göre şekillenen bir çalışma platformu.</p>
-      <p class="actions" data-i18n="ce.actions">
-        <a class="btn primary" href="https://github.com/ilkhanarda/Code-Enigma">Kodu <span lang="en">GitHub</span>’da gör</a>
+      <p class="kicker" data-i18n="sd.kicker"><span>07</span> Oyun sistemleri · Unity 6 · C#</p>
+      <h2 lang="en">Suspicious Delicacies</h2>
+      <p class="lead" data-i18n="sd.lead">Restoran simülasyonuyla sıra tabanlı RPG’yi tek günlük döngüde birleştiren, üç kişilik ekiple geliştirdiğimiz Unity 6 oyunu.</p>
+      <p class="actions" data-i18n="sd.actions">
+        <a class="btn primary" href="https://github.com/RizgarOzan/match3-lab">Açık kaynak C# örnek: Match3 Lab</a>
+        <a class="btn" href="https://rizgarozan.github.io/match3-lab/">Match3 WebGL</a>
+        <a class="btn" href="https://drive.google.com/drive/folders/1sIkthGHMpalGORdFpKf-c-Et6PoN4gqY">SD oynanış klasörü (<span lang="en">Drive</span>)</a>
       </p>
-      <p data-i18n="ce.p1">İlkhan Arda Akmaca ile birlikte geliştiriyoruz. Ben arayüz tarafındayım: kişisel paneli, öğrencinin kendini akranlarıyla karşılaştırdığı göstergeleri, filtreleri ve ayar ekranlarını yapıyorum.</p>
-      <dl class="facts" data-i18n="ce.facts">
-        <div><dt>Bölümler</dt><dd>Kişisel panel · Ölçme ve değerlendirme testleri · Video dersler</dd></div>
-        <div><dt>Kullandıklarım</dt><dd>React 19 · Vite · Tailwind CSS 4 · GSAP</dd></div>
+      <p data-i18n="sd.p1">Özel (private) ekip deposunda av ve savaş tarafını iki ekip arkadaşım yürütürken, restoran yarısının tüm C# mimarisinin tek yazarıyım: müşteri durum makinesi ve kuyruk/masa ataması, sahneler arası olay veri yolu, QTE pişirme katmanı, dünya haritası geçişi ve tasarımcının kod yazmadan müşteri/tarif tanımladığı özel Unity Editor pencereleri.</p>
+      <dl class="facts" data-i18n="sd.facts">
+        <div><dt>Ekip ve kişisel pay</dt><dd>3 kişilik ortak depoda toplam 273 C# script, ~36 bin satır kod ve 225 EditMode/PlayMode testi (restoran alt sistemleri, QTE ve editör araçları doğrudan benim sorumluluğumda).</dd></div>
+        <div><dt>Durum</dt><dd>Oynanabilir prototip yayıncıya teslim edildi; <span lang="en">Steam Next Fest</span> hedefiyle dikey kesit (<span lang="en">vertical-slice</span>) demo geliştiriliyor.</dd></div>
+        <div><dt>Açık kaynak C# araçlarım</dt><dd><a href="https://github.com/RizgarOzan/match3-lab">Match3 Lab</a> (Unity’siz saf C# kurallar çekirdeği + 5 sn’de 12 bin oyun koşan zorluk simülatörü, 60 xUnit testi) · <a href="https://github.com/RizgarOzan/tmp-glyph-audit">TMP Glyph Audit</a> (<a href="https://openupm.com/packages/com.rizgarozan.tmp-glyph-audit/">OpenUPM</a> font denetçisi, 33 test) · <a href="https://github.com/RizgarOzan/playcal">playcal</a> (<a href="https://pypi.org/project/playcal/">PyPI</a> MCP sunucusu, 224 test).</dd></div>
       </dl>
     </article>
 
@@ -224,45 +271,28 @@
       <img class="thumb thumb-wide" src="assets/thumbs/forge.webp" alt="" width="600" height="396" loading="lazy" decoding="async">
       <p class="kicker" data-i18n="anvil.kicker">Demirhane · Örste</p>
       <h2 data-i18n="anvil.h2">Örsteki iş</h2>
-      <p class="lead" data-i18n="anvil.lead">Kişisel projeme bakıyorum.</p>
+      <p class="lead" data-i18n="anvil.lead">Telekom altyapı doğrulaması ve yeni sistem araçları üzerinde çalışıyorum.</p>
       <p data-i18n="anvil.p1">Çekiç benim saatime göre iniyor; okuldaysam ya da uyuyorsam örsün üstünde bekliyor.</p>
     </article>
 
     <article class="entry" id="acik-kaynak">
-      <p class="kicker" data-i18n="oss.kicker">Demirhane · Açık kaynak</p>
+      <p class="kicker" data-i18n="oss.kicker">Açık kaynak ve ek servisler</p>
       <h2 data-i18n="oss.h2">Açık kaynak katkıları</h2>
-      <p class="lead" data-i18n="oss.lead">Kullandığım açık kaynak projelerde bulduğum hataları düzeltip sahiplerine gönderdiğim katkılar.</p>
+      <p class="lead" data-i18n="oss.lead">Sahibi olmadığım 43 açık kaynak projesinde gerçek hata düzeltmeleri ve görev eklemeleri içeren 154 PR’ım bakımcı incelemesiyle birleşti.</p>
       <p class="actions" data-i18n="oss.actions">
-        <a class="btn primary" href="https://github.com/RizgarOzan"><span lang="en">GitHub</span> profilinde gör</a>
+        <a class="btn primary" href="https://github.com/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged+-user%3ARizgarOzan">Birleşen tüm dış PR’lar (<span lang="en">GitHub</span>)</a>
+        <a class="btn" href="https://github.com/embeddings-benchmark/mteb/pull/5615">MTEB #5615</a>
       </p>
-      <p data-i18n="oss.p1">Çoğu, yapay zekâ arama sistemlerini değerlendiren kütüphanelerde ve Unity araçlarında. Aşağıdaki sayılar, proje sahiplerinin kabul edip birleştirdiği değişiklikler (PR).</p>
-      <!-- measured with gh on 2026-11-09 15:20 (Istanbul): PRs by RizgarOzan in repos he does not own; merged 158, distinct repos 41, open 17.
-           Same numbers in src/i18n.js (oss.stats) and both CVs (tools/cv). -->
-      <p class="stats" data-i18n="oss.stats"><span><b>158</b> birleşen PR</span><span><b>41</b> proje</span><span><b>17</b> incelemede bekliyor</span></p>
+      <p data-i18n="oss.p1">2026 içinde toplam 44 depoda 167 birleşen PR (43 harici açık kaynak deposunda 154 PR + ortak hackathon ekip deposunda 13 PR). Doğrudan inceleyebileceğiniz başlıca depolar:</p>
+      <p class="stats" data-i18n="oss.stats"><span><b>154</b> dış açık kaynak PR</span><span><b>43</b> harici repo</span><span><b>%93</b> kabul oranı</span></p>
       <ul class="repos" lang="en" data-i18n="oss.repos">
-        <li><b>MTEB</b><span>23 PR</span><em lang="tr">RAG işimin dayandığı retrieval değerlendirme kütüphanesi</em></li>
-        <li><b>kornia</b><span>18 PR</span><em lang="tr">Bilgisayarlı görü kütüphanesi; sayısal hesaplardaki uç durum hataları</em></li>
-        <li><b>LightRAG</b><span>4 PR</span><em lang="tr">RAG çatısı; metin ayrıştırma ve Markdown düzeltmeleri</em></li>
-        <li><b>unity-mcp</b><span>9 PR</span><em lang="tr">Unity editörünü yapay zekâya bağlayan köprü</em></li>
-        <li><b>docling</b><span>8 PR</span><em lang="tr">Belge okuma aracı; OCR modeli indirme ve eski dosya biçimi (AFP, EBCDIC) düzeltmeleri</em></li>
+        <li><b><a href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">MTEB</a></b><span>23 PR</span><em lang="tr">Retrieval değerlendirme standardı; Türkçe kıyaslama görevi (#5615) dahil</em></li>
+        <li><b><a href="https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">kornia</a></b><span>18 PR</span><em lang="tr">PyTorch bilgisayarlı görü; float16 NaN ve projektif geometri uç durumları</em></li>
+        <li><b><a href="https://github.com/CoplayDev/unity-mcp/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">unity-mcp</a></b><span>9 PR</span><em lang="tr">Unity Editor MCP köprüsü; serileştirme ve komut işleyici düzeltmeleri</em></li>
+        <li><b><a href="https://github.com/docling-project/docling/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">docling</a></b><span>8 PR</span><em lang="tr">IBM belge ayrıştırıcı; OCR model indirme ve eski biçim düzeltmeleri</em></li>
+        <li><b><a href="https://github.com/HKUDS/LightRAG/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">LightRAG</a></b><span>4 PR</span><em lang="tr">Graf tabanlı RAG çatısı; metin parçalama ve ayrıştırma düzeltmeleri</em></li>
       </ul>
-    </article>
-
-    <article class="entry" id="hakkimda">
-      <p class="kicker" data-i18n="about.kicker">Hakkımda</p>
-      <h2>Rızgar Ozan</h2>
-      <p class="lead" data-i18n="about.lead">Oyun mekaniği, veri modeli ya da arayüz: parçaların birbirine nasıl bağlandığıyla uğraşmayı seven bir geliştiriciyim.</p>
-      <p class="actions"><a class="btn primary" href="assets/cv/Rizgar_Ozan_CV_TR.pdf" download data-cv data-i18n="cv" data-i18n-attr="href:cv.href">CV indir <small>PDF</small></a></p>
-      <p data-i18n="about.p1">Ankara’da yaşıyorum, Hacettepe Üniversitesi’nde okuyorum ve bir yandan oyun geliştiriyorum. Bir şeyin çalıştığını söylemeden önce ölçmeyi alışkanlık edindim.</p>
-      <dl class="facts" data-i18n="about.facts">
-        <div><dt>Deneyim</dt><dd>Barko Elektronik’te yazılım mühendisliği stajı, Temmuz–Ağustos 2026. İki kişilik ekipte şirketin kendi donanımında çalışan bir LLM altyapısı kurduk, FastAPI ve Docker ile veri servisleri yazdık. Kurumsal portalı Active Directory’ye bağladık.</dd></div>
-        <div><dt>Eğitim</dt><dd>Hacettepe Üniversitesi, Bilgisayar ve Öğretim Teknolojileri Eğitimi. Haziran 2027’de mezun oluyorum.</dd></div>
-        <div><dt>Odak</dt><dd>Türkçe arama ve RAG (Python) · Oyun geliştirme (Unity, C#)</dd></div>
-        <div><dt>Araçlar</dt><dd>Unity · C# · Python · React · JavaScript · Tailwind CSS · Git</dd></div>
-        <div><dt>İlgi alanları</dt><dd>Oyun tasarımı · Arayüz</dd></div>
-        <div><dt>Yazılar</dt><dd><a href="#/yazilar">Türkçede BM25’i yenen model</a></dd></div>
-        <div><dt>İletişim</dt><dd><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · <a href="https://github.com/RizgarOzan">GitHub</a> · <a href="https://www.linkedin.com/in/rizgarozan/">LinkedIn</a></dd></div>
-      </dl>
+      <p class="also" data-i18n="oss.also">Diğer yayındaki sistemler: <a href="https://github.com/RizgarOzan/insider-notification">Notification Service</a> (Go + PostgreSQL <span lang="en">FOR UPDATE SKIP LOCKED</span> kuyruğu, kira süresi kurtarma ve alıcı tarafı <span lang="en">event_id</span> tekilleştirmesiyle %20 HTTP 503 + işçi <span lang="en">SIGKILL</span> kaos testinde 1.000/1.000 teslim) · <a href="https://github.com/RizgarOzan/match3-lab">Match3 Lab</a> · <a href="https://github.com/RizgarOzan/tmp-glyph-audit">TMP Glyph Audit</a> · <a href="https://github.com/RizgarOzan/playcal">playcal</a>.</p>
     </article>
 
     <article class="entry" id="yazilar">
@@ -274,7 +304,6 @@
         <li><a href="yazilar/turkce-bm25.html"><time datetime="2026-09-19">19 Eylül 2026</time><b>Türkçede BM25’i yenen model</b><span>Türkçe aramada klasik kelime eşleştirmeyi (BM25) bir yapay zekâ modelinin geçip geçemediğine 58 soruluk test setimle baktım. Küçük çok dilli model geçemedi, arama için eğitilmiş model geçti.</span></a></li>
       </ul>
     </article>
-
 
   </div>
   <div class="panel-foot">
@@ -297,7 +326,7 @@
   <summary data-i18n="sources">kaynaklar</summary>
   <div class="sources-box">
     <ul class="credits" data-credits></ul>
-    <p class="fine" data-i18n="credits.fine">Modeller, hayranların Sketchfab’de paylaştığı çalışmalar; yazarlarının Creative Commons lisanslarıyla kullanıyorum. Silah tasarımları ve isimleri ilgili oyunlara ve yayıncılarına ait, site ticari değil. Dokular Poly Haven’dan (CC0). Ses kaynakları <a href="assets/audio/CREDITS.txt">ayrıca listelendi</a>. Yazı tipleri Cormorant Garamond ve EB Garamond (OFL), sahne three.js ve GSAP ile çalışıyor.</p>
+    <p class="fine" data-i18n="credits.fine">Modeller, hayranların Sketchfab’de paylaştığı çalışmalar; yazarlarının Creative Commons lisanslarıyla kullanıyorum. Silah tasarımları ve isimleri ilgili oyunlara ve yayıncılarına ait, site ticari değil. Dokular Poly Haven’dan (CC0). Ses kaynakları <a href="assets/audio/CREDITS.txt">ayrıca listelendi</a>. Yazı tipleri Cormorant Garamond, EB Garamond, Inter ve JetBrains Mono (OFL); sahne three.js ve GSAP ile çalışıyor.</p>
   </div>
 </details>
 <div class="cue" aria-hidden="true"><span class="cue-m" data-i18n="cue.m">Aşağıda: Demirhane</span><span class="cue-d" data-i18n="cue.d">Kaydırarak in</span> <span class="cue-a">↓</span></div>

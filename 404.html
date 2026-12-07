@@ -7,11 +7,13 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070a17">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070a17'/%3E%3Cpath d='M32 6 L36 44 L32 58 L28 44 Z' fill='%23cfd8e6'/%3E%3Crect x='20' y='42' width='24' height='4' fill='%23cfd8e6'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=EB+Garamond:ital@0;1&display=swap">
+<link rel="preload" href="/assets/fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ebgaramond-400i.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg: #070a17; --bone: #e6dcc3; --gold: #c9b183; --mist: #a7b0c8; --line: rgba(236, 230, 214, 0.14); }
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-style: normal; font-display: swap; src: url(/assets/fonts/cormorant-500.woff2) format('woff2'); }
+  @font-face { font-family: 'EB Garamond'; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/fonts/ebgaramond-400.woff2) format('woff2'); }
+  @font-face { font-family: 'EB Garamond'; font-weight: 400; font-style: italic; font-display: swap; src: url(/assets/fonts/ebgaramond-400i.woff2) format('woff2'); }
+  :root { color-scheme: dark; --bg: #070a17; --bone: #e6dcc3; --gold: #c9b183; --mist: #a7b0c8; --line: rgba(236, 230, 214, 0.14); }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {

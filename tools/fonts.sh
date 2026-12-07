@@ -1,8 +1,9 @@
 #!/bin/sh
-# Subsets the site's four web fonts (Google Fonts TTFs, OFL) to the characters the pages use
+# Subsets the site's self-hosted web fonts (OFL) to Latin + Turkish + UI/math glyphs
 # and writes them as WOFF2 into assets/fonts/. Needs Python with fonttools and brotli:
 #   pip install fonttools brotli
-# Usage: sh tools/fonts.sh <CormorantGaramond-Medium.ttf> <EBGaramond-Italic.ttf> <EBGaramond-Regular.ttf> <EBGaramond-Medium.ttf>
+# Includes Cormorant Garamond (500), EB Garamond (400, 400i, 500), Inter (400, 500, 600),
+# and JetBrains Mono (400, 500). Zero external Google Fonts CDN requests.
 # Latin + Latin Extended-A (Turkish), general punctuation, arrows (the UI's ↑ ↓), ₺, ™.
 # Only kerning and standard ligatures are kept: small caps are set by hand (ui.js smallCaps).
 set -e

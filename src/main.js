@@ -145,11 +145,10 @@ async function start() {
   world.shown = true;
   body.classList.remove('is-loading');
   ui.attach(field, audio);
-  // The name and line fade in with the opening glide (or soon, if the swords are slow
-  // to arrive); the menus follow once the camera is nearly down.
+  // Show identity, CV link, and navigation right away so visitors never wait on camera choreography.
   const reveal = () => body.classList.remove('pre-intro');
-  setTimeout(reveal, 1500);
-  setTimeout(() => body.classList.remove('pre-ui'), 7000); // never left hidden if the intro is held up
+  reveal();
+  setTimeout(() => body.classList.remove('pre-ui'), reducedMotion ? 0 : 350);
   // Once the field and its ruins are all in: the sharp ground maps, then the smithy.
   const settled = Promise.all([field.planted, world.ruins]);
   // the recordings only once the swords are in: on a slow line the field comes first
@@ -159,10 +158,11 @@ async function start() {
   Promise.race([arrived, sleep(2500)])
     .then(() => settle(world))
     .then(() => {
-      reveal();
-      // the menus (and with them hover labels) only once the swords stand in the field
-      Promise.all([field.planted, sleep(reducedMotion ? 0 : 1700)]).then(() => body.classList.remove('pre-ui'));
-      return field.intro();
+      body.classList.remove('pre-ui');
+      const deep = location.hash.length > 1;
+      const p = field.intro();
+      if (deep) field.hurry();
+      return p;
     })
     .then(() => ui.introDone())
     .then(async () => {

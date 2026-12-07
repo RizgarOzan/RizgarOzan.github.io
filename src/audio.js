@@ -17,8 +17,8 @@ export function createAudio() {
   let windStart = 0;
   let fire = null;
   let below = false;
-  let enabled = true;
-  try { enabled = localStorage.getItem(KEY) !== 'off'; } catch { /* storage blocked: sound stays on */ }
+  let enabled = false;
+  try { enabled = localStorage.getItem(KEY) === 'on'; } catch { /* storage blocked: stays muted until user turns sound on */ }
   const buffers = {};
 
   let gestured = false;

@@ -31,6 +31,11 @@ const pad = (n) => String(n).padStart(2, '0');
 // by the language in force, so Turkish i -> İ and English i -> I). See .sc in styles.css.
 function smallCaps(el) {
   if (!el) return;
+  const plain = (el.hasAttribute('data-i18n') ? el.textContent : (el.dataset.plain || el.textContent)).replace(/\s+/g, ' ').trim();
+  if (plain) {
+    el.dataset.plain = plain;
+    if (el.matches('h1, h2')) el.setAttribute('aria-label', plain);
+  }
   const walk = (node) => {
     for (const n of [...node.childNodes]) {
       if (n.nodeType === 1) { if (!n.classList.contains('sc')) walk(n); continue; }
@@ -50,7 +55,7 @@ function smallCaps(el) {
 }
 // Small caps and the line-by-line entrance, again after a language switch has swapped the text.
 function prepText() {
-  document.querySelectorAll('.brand-name, .entry h2, .writings b, .credits b').forEach(smallCaps);
+  document.querySelectorAll('.brand-name, .entry h2').forEach(smallCaps);
   // Panel text comes in line by line: every block, and every row of a list, one step later.
   Object.values(els.articles).forEach((a) => {
     let n = 0;
@@ -80,6 +85,7 @@ const seen = (k) => { try { return localStorage.getItem(k) === '1'; } catch { re
 const remember = (k) => { try { localStorage.setItem(k, '1'); } catch { /* private mode: shown again next time */ } };
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const wide = window.matchMedia('(min-width: 761px)');
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function navigate(slug) {
   if (slug) {
@@ -106,7 +112,7 @@ function route() {
   els.buttons.forEach((b) => b.setAttribute('aria-current', b.dataset.slug === slug ? 'true' : 'false'));
   if (PAGES.includes(slug)) {
     // stay where the camera is, or is heading (a descent under way keeps going down)
-    field.request(field.below || typeof field.asked === 'string' ? FORGE : -1);
+    if (!field.below && typeof field.asked !== 'string') field.request(-1);
     showEntry(slug);
     return;
   }
@@ -132,8 +138,8 @@ function syncSound(on) {
   b.textContent = t(on ? 'Ses açık' : 'Ses kapalı');
 }
 
-// Back out one level: an open forge station returns to the smithy, anything else to the field.
-function back() { navigate(field?.below && !PAGES.includes(currentSlug()) && currentSlug() !== FORGE ? FORGE : null); }
+// Back out one level: closing a panel opened inside the smithy returns to the smithy, anything else to the field.
+function back() { navigate(field?.below && currentSlug() !== FORGE ? FORGE : null); }
 
 function hoverFromUI(i) {
   if (field && field.state === 'home' && !field.portrait) field.setHover(i);
@@ -146,6 +152,7 @@ function choose(i) {
 }
 
 export function init() {
+  els.top = $('header.top');
   els.list = $('.index ol');
   els.tag = $('.tag');
   els.tagNum = $('.tag-num');
@@ -173,7 +180,12 @@ export function init() {
   els.keys = $('.keys-hint');
   els.announce = $('[data-announce]');
   // a phone turned (or a window resized) while a panel is open: the bar beside it follows
-  wide.addEventListener('change', () => { if (body.classList.contains('is-open')) els.index.inert = !wide.matches; });
+  wide.addEventListener('change', () => {
+    if (body.classList.contains('is-open')) {
+      els.index.inert = !wide.matches;
+      if (els.top) els.top.inert = !wide.matches;
+    }
+  });
 
   els.buttons = sections.filter((e) => !inForge(e)).map((e) => {
     const i = entries.indexOf(e);
@@ -185,7 +197,7 @@ export function init() {
     const n = document.createElement('span'); n.className = 'n'; n.textContent = pad(i + 1);
     const l = document.createElement('span'); l.className = 'l';
     b.append(n, l);
-    b.addEventListener('click', () => choose(i));
+    b.addEventListener('click', () => navigate(slugAt(i)));
     b.addEventListener('mouseenter', () => hoverFromUI(i));
     b.addEventListener('focus', () => hoverFromUI(i));
     b.addEventListener('mouseleave', () => hoverFromUI(-1));
@@ -226,6 +238,7 @@ export function init() {
 
 
   const toggle = $('[data-mode-toggle]');
+  $('[data-panel-list]')?.addEventListener('click', () => toggle.click());
   // the loader's "open the list" may have switched before this script was in
   toggle.setAttribute('aria-pressed', String(body.classList.contains('is-list')));
   toggle.addEventListener('click', () => {
@@ -234,9 +247,14 @@ export function init() {
     body.classList.toggle('is-list', on);
     toggle.setAttribute('aria-pressed', String(on));
     toggle.textContent = t(on ? 'Sahne' : 'Liste');
+    const slug = currentSlug();
     hidePanel();
+    if (on) {
+      const a = slug && els.articles[slug];
+      if (a) a.scrollIntoView({ behavior: prefersReduced.matches ? 'auto' : 'smooth' }); else window.scrollTo(0, 0);
+      return;
+    }
     window.scrollTo(0, 0);
-    if (on) return;
     route();
     // Back to the scene: whatever the hash points at shows its text right away, even if the
     // camera is still on its way (an onOpened that fired during list mode was dropped).
@@ -244,8 +262,8 @@ export function init() {
   });
 
   const sound = $('[data-sound-toggle]');
-  let stored = true;
-  try { stored = localStorage.getItem('kilic-ses') !== 'off'; } catch { /* storage blocked: sound stays on */ }
+  let stored = false;
+  try { stored = localStorage.getItem('kilic-ses') === 'on'; } catch { /* storage blocked: stays muted */ }
   syncSound(stored);
   sound?.addEventListener('click', () => {
     if (!audio) return;
@@ -263,7 +281,7 @@ export function init() {
 
   window.addEventListener('keydown', (ev) => {
     if (!field || body.classList.contains('is-list') || paletteOpen() || ev.target.closest?.('input, textarea')) return;
-    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') hideKeys();
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); hideKeys(); }
     if (ev.key === 'Escape') { back(); return; }
     if (field.below) return;
     if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Enter') return;
@@ -293,7 +311,7 @@ function paletteItems() {
   const list = body.classList.contains('is-list');
   const sound = $('[data-sound-toggle]');
   const soundOn = audio ? audio.enabled : sound?.getAttribute('aria-pressed') === 'true';
-  const writing = els.articles.yazilar?.querySelector('.writings a');
+  const writings = [...(els.articles.yazilar?.querySelectorAll('.writings a') || [])];
   const open = (url) => () => { window.open(url, '_blank', 'noopener'); };
   return [
     ...projects,
@@ -303,7 +321,7 @@ function paletteItems() {
     { label: t('Hakkımda'), group: t('Sayfa'), keys: 'rızgar ozan iletişim about contact', run: go(ABOUT) },
     { label: t('CV’yi indir'), group: 'PDF', lang: 'en', keys: 'cv özgeçmiş resume pdf indir download', run: () => { $('[data-cv]')?.click(); } },
     { label: t('Yazılar'), group: t('Sayfa'), keys: 'blog yazı writing posts', run: go('yazilar') },
-    ...(writing ? [{ label: writing.querySelector('b').textContent, group: t('Yazı'), keys: 'bm25 rag', run: () => { location.href = writing.href; } }] : []),
+    ...writings.map((w) => ({ label: w.querySelector('b').dataset.plain || w.querySelector('b').textContent, group: t('Yazı'), keys: `bm25 rag msvc c++ ${w.textContent}`, run: () => { location.href = w.href; } })),
     ...(body.classList.contains('no-webgl') ? [] : [{ label: t(list ? 'Sahne görünümü' : 'Liste görünümü'), group: t('Görünüm'), keys: 'liste sahne düz list scene view', run: () => { $('[data-mode-toggle]').click(); } }]),
     ...(audio && !flat() ? [{ label: t(soundOn ? 'Sesi kapat' : 'Sesi aç'), group: t('Ses'), keys: 'ses müzik sound audio', run: () => { sound.click(); } }] : []),
     { label: t('English'), group: t('Dil'), keys: 'dil türkçe ingilizce language english turkish', run: () => { toggleLang(); } },
@@ -328,7 +346,7 @@ export function introDone() {
   }, 1200);
 }
 function hideCue() { clearTimeout(cueTimer); body.classList.remove('show-cue'); }
-export function descended() { hideCue(); remember('rz-descended'); }
+export function descended() { body.classList.remove('pre-intro', 'pre-ui'); hideCue(); remember('rz-descended'); }
 
 // The arrow keys work between projects: say so once, the first time a project opens.
 let keysTimer = 0;
@@ -381,6 +399,7 @@ export function showEntry(iOrSlug) {
   const slug = typeof iOrSlug === 'number' ? slugAt(iOrSlug) : iOrSlug;
   // A late onOpened must not show an entry the route has already left (or any panel in list mode).
   if (!slug || slug !== currentSlug() || flat()) return;
+  body.classList.remove('pre-intro', 'pre-ui');
   const e = entries.find((x) => x.slug === slug);
   shown = entries.indexOf(e);
   Object.entries(els.articles).forEach(([id, a]) => a.classList.toggle('is-active', id === slug));
@@ -393,6 +412,7 @@ export function showEntry(iOrSlug) {
   els.panel.querySelector('.panel-body').scrollTop = 0;
   // desktop keeps the project bar beside the panel (current one marked); a phone's sheet covers it
   els.index.inert = !wide.matches;
+  if (els.top) els.top.inert = !wide.matches;
   hideCue();
   if (at >= 0 && list.length > 2) showKeys();
   const h = els.articles[slug]?.querySelector('h2');
@@ -404,7 +424,7 @@ export function showEntry(iOrSlug) {
   } else if (h && (els.panel.contains(document.activeElement) || document.activeElement === body)) {
     // the next entry while the panel stays open (arrow keys, ← →): focus and say its title
     h.focus({ preventScroll: true });
-    if (els.announce) els.announce.textContent = h.textContent;
+    if (els.announce) els.announce.textContent = h.dataset.plain || h.textContent;
   }
 }
 
@@ -413,6 +433,7 @@ export function hidePanel() {
   body.classList.remove('is-open');
   if (flat()) els.panel.removeAttribute('aria-hidden'); else els.panel.setAttribute('aria-hidden', 'true');
   els.index.inert = false;
+  if (els.top) els.top.inert = false;
   if (was && els.panel.contains(document.activeElement)) lastFocus?.focus?.({ preventScroll: true });
   lastFocus = null;
 }
@@ -446,11 +467,12 @@ export function frame() {
     if (key) sounded = true;
     els.tag.classList.toggle('is-on', !!key);
     els.tag.classList.toggle('is-free', free >= 0);
-    if (h >= 0 && field.portrait && slugAt(h)) els.buttons.find((b) => b.dataset.slug === slugAt(h))?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    if (h >= 0 && field.portrait && slugAt(h)) els.buttons.find((b) => b.dataset.slug === slugAt(h))?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: prefersReduced.matches ? 'auto' : 'smooth' });
     lastHot = key;
   }
   if (key) {
     const p = h >= 0 ? (below ? forge : field).screenPos(h) : forge.rackPos(free);
-    els.tag.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+    const minY = (els.top?.offsetHeight || 88) + (els.tag?.offsetHeight || 48) + 6;
+    els.tag.style.transform = `translate(${Math.round(p.x)}px, ${Math.max(minY, Math.round(p.y))}px) translate(-50%, -100%)`;
   }
 }
