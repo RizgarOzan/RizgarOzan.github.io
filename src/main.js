@@ -1,52 +1,42 @@
 import { gsap } from 'gsap';
 import { createWorld } from './scene/world.js';
 import { createField } from './scene/field.js';
-import { warm, warmPasses, settle } from './scene/warm.js';
+import { warm, warmPasses } from './scene/warm.js';
 import * as ui from './ui.js';
+import { clearPrograms } from './prelink.js';
 import { createAudio } from './audio.js';
-import { localNow, daylight } from './clock.js';
-import { linkSpeed } from './scene/loader.js';
+import { bindSky } from './sky.js';
+import { fieldAssets } from './data.js';
+import { linkSpeed, prepareModel } from './scene/loader.js';
 
 const body = document.body;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function hasWebGL() {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
-}
-
-// index.html's watchdog turned the page into the list while the scripts were still on
-// their way (a slow or failing CDN): stay with the list, now with working links.
-const late = body.classList.contains('no-webgl');
-window.__rzStarted = true;
-ui.init();
-
-if (late || !hasWebGL()) {
-  ui.fallback();
-} else {
-  start().catch((err) => {
-    console.error(err);
-    ui.fallback();
-  });
-}
-
-async function start() {
+// The field is the default view. Only build the renderer once.
+export async function start() {
   const canvas = document.getElementById('scene');
-  const world = createWorld(canvas);
-  // The sky keeps Istanbul time; ?hour=14.5 pins it for testing.
-  const pinned = parseFloat(new URLSearchParams(location.search).get('hour'));
-  const skyTick = () => world.setDaylight(daylight(Number.isFinite(pinned) ? pinned : localNow().hour));
-  skyTick();
-  setInterval(skyTick, 30000);
+  const lite = navigator.connection?.saveData === true || /(^|-)2g$/.test(navigator.connection?.effectiveType)
+    || (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
+
+  const maxPR = Math.min(window.devicePixelRatio, lite ? 1.25 : 1.75);
+  const canPrefetch = !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType);
+  if (canPrefetch) {
+    for (const url of fieldAssets) prepareModel(url);
+    // Let the decoder workers start before generating the reflection map.
+    await new Promise(r => setTimeout(r, 0));
+  }
+  const cameraStart = performance.now();
+  const world = createWorld(canvas, { lite, maxPR, reducedMotion });
+  const updateSky = bindSky(world);
   const audio = createAudio();
-  // The swords stream in on their own (front one first) and fade in as they land;
-  // the first frame waits only for the ground's maps and the shaders.
+  // Each project rises into view as its model arrives.
   const field = createField(world, {
     reducedMotion,
     audio,
     onOpened: ui.showEntry,
     onClosing: ui.closing,
   });
-  // The smithy loads after the field is up, so the first frame is not held back by it.
+  // The smithy loads on navigation, not on a timer.
   let forge = null;
   if (new URLSearchParams(location.search).has('debug')) window.__site = { field, world, gsap, get forge() { return forge; } };
 
@@ -83,10 +73,10 @@ async function start() {
   // Scroll or swipe down into the smithy, back up to the field.
   let wheelLock = 0;
   window.addEventListener('wheel', (e) => {
+    if (body.classList.contains('is-list')) return;
     hurry();
-    if (e.target.closest?.('.panel') || Math.abs(e.deltaY) < 12 || performance.now() < wheelLock) return;
+    if (e.target.closest?.('.panel, .sources, .palette') || Math.abs(e.deltaY) < 12 || performance.now() < wheelLock) return;
     wheelLock = performance.now() + 900;
-    if (e.deltaY > 0) loadForge();
     ui.dig(Math.sign(e.deltaY));
   }, { passive: true });
   let touchY = null;
@@ -95,15 +85,9 @@ async function start() {
     if (touchY === null) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
-    if (dy > 70) loadForge();
     if (Math.abs(dy) > 70) ui.dig(Math.sign(dy));
   }, { passive: true });
-  window.addEventListener('resize', () => { world.resize(); field.relayout(); });
-  const lite = navigator.connection?.saveData === true
-    || (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
-
-  // The smithy waits until the intro is done and the page has been idle a moment,
-  // unless the visitor heads down first (scroll, swipe or a link into it).
+  window.addEventListener('resize', () => { world.resize(); updateSky(); field.relayout(); });
   let forgeStarted = false;
   function loadForge() {
     if (forgeStarted) return;
@@ -114,82 +98,57 @@ async function start() {
       forge = f;
       field.attachForge(f);
       ui.attachForge(f);
-    }).catch((err) => console.error('forge failed to load', err));
+    }).catch((err) => {
+      console.error('forge failed to load', err);
+      ui.fallback();
+    });
   }
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
-  window.addEventListener('hashchange', () => { if (ui.wantsForge()) loadForge(); });
+  window.addEventListener('hashchange', () => { if (!body.classList.contains('is-list') && ui.wantsForge()) loadForge(); });
+  window.addEventListener('rz:scene', () => {
+    if (ui.wantsForge()) loadForge();
+    world.resize();
+    updateSky();
+    field.relayout();
+  });
   if (ui.wantsForge()) loadForge();
 
-  // The first frame does not wait for the ground's maps: it draws plain earth, and the 256 px
-  // set fades in when it lands. Progress: the shaders (built off the main thread).
+  // The camera runs alongside the downloads. A single late asset must never
+  // keep the other projects or navigation waiting for another landing pass.
   ui.progress(0.3);
   world.upgradeGround(256);
-  const first = Promise.all([
-    warm(world, world.scene, { shadows: ['depth'], must: true }),
-    warmPasses(world, { skip: [world.depthPass] }),
+  // Compile pass programs and wait briefly for the first model in parallel.
+  // On synchronous drivers, let the in-flight meshes join the first draw
+  // before that draw can block decoding on the main thread.
+  const first = world.parallel ? field.front : Promise.all([field.planted, world.ruins]);
+  const cap = new Promise(resolve => setTimeout(resolve, world.parallel ? 180 : 1100));
+  const programs = Promise.all([
+    warm(world, world.scene, { shadows: ['depth'] }),
+    warmPasses(world),
   ]).then(() => ui.progress(0.7));
-  // Whatever of the field is already in makes the first frame. The rest lands
-  // in batches (warm.js: each landing costs one short pause), while the
-  // opening shot holds still: the camera only starts its move once the swords
-  // on their way are in, or after a few seconds on a slow line.
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const arrived = Promise.all([field.arrived, world.ruinsArrived]);
-  let allIn = false;
-  arrived.then(() => { allIn = true; });
-  // The ruins are most of the opening shot: worth a moment's wait so they do not pop
-  // in behind the name (later than that they rise out of the fog instead).
-  await Promise.race([Promise.all([world.ruinsArrived, Promise.race([field.arrived, sleep(250)])]), sleep(1600)]);
-  await settle(world, { soon: true });
-  await first;
-  ui.progress(1);
+  await Promise.all([programs, Promise.race([first, cap])]);
   world.shown = true;
-  body.classList.remove('is-loading');
+  ui.progress(1);
+  body.classList.remove('is-loading', 'pre-intro');
   ui.attach(field, audio);
-  // Show identity, CV link, and navigation right away so visitors never wait on camera choreography.
-  const reveal = () => body.classList.remove('pre-intro');
-  reveal();
+  // The camera glides while the driver compiles. On a slow first draw
+  // open at the final pose instead of spending another frame catching up.
+  const intro = field.intro((performance.now() - cameraStart) / 1000);
+  if (location.hash.length > 1) field.hurry();
   setTimeout(() => body.classList.remove('pre-ui'), reducedMotion ? 0 : 350);
-  // Once the field and its ruins are all in: the sharp ground maps, then the smithy.
-  const settled = Promise.all([field.planted, world.ruins]);
-  // the recordings only once the swords are in: on a slow line the field comes first
-  field.planted.then(() => audio.preload());
-  // the depth-of-field pass is first needed when a sword opens: it lands with the next batch
-  warm(world, world.scene, { depthPass: world.depthPass });
-  Promise.race([arrived, sleep(2500)])
-    .then(() => settle(world))
-    .then(() => {
-      body.classList.remove('pre-ui');
-      const deep = location.hash.length > 1;
-      const p = field.intro();
-      if (deep) field.hurry();
-      return p;
-    })
-    .then(() => ui.introDone())
-    .then(async () => {
-      while (!allIn) {
-        await Promise.race([arrived, sleep(3000)]);
-        await settle(world);
-      }
-    })
-    // the far kingdom comes after the ring, one download at a time: land it when it is in
-    .then(() => world.farArrived)
-    .then(() => settle(world))
-    .then(() => settled)
+  intro.then(() => ui.introDone());
+  field.planted.then(() => {
+    clearPrograms(world.renderer.getContext());
+    audio.preload();
+  });
+  Promise.all([intro, field.planted, world.ruins])
     .then(() => new Promise((r) => idle(r, { timeout: 1500 })))
-    // Sharper ground (512, 0.4 MB) once the field is in. What follows depends on the line:
-    // under 300 KB/s nothing more on its own (a sword's sharp copy when it is opened, the smithy
-    // when the visitor heads down); up to 1 MB/s the 1k ground and the smithy ahead of time;
-    // faster still the 2k ground (not on phones or Save-Data) and every sword's sharp copy.
-    .then(() => world.upgradeGround(512))
+    // Keep HD models and the forge on demand, even on a fast line. Opening a
+    // project still requests its detailed mesh at high priority.
     .then(async () => {
-      const speed = linkSpeed();
-      if (speed < 3e5) return;
-      await world.upgradeGround('1k');
-      if (speed >= 1e6) {
-        if (!lite) await world.upgradeGround('2k');
-        await field.sharpenAll();
-      }
-      setTimeout(() => idle(loadForge, { timeout: 2000 }), 1000);
+      if (document.hidden || body.classList.contains('is-list') || navigator.connection?.saveData) return;
+      await world.upgradeGround(512);
+      if (!lite && linkSpeed() >= 3e5 && !body.classList.contains('is-list')) await world.upgradeGround('1k');
     })
     .catch((err) => console.error('startup', err));
 
@@ -207,7 +166,6 @@ async function start() {
   world.windPhase = () => audio.windPhase;
   renderer.shadowMap.autoUpdate = false;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const maxPR = Math.min(window.devicePixelRatio, 1.75);
   // a phone keeps its resolution (a soft picture on a sharp screen reads as broken); a desktop may go lower
   const minPR = coarse ? Math.min(maxPR, 1.25) : 0.75;
   let pr = maxPR, frames = 0, spent = 0, avgMs = 0, settleUntil = performance.now() + 4000;
@@ -250,25 +208,44 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
   }
   let tick = 0;
   // If the GPU drops the context (driver reset, too many tabs) the page falls back
-  // to the plain list instead of freezing; a restored context reloads the scene.
+  // to the plain list instead of freezing.
   // A frame that throws is skipped; only a run of failures gives up on the scene.
   let lost = false, failures = 0;
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; ui.fallback(); });
-  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  canvas.addEventListener('webglcontextlost', () => {
+    if (!lost) { lost = true; ui.fallback(); }
+  });
+  window.addEventListener('pagehide', event => {
+    // Keep the scene alive for Back/Forward cache, release it on a real exit.
+    if (event.persisted || lost) return;
+    lost = true;
+    renderer.dispose();
+    renderer.forceContextLoss();
+  });
 
-  function frame(now) {
+
+  // No polling while reading the list. Restart once on return, without
+  // advancing the camera by the entire time spent away.
+  let raf;
+  window.addEventListener('rz:scene', () => {
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  });
+  function frame() {
+    if (lost || body.classList.contains('is-list')) return;
     // Scheduled first, so a throwing tween callback or frame can never stop the loop.
-    requestAnimationFrame(frame);
-    // rAF timestamps can trail performance.now(), so never step backwards.
+    raf = requestAnimationFrame(frame);
+    // A queued animation timestamp may predate a synchronous shader compile.
+    const now = performance.now();
     const elapsed = Math.max(0, (now - last) / 1000);
     const dt = Math.min(elapsed, 0.25);
-    last = Math.max(now, last);
+    last = now;
     clock += elapsed;
     try {
       gsap.updateRoot(clock);
       if (lost || document.hidden || body.classList.contains('is-list')) return;
       t += dt;
-      world.update(t);
+      world.update(reducedMotion ? 0 : t);
       field.update(t, dt);
       forge?.update(t, dt, { active: field.below || field.state === 'moving', ndc: field.ndc });
       if (field.below !== wasBelow) { wasBelow = field.below; audio.place(wasBelow); body.classList.toggle('is-below', wasBelow); if (wasBelow) ui.descended(); }
@@ -279,7 +256,8 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
       canvas.style.cursor = field.state === 'open' ? 'grab' : (field.state === 'home' && field.hovered >= 0) || (field.state === 'forge' && forge?.hovered >= 0) ? 'pointer' : '';
       const hold = world.shadowHold > 0;
       if (hold) world.shadowHold--;
-      renderer.shadowMap.needsUpdate = (tick++ & 1) === 0 && !hold;
+      const still = field.state === 'home' && field.hovered < 0;
+      renderer.shadowMap.needsUpdate = !hold && tick++ % (still ? 6 : 2) === 0;
       if (!world.paused) world.render(); // warm.js pauses drawing for a frame or two while it uploads
       if (elapsed < 0.2) adapt(elapsed * 1000); // a tab switch is not a slow frame
       failures = 0;
@@ -288,5 +266,5 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
       if (failures > 90) { lost = true; ui.fallback(); }
     }
   }
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
 }

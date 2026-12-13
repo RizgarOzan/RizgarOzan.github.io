@@ -1,24 +1,81 @@
-// Bundles src/ with three.js and GSAP (from vendor/) into dist/: one main file, one shared
-// chunk and the smithy as its own chunk (src/main.js imports it on demand). Everything is
-// minified (except the meshopt decoder, see below); three.js is tree-shaken to what the scene uses, so the first view fetches about
-// 240 KB (gzip) in three requests instead of 320 KB in thirty.
+// Bundle the HTML interface separately from the automatically loaded scene and forge.
+// Keep the decoder external so its worker functions retain their source.
 // Usage: node tools/build.mjs        (fetches esbuild once through npx)
 import { execSync } from 'node:child_process';
-import { readdirSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The static host does not gzip GLB responses. Pack only first-view meshes.
+import { packMesh } from './planes.mjs';
+import { gzipSync } from 'node:zlib';
+// The citadel is built in the browser. Only the plaza and project meshes travel.
+const field = ['field/impact-a', 'weapons/buster', 'weapons/rebellion', 'field/chaos',
+  'field/oathkeeper', 'field/revolver', 'field/zangetsu', 'field/master'];
+const blocks = field.map(path => {
+  const url = 'assets/' + path + '.glb';
+  const { body, planes } = packMesh(readFileSync(join(root, url)));
+  return Buffer.concat([Buffer.from(JSON.stringify([url, planes]) + '\0'), body]);
+});
+writeFileSync(join(root, 'assets/field/scene.bin'), gzipSync(Buffer.concat(blocks), { level: 9 }));
 const vendor = join(root, 'vendor');
-rmSync(join(root, 'dist'), { recursive: true, force: true });
+
 const q = (p) => JSON.stringify(p);
-execSync(['npx --yes esbuild@0.28.2 src/main.js src/i18n.js',
+// Hook only the link step, leaving the vendored engine intact.
+const stock = readFileSync(join(vendor, 'three/build/three.module.js'), 'utf8');
+const start = stock.indexOf('const glVertexShader = WebGLShader(');
+const end = stock.indexOf('function onFirstUse(', start);
+if (start < 0 || end < start || !stock.includes('const program = gl.createProgram();')) {
+  throw new Error('Review the WebGLProgram prelink hook for this Three.js version');
+}
+const link = stock.slice(start,end).replace('const glVertexShader','glVertexShader').replace('const glFragmentShader','glFragmentShader');
+const linked = stock.slice(0,start).replace('const program = gl.createProgram();','let program;') + `
+  let glVertexShader, glFragmentShader;
+  const cached = parameters.index0AttributeName === undefined && !parameters.morphTargets
+    && takeProgram(gl, vertexGlsl, fragmentGlsl);
+  if (cached) {
+    ({ program, vs: glVertexShader, fs: glFragmentShader } = cached);
+  } else {
+    program = gl.createProgram();
+    ${link}
+  }
+` + stock.slice(end);
+const engine = join(root, 'dist', 'engine-' + process.pid + '.js');
+writeFileSync(engine, "import { takeProgram } from '../src/prelink.js';\n" + linked, { flag: 'wx' });
+try {
+execSync([(process.env.ESBUILD_BINARY_PATH ? q(process.env.ESBUILD_BINARY_PATH) : 'npx --yes esbuild@0.28.2') + ' main=src/portfolio.js',
   '--bundle --format=esm --splitting --minify --target=es2020 --outdir=dist --entry-names=[name] --chunk-names=[name]-[hash]',
-  `--alias:three=${q(join(vendor, 'three/build/three.module.js'))}`,
+  `--alias:three=${q(engine)}`,
   `--alias:three/addons=${q(join(vendor, 'three/examples/jsm'))}`,
   `--alias:gsap=${q(join(vendor, 'gsap/index.js'))}`,
   // the meshopt decoder builds its workers from its own functions' source text, which minifying
   // breaks: it stays a separate, untouched file (index.html maps the specifier to vendor/)
   '--external:meshopt-decoder',
   '--legal-comments=none --log-level=warning'].join(' '), { cwd: root, stdio: 'inherit' });
+ } finally { rmSync(engine); }
+// The landing scene and its shared chunks start in one round trip. Keep the
+// forge lazy. Replace the old hints only after a successful build.
+const dist = join(root, 'dist');
+const chunks = new Set();
+const generated = new Set();
+function visit(name, preload = true) {
+  if (generated.has(name) && (!preload || chunks.has(name))) return;
+  generated.add(name);
+  if (preload) chunks.add(name);
+  const code = readFileSync(join(dist, name), 'utf8');
+  for (const match of code.matchAll(/"\.\/((?:chunk|main|forge|storm)-[A-Z0-9]+\.js)"/g)) {
+    visit(match[1], preload && !/^(forge|storm)-/.test(match[1]));
+  }
+}
+visit('main.js');
+const page = join(root, 'index.html');
+const html = readFileSync(page, 'utf8');
+const files = Array.from(chunks).filter(f => f !== 'main.js').map(f => 'dist/' + f);
+const head = html.replace(/const sceneModules = .*?;/, 'const sceneModules = ' + JSON.stringify(files) + ';');
+if (!head.includes('const sceneModules = ') || !files.length) throw new Error('Missing scene preload hints');
+writeFileSync(page, head);
+for (const name of readdirSync(dist)) {
+  if (/^(chunk|main|forge|storm)-[A-Z0-9]+\.js$/.test(name) && !generated.has(name)) rmSync(join(dist, name));
+}
 for (const f of readdirSync(join(root, 'dist'))) console.log(`dist/${f}  ${(statSync(join(root, 'dist', f)).size / 1024).toFixed(0)} KB`);

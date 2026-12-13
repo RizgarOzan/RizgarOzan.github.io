@@ -3,8 +3,19 @@ const STORE = 'rz-lang';
 const GH = '<span lang="en">GitHub</span>';
 
 const EN = {
-  brand: 'Software Engineer · Distributed Backend, Cloud/Telecom &amp; AI Systems',
-  'brand.meta': 'Hacettepe ’27 · SWE Intern @ Barko · 154 merged PRs across 43 external OSS repos',
+  'projects': 'Projects',
+  'current': 'Work in progress',
+  'writes': 'Writing',
+  'skip': 'Skip to projects',
+  'nobet.short': 'Tracing faults in telecom networks',
+  'bill.short': 'Preventing double charges on retries',
+  'rag.short': 'Six retrieval models tested on 58 Turkish queries',
+  'ls.short': 'A deterministic C++ simulation across three platforms',
+  'prr.short': 'Static analysis of changed lines in C# pull requests',
+  'wb.short': 'Electromagnetic wave simulation in the browser',
+  'sd.short': 'A restaurant sim and turn-based RPG built in Unity',
+  brand: 'Software engineer · Ankara',
+  'brand.meta': 'Distributed systems and AI',
   'nav.cv': 'CV',
   'nav.oss': 'Open Source',
   'nav.forge': 'Forge',
@@ -32,98 +43,86 @@ const EN = {
   'loading.note': 'Loading the scene',
   'loading.list': 'open the list instead',
 
-  'about.kicker': 'About · Graduating June 2027',
-  'about.lead': 'I build distributed backend services, telecom &amp; cloud observability engines, Turkish AI evaluation harnesses, and deterministic C++20 simulations.',
+  'about.kicker': 'About · Expected graduation June 2027',
+  'about.lead': 'I study at Hacettepe University. I build distributed services, tools for testing Turkish AI models and deterministic C++20 simulations.',
   'about.actions': `<a class="btn primary" href="assets/cv/Rizgar_Ozan_CV.pdf" download data-cv>Download CV <small>PDF</small></a>
         <a class="btn" href="https://github.com/RizgarOzan">${GH}</a>
         <a class="btn" href="https://www.linkedin.com/in/rizgarozan/"><span lang="en">LinkedIn</span></a>`,
-  'about.p1': 'Based in Ankara and applying for SWE, Backend/Cloud, and AI Engineering roles. Before calling software done, I verify it under fault injection, CI gates, and reproducible benchmarks — alongside 154 pull requests merged by maintainers across 43 external open-source repositories.',
+  'about.p1': 'I live in Ankara and am looking for backend, cloud and AI engineering roles. I test my systems by injecting failures and running repeatable benchmarks in CI. Maintainers of 43 open source projects have merged 154 of my pull requests.',
   'about.facts': `<div><dt>Internship</dt><dd><b>Barko Elektronik</b> — Software Engineering Intern (July–August 2026, Ankara). In a two-person intern team we benchmarked 7 open-weight LLMs on company hardware for latency and Turkish accuracy and rolled out an LDAP-authenticated <span lang="en">Open WebUI</span> assistant company-wide (used for CV categorization and historical record inconsistency checks). I built Dockerized <span lang="en">Python FastAPI</span> services streaming <span lang="en">Oracle</span> data into live <span lang="en">Power BI</span> dashboards to replace manual exports, and unified department web apps into one internal portal with <span lang="en">Active Directory (LDAP)</span> RBAC.</dd></div>
         <div><dt>Education</dt><dd>Hacettepe University, B.Sc. Computer Education and Instructional Technology (Sep 2023 – Jun 2027 expected).</dd></div>
         <div><dt>Languages</dt><dd>C# (.NET 8/10) · C++20 (WebAssembly) · Python · Java 21 · SQL · TypeScript · <small>(working knowledge: React, C, Go)</small></dd></div>
         <div><dt>Backend &amp; cloud</dt><dd>ASP.NET Core · Spring Boot 3.4 · FastAPI · Apache Kafka · PostgreSQL · Oracle · Redis · Docker · Kubernetes (Helm) · Azure Container Apps (Bicep) · OpenTelemetry · Prometheus · GitHub Actions CI</dd></div>
         <div><dt>Writing</dt><dd><a href="yazilar/msvc-unordered-map.html">It worked on MSVC (0 / 881 / 860 compiler drift) <small>(TR)</small></a> · <a href="yazilar/turkce-bm25.html">The model that beat BM25 in Turkish <small>(TR)</small></a></dd></div>
         <div><dt>Contact</dt><dd><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a> · <a href="https://www.linkedin.com/in/rizgarozan/">linkedin.com/in/rizgarozan</a> · <a href="https://huggingface.co/RizgarOzan">Hugging Face</a></dd></div>`,
-  'about.dir': `<p class="dir-head">Quick project directory</p>
-        <ul class="dir-grid">
-          <li><a href="#nobet"><span>01</span><b>Nöbet</b><em>.NET 10 · AIOps · K8s/Azure — 90/90 single-fault Top-1, 99.6% alert compression</em></a></li>
-          <li><a href="#telco-billing-engine"><span>02</span><b>Telco Billing Engine</b><em>Java 21 · Kafka · Outbox/DLT — 14/14 tests, ~400 ACID tx/s, 0 double-charges</em></a></li>
-          <li><a href="#turkish-rag-eval"><span>03</span><b>Turkish RAG Eval</b><em>Python · MTEB #5615 — 58 queries, 6 models, 0.779 vs 0.501 nDCG@10</em></a></li>
-          <li><a href="#lockstep-tactics"><span>04</span><b>Lockstep Tactics</b><em>C++20 · WASM — bit-identical 1,000×600-tick hashes across MSVC/Clang/WASM</em></a></li>
-          <li><a href="#dotnet-ai-pr-reviewer"><span>05</span><b>Roslyn PR Analyzer</b><em>.NET 8 · Roslyn · SARIF — 62 rule matches across 120,882 LOC, zero LLM</em></a></li>
-          <li><a href="#wavebench"><span>06</span><b>WaveBench</b><em>WebGL2 · 2.10 KB WASM — 2D Maxwell FDTD, 159.7 Mcells/s, 87.1 dB PML</em></a></li>
-          <li><a href="#suspicious-delicacies"><span>07</span><b>Suspicious Delicacies</b><em>Unity 6 · C# — 3-person RPG/restaurant sim (restaurant half + Match3 Lab)</em></a></li>
-          <li><a href="#acik-kaynak"><span>+</span><b>Open Source &amp; Go Queue</b><em>154 merged PRs across 43 external repos (MTEB, Kornia, Docling) + Go SKIP LOCKED</em></a></li>
-        </ul>`,
-
   'nobet.kicker': '<span>01</span> AIOps · .NET 10 · Cloud',
-  'nobet.lead': 'A deterministic AIOps root-cause correlation engine that separates downstream symptom storms from causal root causes across telecom topologies.',
-  'nobet.actions': `<a class="btn primary" href="https://rizgarozan.github.io/nobet/">Client-side live demo</a>
+  'nobet.lead': 'One failure can trigger hundreds of alerts. Nöbet traces the order of those alerts and the links between services to find where the failure started.',
+  'nobet.actions': `<a class="btn primary" href="https://rizgarozan.github.io/nobet/">Open demo</a>
         <a class="btn" href="https://github.com/RizgarOzan/nobet">Code on ${GH}</a>
         <a class="btn" href="https://github.com/RizgarOzan/nobet/actions/workflows/ci.yml">CI &amp; benchmark</a>`,
-  'nobet.p1': 'When a primary database lock or carrier SMSC congestion hits a 10-service telecom topology, callers emit hundreds of secondary alarms. Nöbet isolates the root cause using dependency direction, temporal onset lead, and a 30-tick rolling baseline frozen during active anomalies (<a href="https://github.com/RizgarOzan/nobet/blob/main/docs/decisions/0003-baseline-freeze.md">ADR-0003</a>) — producing trace-cited postmortems (zero LLM dependency) and a 180-tick Time-Travel Replay console.',
+  'nobet.p1': 'In the ten-service test network, a database lock or a congested SMS center can trigger hundreds of alarms. Nöbet <a href="https://github.com/RizgarOzan/nobet/blob/main/docs/decisions/0003-baseline-freeze.md">freezes its 30-tick baseline</a> when an anomaly starts so the outage cannot skew the reference values. The report links each finding to its trace and alarm. You can replay the last 180 ticks.',
   'nobet.facts': `<div><dt>Measured &amp; scope</dt><dd>On the single-fault synthetic suite (30 fault scenarios × 3 PCG32 seeds = 90 runs): 90/90 Top-1 root-cause accuracy, 99.6% alert compression (21,915 raw alerts → 90 incidents), ~92k samples/sec single-core Release. Known limit: simultaneous independent multi-faults currently share one correlation window; connected-component splitting is documented next.</dd></div>
         <div><dt>Architecture</dt><dd>Zero-dependency pure C# core · ASP.NET Core SSE server · OpenTelemetry <span lang="en">ActivitySource</span> · Prometheus <span lang="en">/metrics</span> · Kubernetes HPA/PDB &amp; Azure Container Apps Bicep templates.</dd></div>
         <div><dt>Verification</dt><dd>13 passing xUnit tests, FNV-1a state-hash determinism gate, and GitHub Actions CI on every push.</dd></div>
         <div><dt>Stack</dt><dd>C# · .NET 10 · ASP.NET Core · OpenTelemetry · Prometheus · Docker · Kubernetes · Azure Bicep</dd></div>`,
 
   'bill.kicker': '<span>02</span> Distributed BSS · Java 21 · Kafka',
-  'bill.lead': 'An event-driven telecom CDR usage rating service preventing double-charging on retries and dual-write drift between SQL and Kafka.',
+  'bill.lead': 'The service charges a subscriber once even if the same usage record arrives twice. It also keeps database writes and Kafka events in sync.',
   'bill.actions': `<a class="btn primary" href="https://rizgarozan.github.io/telco-billing-engine/">Interactive rating console</a>
         <a class="btn" href="https://github.com/RizgarOzan/telco-billing-engine">Code on ${GH}</a>
         <a class="btn" href="https://github.com/RizgarOzan/telco-billing-engine/actions/workflows/ci.yml">CI (Maven + Helm)</a>`,
-  'bill.p1': 'At-least-once CDR delivery from mediation gateways causes double debits on retry or stalled Kafka partitions on malformed payloads. This service enforces database PK idempotency (<span lang="en">usage_records.event_id</span>), <span lang="en">@Version</span> optimistic locking, exact <span lang="en">long</span> minor-unit ledger balances with <span lang="en">BigDecimal</span> roaming multipliers, the Transactional Outbox pattern in the same SQL transaction (emitting deterministic event IDs for downstream consumer deduplication), and <span lang="en">cdr.usage.dlt</span> isolation.',
+  'bill.p1': 'Voice, data and SMS records can arrive more than once. The primary key on <code>usage_records.event_id</code> rejects duplicates, and <code>@Version</code> checks for concurrent balance changes. The service stores amounts in minor units and uses <code>BigDecimal</code> for roaming rates. It writes the debit and its outbox event in one transaction. Malformed records go to <code>cdr.usage.dlt</code> so the partition keeps moving.',
   'bill.facts': `<div><dt>Test harness</dt><dd><span lang="en">mvn -B test</span> (Java 21 + EmbeddedKafka + H2 PostgreSQL-compatibility mode): 14/14 JUnit 5 tests passing (0 double charges on replay, exact ledger across 8 threads × 24 concurrent events, HTTP 429 burst guard, DLT routing); ~400 sequential ACID tx/sec (p50 2.1 ms · p99 6.2 ms).</dd></div>
         <div><dt>Infra &amp; limits</dt><dd>Flyway SQL schema · Redis ZSET sliding-window guard (with automatic in-memory fallback) · <span lang="en">helm lint / helm template</span> + Docker build in CI · Scaling past 100k CDRs/sec replaces polling OutboxRelay with Debezium WAL CDC.</dd></div>
         <div><dt>Stack</dt><dd>Java 21 · Spring Boot 3.4 · Apache Kafka · PostgreSQL (Flyway) · Redis · Helm / Kubernetes · Azure Bicep · Docker</dd></div>`,
 
   'rag.kicker': '<span>03</span> AI Evaluation · Python · MTEB',
-  'rag.lead': 'A reproducible Turkish RAG retrieval benchmark whose dataset and task merged upstream into embeddings-benchmark/mteb.',
+  'rag.lead': 'I compared six retrieval models on the same 58 Turkish questions. The MTEB team merged the dataset and evaluation task.',
   'rag.actions': `<a class="btn primary" href="https://github.com/embeddings-benchmark/mteb/pull/5615">MTEB PR #5615</a>
         <a class="btn" href="https://github.com/RizgarOzan/turkish-rag-eval">Code on ${GH}</a>
         <a class="btn" href="yazilar/turkce-bm25.html">Read post <small>(TR)</small></a>
         <a class="btn" href="https://huggingface.co/datasets/RizgarOzan/turkish-rag-eval">Dataset</a>`,
-  'rag.p1': 'On a hand-labelled 58-query Turkish gold set I benchmarked 3 chunking strategies, 4 retrievers (unstemmed BM25, 5-char prefix BM25, dense, and hybrid RRF), and 6 embedding models with paired 95% bootstrap confidence intervals and query latency — shipping both a PyPI CLI for custom corpora and an upstream task in <span lang="en">embeddings-benchmark/mteb</span>.',
+  'rag.p1': 'I labelled the questions by hand and split the documents three ways. I tested plain BM25, BM25 with five-character prefixes, dense retrieval and hybrid RRF. I measured query latency and calculated paired 95% bootstrap intervals. The CLI on PyPI lets you repeat the experiment with your own documents.',
   'rag.facts': `<div><dt>Upstream merge</dt><dd>Dataset and task merged into <a href="https://github.com/embeddings-benchmark/mteb/pull/5615">embeddings-benchmark/mteb#5615</a>; Mursit reached 0.779 vs multilingual MiniLM 0.501 nDCG@10.</dd></div>
         <div><dt>Measured findings</dt><dd>5-char prefix stemming lifts BM25 nDCG@10 by 23–29% (+0.111; 95% CI [+0.026, +0.204]). Thresholding on the top-2 RRF score gap underperformed answering everything (0.25 vs 0.47 baseline due to 1/(60+rank) compression), whereas raw dense cosine scores and 8-LLM unanswerable abstention (76–80%) separated cleanly.</dd></div>
         <div><dt>Stack</dt><dd>Python · PyPI · Hugging Face · MTEB · sentence-transformers · BM25 · pytest</dd></div>`,
 
   'ls.kicker': '<span>04</span> Systems · C++20 · WebAssembly',
-  'ls.lead': 'A fixed-point C++20 simulation engine producing bit-identical per-tick state hashes across MSVC x64, Apple Clang arm64, and WebAssembly.',
+  'ls.lead': 'I replayed the same match on Windows, macOS and the web. The game state matched bit for bit at every step.',
   'ls.actions': `<a class="btn primary" href="https://rizgarozan.github.io/lockstep-tactics/">Play in browser</a>
         <a class="btn" href="https://github.com/RizgarOzan/lockstep-tactics">Code on ${GH}</a>
         <a class="btn" href="yazilar/msvc-unordered-map.html">Compiler post <small>(TR)</small></a>
         <a class="btn" href="https://github.com/RizgarOzan/lockstep-tactics/actions/workflows/determinism.yml">Determinism CI</a>`,
-  'ls.p1': 'Float contraction, <span lang="en">unordered_map</span> iteration order, and STL random distributions diverge quietly across compilers. I built the simulation core with Q16.16 fixed-point math, a custom PCG32 PRNG, and ID-sorted vectors — and verified the rules matter by deliberately enabling <span lang="en">unordered_map</span> iteration: 0 matches broke on MSVC, while 881 diverged on GCC and 860 on WebAssembly.',
+  'ls.p1': 'I used Q16.16 fixed-point math, a custom PCG32 generator and arrays sorted by ID to keep each run reproducible. As a test I made the simulation depend on <code>unordered_map</code> iteration order again. No matches diverged on MSVC. On GCC, 881 diverged, and on WebAssembly, 860 did.',
   'ls.facts': `<div><dt>CI proof</dt><dd>Every push runs 1,000 seeded matches × 600 ticks across MSVC x64, Apple Clang arm64, and Emscripten WASM with identical hashes; one tick costs 64–89 ns before pathfinding (~1.0 µs with A*).</dd></div>
         <div><dt>Desync bisector</dt><dd>Per-tick hash replay log plus an automated bisector that pinpoints 100/100 injected desync bugs down to the first diverging tick and struct field (WebRTC peer mode is browser demo-scoped).</dd></div>
         <div><dt>Stack</dt><dd>C++20 · CMake · MSVC / Clang / GCC / Emscripten · WebAssembly · WebRTC · raylib · GitHub Actions</dd></div>`,
 
   'prr.kicker': '<span>05</span> DevTools · .NET 8 · Roslyn',
-  'prr.lead': 'An offline C# static analyzer that builds a Roslyn compilation and filters 8 custom analyzers strictly to changed PR diff hunks.',
+  'prr.lead': 'The analyzer checks C# code locally and reports problems on the lines you changed. Older warnings stay out of the review.',
   'prr.actions': `<a class="btn primary" href="https://github.com/RizgarOzan/dotnet-ai-pr-reviewer">RizgarOzan/dotnet-ai-pr-reviewer</a>
         <a class="btn" href="https://github.com/RizgarOzan/dotnet-ai-pr-reviewer/actions/workflows/ci.yml">CI &amp; self-scan</a>`,
-  'prr.p1': 'Runs offline with zero LLM calls, zero API keys, and no <span lang="en">dotnet restore</span> wait. Builds a Roslyn syntax and semantic model to run 8 custom <span lang="en">DiagnosticAnalyzers</span> (<span lang="en">DPR001–DPR008</span>: <span lang="en">async void</span>, <span lang="en">new HttpClient</span>, undisposed <span lang="en">IDisposable/IAsyncDisposable</span>, unchecked <span lang="en">Nullable.Value</span>, <span lang="en">.Result/.Wait()</span> deadlocks, empty <span lang="en">catch</span>, SQL concatenation, loop <span lang="en">string +=</span>) plus <span lang="en">CS8600–CS8625</span> nullable warnings, filtering SARIF 2.1.0 output strictly to diff hunks via SHA-256 line fingerprints.',
+  'prr.p1': 'I wrote eight Roslyn rules to catch issues like empty <code>catch</code> blocks and SQL built by joining strings. The tool also checks nullable warnings. It matches findings to changed lines and writes a SARIF report. Your code stays on your machine.',
   'prr.facts': `<div><dt>OSS corpus scan</dt><dd>Surfaced 62 rule matches across 120,882 lines of C# in Dapper, Polly, Serilog, and eShop; passes 20/20 xUnit tests and 0 self-scan findings in CI.</dd></div>
         <div><dt>Tradeoff</dt><dd>Uses a lightweight reference assembly set instead of full MSBuild restore for sub-second CI startup, trading away cross-project external type resolution.</dd></div>
         <div><dt>Stack</dt><dd>C# · .NET 8 · Microsoft.CodeAnalysis (Roslyn) · SARIF 2.1.0 · xUnit · Docker · GitHub Actions</dd></div>`,
 
   'wb.kicker': '<span>06</span> RF Simulation · WebGL2 · WASM',
-  'wb.lead': 'A 2D TMz Maxwell FDTD electromagnetic lab pairing WebGL2 GPGPU shaders, a 2.10 KB WebAssembly solver kernel, and a TypeScript reference engine.',
+  'wb.lead': 'How does a wall affect Wi-Fi reception? Move the source in WaveBench and watch the waves spread through an apartment in your browser.',
   'wb.actions': `<a class="btn primary" href="https://rizgarozan.github.io/wavebench/">Live lab</a>
         <a class="btn" href="https://github.com/RizgarOzan/wavebench">Code on ${GH}</a>
         <a class="btn" href="https://github.com/RizgarOzan/wavebench/actions/workflows/ci.yml">Physics &amp; a11y CI</a>`,
-  'wb.p1': 'Solves the staggered Yee grid with 16-cell split-field Berenger PML absorbing boundaries using identical Courant coefficients across three backends: WebGL2 <span lang="en">RGBA32F</span> ping-pong shaders for interactive display, a compiled 2.10 KB AssemblyScript WASM numerical kernel (solver binary excluding UI shell), and a <span lang="en">Float32Array</span> reference solver. Includes a 3.5 GHz 8-element 5G Phased Array Beamformer (-55°..+55°), 2.4 GHz Wi-Fi floorplan, dielectric lens, double-slit, and copper waveguide.',
+  'wb.p1': 'I solved the same wave equations in WebGL2, WebAssembly and TypeScript. All three use the same grid and boundary conditions so I can check the GPU result against the reference calculation. You can also try a double slit, a lens, a waveguide or a steerable 5G antenna array.',
   'wb.facts': `<div><dt>Reproducible bench</dt><dd><span lang="en">npm run bench</span> (headless Node/Vitest on a 320×220 grid): 159.7 Mcells/s on the WASM kernel (2.06× JS reference, single-precision max |ΔEz| = 3.17e-7) · 87.1 dB PML reflection suppression vs PEC wall · 0.82% phase-velocity error vs vacuum c₀.</dd></div>
         <div><dt>Verification</dt><dd>7/7 analytical physics &amp; cross-backend equivalence tests · full keyboard controls and 0 automated <span lang="en">axe-core</span> WCAG 2.2 AA violations.</dd></div>
         <div><dt>Stack</dt><dd>TypeScript · AssemblyScript (WASM) · WebGL2 GLSL · HTML5 Canvas · Vite · Vitest · GitHub Pages</dd></div>`,
 
   'sd.kicker': '<span>07</span> Game Systems · Unity 6 · C#',
-  'sd.lead': 'A three-person Unity 6 game combining restaurant management and turn-based RPG combat in one daily loop.',
+  'sd.lead': 'You hunt for ingredients and run a restaurant. On our team of three, I wrote the restaurant systems, from seating customers to serving meals.',
   'sd.actions': `<a class="btn primary" href="https://github.com/RizgarOzan/match3-lab">Open-source C# sample: Match3 Lab</a>
         <a class="btn" href="https://rizgarozan.github.io/match3-lab/">Match3 WebGL</a>
         <a class="btn" href="https://drive.google.com/drive/folders/1sIkthGHMpalGORdFpKf-c-Et6PoN4gqY">SD gameplay folder (<span lang="en">Drive</span>)</a>`,
-  'sd.p1': 'While two teammates build hunting and combat in our private repository, I am the sole author of the entire restaurant half’s C# architecture: customer state machines and seating/order queues, cross-scene event bus, QTE cooking layer, overworld transitions, and custom Unity Editor windows that let designers author recipes and customer waves without touching code.',
+  'sd.p1': 'My teammates worked on hunting and turn-based combat. I built the queues, seating logic and orders, and made cooking depend on the timing of player input. I also built Unity editor tools so our designer could change recipes and customer groups without writing code.',
   'sd.facts': `<div><dt>Team vs my scope</dt><dd>273 C# scripts, ~36k LOC, and 225 EditMode/PlayMode tests across the 3-person repo (restaurant simulation, QTE systems, and editor tooling authored by me).</dd></div>
         <div><dt>Status</dt><dd>Playable prototype delivered to a publisher; vertical-slice demo in development targeting <span lang="en">Steam Next Fest</span>.</dd></div>
         <div><dt>Public C# tools</dt><dd><a href="https://github.com/RizgarOzan/match3-lab">Match3 Lab</a> (engine-free C# rules core + 12k-game/5s difficulty simulator, 60 xUnit tests) · <a href="https://github.com/RizgarOzan/tmp-glyph-audit">TMP Glyph Audit</a> (<a href="https://openupm.com/packages/com.rizgarozan.tmp-glyph-audit/">OpenUPM</a> font auditor, 33 tests) · <a href="https://github.com/RizgarOzan/playcal">playcal</a> (<a href="https://pypi.org/project/playcal/">PyPI</a> MCP server, 224 tests).</dd></div>`,
@@ -135,8 +134,8 @@ const EN = {
 
   'oss.kicker': 'Open source &amp; additional services',
   'oss.h2': 'Open source contributions',
-  'oss.lead': '154 pull requests with bug fixes and benchmark tasks merged after maintainer review across 43 external open-source repositories.',
-  'oss.actions': `<a class="btn primary" href="https://github.com/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged+-user%3ARizgarOzan">All merged external PRs (${GH})</a>
+  'oss.lead': 'Maintainers of 43 open source projects merged 154 of my pull requests, including bug fixes and new benchmark tasks.',
+  'oss.actions': `<a class="btn primary" href="https://github.com/search?type=pullrequests&q=is%3Apr+author%3ARizgarOzan+is%3Amerged+-user%3ARizgarOzan">All merged external PRs (${GH})</a>
         <a class="btn" href="https://github.com/embeddings-benchmark/mteb/pull/5615">MTEB #5615</a>`,
   'oss.p1': '167 merged PRs across 44 repositories in 2026 (154 upstream PRs across 43 external open-source projects + 13 in a shared hackathon team repo). Direct PR lists by repository:',
   'oss.stats': '<span><b>154</b> external OSS PRs</span><span><b>43</b> external repos</span><span><b>93%</b> merge rate</span>',
@@ -149,7 +148,7 @@ const EN = {
 
   'writing.kicker': 'Writing',
   'writing.h2': 'Things I measured and wrote up',
-  'writing.lead': 'When I want to explain something I measured in a project at length, it goes here.',
+  'writing.lead': 'These notes explain how I ran my experiments and what the results tell me.',
   'writing.writings': '<li><a href="yazilar/msvc-unordered-map.html"><time datetime="2026-10-12">12 October 2026 · TR</time><b>It worked on MSVC</b><span>I built my C++ simulation wrong on purpose, twice. The container bug broke no match on MSVC, 881 on gcc and 860 in the browser. Float was identical on all three compilers; a single compiler flag moved 12 matches. (Post in Turkish; English version linked at top.)</span></a></li><li><a href="yazilar/turkce-bm25.html"><time datetime="2026-09-19">19 September 2026 · TR</time><b>The model that beat BM25 in Turkish</b><span>With my 58-question test set I checked whether an embedding model beats stemmed BM25 in Turkish retrieval. Small multilingual MiniLM could not; retrieval-trained models did. (Post in Turkish; English version linked at top.)</span></a></li>',
 
   'credits.fine': 'The models are fan works shared on Sketchfab, used under their authors’ Creative Commons licenses. The weapon designs and names belong to their games and publishers; this site is not commercial. Textures come from Poly Haven (CC0). Sound sources are <a href="assets/audio/CREDITS.txt">listed separately</a>. Fonts: Cormorant Garamond, EB Garamond, Inter, and JetBrains Mono (OFL); the scene runs on three.js and GSAP.',
@@ -157,6 +156,9 @@ const EN = {
 
 const UI = {
   'Ses açık': 'Sound on', 'Ses kapalı': 'Sound off', Liste: 'List', Sahne: 'Scene',
+  'Gökyüzü': 'Sky',
+  '3D sahne yükleniyor…': 'Loading the 3D scene…',
+  '3D sahne açılamadı. Projelere aşağıdan ulaşabilirsin.': 'The 3D scene could not load. Browse the projects below.',
   Demirhane: 'Forge', 'Demirhane’ye in': 'Go down to the forge', 'Rafta, sahibini bekliyor': 'On the rack, waiting for a project',
   'Şu an örste': 'On the anvil now', 'Açık kaynak': 'Open source', 'Örsteki iş': 'On the anvil',
   Proje: 'Project', Hakkımda: 'About', Sayfa: 'Page', Yazılar: 'Writing', Yazı: 'Post',
@@ -172,14 +174,14 @@ const META = {
     description: 'Rızgar Ozan: dağıtık backend sistemleri, telekom ve bulut AIOps, Türkçe yapay zekâ değerlendirme ve deterministik C++20/.NET motorları. Ankara.',
     og: 'Dağıtık backend sistemleri, telekom/bulut AIOps, Türkçe RAG değerlendirmesi ve deterministik C++20/.NET motorları. Ankara.',
     alt: 'Rızgar Ozan — yazılım mühendisliği portfolyosu',
-    locale: ['tr_TR', 'en_US'], toggle: 'Switch to English',
+    locale: ['tr_TR', 'en_US'], toggle: 'EN · Switch to English',
   },
   en: {
     title: 'Rızgar Ozan — Software Engineer',
     description: 'Rızgar Ozan: distributed backend systems, telecom & cloud AIOps, Turkish AI evaluation, and deterministic C++20/.NET engines. Ankara.',
     og: 'Distributed backend systems, telecom & cloud AIOps, Turkish RAG evaluation, and deterministic C++20/.NET engines. Ankara.',
     alt: 'Rızgar Ozan — software engineering portfolio',
-    locale: ['en_US', 'tr_TR'], toggle: 'Türkçeye geç',
+    locale: ['en_US', 'tr_TR'], toggle: 'TR · Türkçeye geç',
   },
 };
 

@@ -42,7 +42,10 @@ export function initPalette(getItems) {
     if (li && +li.dataset.i !== at) { at = +li.dataset.i; mark(); }
   });
   window.addEventListener('keydown', (e) => {
-    if (isOpen()) return;
+    if (isOpen()) {
+      if (e.key === 'Escape') close();
+      return;
+    }
     const typing = e.target.closest?.('input, textarea, [contenteditable="true"]');
     if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey) { e.preventDefault(); open(getItems()); }
     else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(getItems()); }
@@ -101,7 +104,7 @@ function render() {
 }
 
 function mark() {
-  [...list.children].forEach((li) => li.setAttribute('aria-selected', String(+li.dataset.i === at)));
+  list.querySelectorAll('[role=option]').forEach((li) => li.setAttribute('aria-selected', String(+li.dataset.i === at)));
   const cur = list.querySelector(`#pal-${at}`);
   if (cur) { input.setAttribute('aria-activedescendant', cur.id); cur.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
 }

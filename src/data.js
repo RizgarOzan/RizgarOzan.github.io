@@ -16,10 +16,10 @@
 //        underground smithy below the field, reached by scrolling down).
 export const entries = [
   { slug: 'nobet', label: 'Nöbet', weapon: 'buster', accent: '#60a5fa', pose: { lean: -16, pitch: 6, yaw: 18 }, sink: 0.34 },
-  { slug: 'telco-billing-engine', label: 'Telco Billing', weapon: 'rebellion', accent: '#2dd4bf', pose: { lean: 7, pitch: 2, yaw: -10 }, sink: 0.3, env: 1.6 },
+  { slug: 'telco-billing-engine', label: 'Telco Billing Engine', weapon: 'rebellion', accent: '#2dd4bf', pose: { lean: 7, pitch: 2, yaw: -10 }, sink: 0.3, env: 1.6 },
   { slug: 'turkish-rag-eval', label: 'Turkish RAG Eval', weapon: 'oathkeeper', accent: '#cfd8e6', pose: { lean: -8, pitch: 3, yaw: 12 }, sink: 0.3, hd: false },
   { slug: 'lockstep-tactics', label: 'Lockstep Tactics', weapon: 'chaos', accent: '#f2e6c4', pose: { lean: 10, pitch: 4, yaw: -15 }, sink: 0.28, scale: 1.3, glow: 1.5, hd: false },
-  { slug: 'dotnet-ai-pr-reviewer', label: 'PR Reviewer', weapon: 'revolver', accent: '#a7c4ff', pose: { lean: -6, pitch: 3, yaw: 8 }, sink: 0.26, scale: 1.15, roughMin: 0.32 },
+  { slug: 'dotnet-ai-pr-reviewer', label: 'Roslyn PR Analyzer', weapon: 'revolver', accent: '#a7c4ff', pose: { lean: -6, pitch: 3, yaw: 8 }, sink: 0.26, scale: 1.15, roughMin: 0.32 },
   { slug: 'wavebench', label: 'WaveBench', weapon: 'master', accent: '#8a7bff', pose: { lean: 0, pitch: 0, yaw: 0 }, sink: 0.3, scale: 1.5, env: 4 },
   { slug: 'suspicious-delicacies', label: 'Suspicious Delicacies', weapon: 'zangetsu', accent: '#ff7a3d', pose: { lean: 9, pitch: 4, yaw: 20 }, sink: 0.26, scale: 1.2, env: 7 },
   { slug: 'gizli', label: 'Şu an örste', place: 'forge', station: 'anvil', accent: '#ff8a4c' },
@@ -53,3 +53,13 @@ export const credits = [
   { name: 'Leviathan Axe', author: 'Sky_Hunter', url: `${SF}leviathan-axe-09974baf271e498f94a92e284217d56e`, license: 'CC BY 4.0' },
   { name: 'Blades of Chaos', author: 'John Machine', url: `${SF}blades-of-chaos-from-god-of-war-a914101b147a4d86a440e76acc946bc8`, license: 'CC BY 4.0' },
 ];
+
+export const fieldAssets = [
+  'assets/field/impact-a.glb', ...entries.filter(e => e.weapon).map(e => modelURL(e.weapon)),
+];
+
+// Single source of truth for both the preload links and the GLTF loader.
+export function modelURL(id) {
+  const light = ['chaos', 'oathkeeper', 'master', 'zangetsu', 'revolver'].includes(id);
+  return 'assets/' + (light ? 'field/' : 'weapons/') + id + '.glb';
+}

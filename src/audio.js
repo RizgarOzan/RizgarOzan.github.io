@@ -45,7 +45,7 @@ export function createAudio() {
 
   // Opus in Ogg where the browser takes it, MP3 otherwise (older Safari).
   function load() {
-    if (fetched || !wanted || !ctx) return;
+    if (!enabled || fetched || !wanted || !ctx) return;
     fetched = true;
     const ogg = new Audio().canPlayType('audio/ogg; codecs="opus"') !== '';
     const decode = (buf) => new Promise((ok, fail) => {
@@ -155,6 +155,7 @@ export function createAudio() {
     enabled = !enabled;
     try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage blocked */ }
     if (ensure()) {
+      load();
       // muted: fade out, then suspend the context so it costs nothing
       if (enabled) ctx.resume();
       master.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.05);
@@ -164,11 +165,13 @@ export function createAudio() {
   }
 
   // Browsers suspend contexts created before a gesture; resume on the first one.
-  const wake = () => { gestured = true; if (ensure() && enabled && ctx.state === 'suspended') ctx.resume(); };
+  const wake = () => { gestured = true; if (enabled && !document.body.classList.contains('is-list') && ensure() && ctx.state === 'suspended') ctx.resume(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, wake, { once: true, passive: true }));
+  window.addEventListener('rz:list', () => ctx?.suspend());
+  window.addEventListener('rz:scene', () => { if (enabled) ctx?.resume(); });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend(); else if (enabled) ctx.resume();
+    if (document.hidden || document.body.classList.contains('is-list')) ctx.suspend(); else if (enabled) ctx.resume();
   });
 
   return { hover, pull, plant, toggle, place, descend, hammer, preload, get enabled() { return enabled; }, get wind() { return wind; },

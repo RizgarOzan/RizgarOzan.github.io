@@ -27,35 +27,9 @@ const slugAt = (i) => entries[i]?.slug;
 const indexOfSlug = (slug) => entries.findIndex((e) => e.slug === slug);
 const currentSlug = () => location.hash.replace(/^#\/?/, '');
 const pad = (n) => String(n).padStart(2, '0');
-// Small caps by hand: every lower-case run becomes a <span class="sc"> (smaller, uppercased
-// by the language in force, so Turkish i -> İ and English i -> I). See .sc in styles.css.
-function smallCaps(el) {
-  if (!el) return;
-  const plain = (el.hasAttribute('data-i18n') ? el.textContent : (el.dataset.plain || el.textContent)).replace(/\s+/g, ' ').trim();
-  if (plain) {
-    el.dataset.plain = plain;
-    if (el.matches('h1, h2')) el.setAttribute('aria-label', plain);
-  }
-  const walk = (node) => {
-    for (const n of [...node.childNodes]) {
-      if (n.nodeType === 1) { if (!n.classList.contains('sc')) walk(n); continue; }
-      if (n.nodeType !== 3) continue;
-      const parts = n.textContent.split(/(\p{Ll}+)/u);
-      if (parts.length < 2) continue;
-      const frag = document.createDocumentFragment();
-      parts.forEach((p, k) => {
-        if (!p) return;
-        if (k % 2) { const s = document.createElement('span'); s.className = 'sc'; s.textContent = p; frag.append(s); } else frag.append(p);
-      });
-      n.replaceWith(frag);
-    }
-  };
-  walk(el);
-  el.classList.add('has-sc');
-}
-// Small caps and the line-by-line entrance, again after a language switch has swapped the text.
+// Rebuild the panel's reading order after a language change.
 function prepText() {
-  document.querySelectorAll('.brand-name, .entry h2').forEach(smallCaps);
+  document.querySelectorAll('.entry h2').forEach(h => { h.dataset.plain = h.textContent.trim(); });
   // Panel text comes in line by line: every block, and every row of a list, one step later.
   Object.values(els.articles).forEach((a) => {
     let n = 0;
@@ -75,7 +49,7 @@ function relang() {
   prepText();
   labelBar();
   syncSound($('[data-sound-toggle]')?.getAttribute('aria-pressed') === 'true');
-  $('[data-mode-toggle]').textContent = t(body.classList.contains('is-list') ? 'Sahne' : 'Liste');
+  syncMode();
   lastHot = ''; // the hover tag redraws its words on the next frame
 }
 // List mode and the no-WebGL fallback show every entry as one plain page.
@@ -105,7 +79,17 @@ function openSources() {
 
 function route() {
   if (currentSlug() === SOURCES) { history.replaceState(null, '', location.pathname + location.search); openSources(); }
-  if (flat()) { const a = els.articles[currentSlug()]; if (a) a.scrollIntoView(); else window.scrollTo(0, 0); return; }
+  if (flat()) {
+    const slug = currentSlug();
+    const target = slug === 'projeler' ? $('.project-index') : els.articles[slug === FORGE ? 'gizli' : slug];
+    if (target) {
+      target.scrollIntoView();
+      const heading = target.querySelector('h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    } else window.scrollTo(0, 0);
+    return;
+  }
   if (!field) return;
   const slug = currentSlug();
   const i = indexOfSlug(slug);
@@ -136,6 +120,7 @@ function syncSound(on) {
   if (!b) return;
   b.setAttribute('aria-pressed', String(on));
   b.textContent = t(on ? 'Ses açık' : 'Ses kapalı');
+  b.title = t(on ? 'Sesi kapat' : 'Sesi aç');
 }
 
 // Back out one level: closing a panel opened inside the smithy returns to the smithy, anything else to the field.
@@ -151,7 +136,40 @@ function choose(i) {
   else navigate(slugAt(i));
 }
 
-export function init() {
+function syncMode() {
+  const loading = body.classList.contains('is-loading');
+  $('[data-mode-toggle]').textContent = t(flat() ? 'Sahne' : 'Liste');
+  $('.scene-status').textContent = body.classList.contains('no-webgl')
+    ? t('3D sahne açılamadı. Projelere aşağıdan ulaşabilirsin.') : '';
+  els.announce.textContent = loading ? t('3D sahne yükleniyor…') : '';
+}
+
+function bindFolio() {
+  const links = [...document.querySelectorAll('.project-links a')];
+  const preview = $('.specimen');
+  const count = $('.folio-caption span');
+  const title = $('.folio-caption b');
+  const select = link => {
+    const index = links.indexOf(link);
+    if (index < 0 || link.classList.contains('selected')) return;
+    links.forEach(item => item.classList.toggle('selected', item === link));
+    title.textContent = link.querySelector('b').textContent;
+    count.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(links.length).padStart(2, '0');
+    preview.style.backgroundImage = getComputedStyle(link).getPropertyValue('--model');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && preview.offsetWidth) {
+      preview.animate([{ opacity: 0, transform: 'translateY(12px) rotate(9deg)' },
+        { opacity: 1, transform: 'translateY(0) rotate(18deg)' }], { duration: 320, easing: 'ease-out' });
+    }
+  };
+  for (const link of links) {
+    link.addEventListener('pointerenter', () => select(link));
+    link.addEventListener('focus', () => select(link));
+  }
+  select(links[0]);
+}
+
+export function init(loadScene) {
+  bindFolio();
   els.top = $('header.top');
   els.list = $('.index ol');
   els.tag = $('.tag');
@@ -174,7 +192,8 @@ export function init() {
   const src = $('details.sources');
   document.addEventListener('pointerdown', (e) => { if (src?.open && !src.contains(e.target)) src.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && src?.open) { src.open = false; src.querySelector('summary').focus(); } });
-  els.articles = Object.fromEntries([...document.querySelectorAll('.entry')].map((a) => [a.id, a]));
+  els.articles = Object.create(null);
+  document.querySelectorAll('.entry').forEach((a) => { els.articles[a.id] = a; });
   prepText();
   els.cue = $('.cue');
   els.keys = $('.keys-hint');
@@ -239,27 +258,45 @@ export function init() {
 
   const toggle = $('[data-mode-toggle]');
   $('[data-panel-list]')?.addEventListener('click', () => toggle.click());
-  // the loader's "open the list" may have switched before this script was in
-  toggle.setAttribute('aria-pressed', String(body.classList.contains('is-list')));
-  toggle.addEventListener('click', () => {
-    body.classList.remove('pre-intro', 'pre-ui');
-    const on = !body.classList.contains('is-list');
-    body.classList.toggle('is-list', on);
-    toggle.setAttribute('aria-pressed', String(on));
-    toggle.textContent = t(on ? 'Sahne' : 'Liste');
-    const slug = currentSlug();
+  $('[data-loader-list]').addEventListener('click', () => toggle.click());
+  async function changeMode(list, automatic = false) {
+    body.classList.toggle('is-list', list);
+    body.classList.remove('pre-intro', 'pre-ui', 'is-loading');
     hidePanel();
-    if (on) {
-      const a = slug && els.articles[slug];
-      if (a) a.scrollIntoView({ behavior: prefersReduced.matches ? 'auto' : 'smooth' }); else window.scrollTo(0, 0);
+    hideCue();
+    if (list) {
+      window.dispatchEvent(new Event('rz:list'));
+      syncMode();
+      route();
+      if (!currentSlug()) toggle.focus({ preventScroll: true });
       return;
     }
+    if (currentSlug() === 'projeler') history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo(0, 0);
-    route();
-    // Back to the scene: whatever the hash points at shows its text right away, even if the
-    // camera is still on its way (an onOpened that fired during list mode was dropped).
-    if (field && els.articles[currentSlug()]) showEntry(currentSlug());
-  });
+    if (!field) {
+      if (!$('#scene').getContext('webgl2', { antialias: false, powerPreference: 'high-performance', alpha: false })) {
+        fallback();
+        return;
+      }
+      body.classList.add('is-loading', 'pre-intro', 'pre-ui');
+      syncMode();
+      if (!automatic) $('[data-loader-list]').focus({ preventScroll: true });
+      try { await loadScene(); }
+      catch (err) { console.error('Scene unavailable', err); fallback(); return; }
+      if (flat()) return;
+    } else {
+      syncMode();
+      window.dispatchEvent(new Event('rz:scene'));
+      route();
+    }
+    if (els.articles[currentSlug()]) showEntry(currentSlug());
+    else if (!automatic) toggle.focus({ preventScroll: true });
+  }
+  toggle.addEventListener('click', () => changeMode(!flat()));
+  body.classList.add('ready');
+  syncMode();
+  if (!flat()) changeMode(false, true);
+  else if (location.hash) route();
 
   const sound = $('[data-sound-toggle]');
   let stored = false;
@@ -271,15 +308,14 @@ export function init() {
   });
 
   window.addEventListener('hashchange', route);
-  window.addEventListener('popstate', route);
 
   const kbd = $('[data-palette] kbd');
   if (kbd && /Mac|iPhone|iPad/.test(navigator.platform)) kbd.textContent = '⌘K';
   initPalette(paletteItems);
   document.addEventListener('rz:lang', relang);
-  toggle.textContent = t(body.classList.contains('is-list') ? 'Sahne' : 'Liste');
 
   window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && body.classList.contains('is-loading')) { toggle.click(); return; }
     if (!field || body.classList.contains('is-list') || paletteOpen() || ev.target.closest?.('input, textarea')) return;
     if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); hideKeys(); }
     if (ev.key === 'Escape') { back(); return; }
@@ -366,7 +402,8 @@ export function attach(f, a) {
   field = f;
   audio = a;
   syncSound(a.enabled);
-  route();
+  els.announce.textContent = '';
+  if (!flat()) route();
 }
 
 export function attachForge(fg) { forge = fg; }
@@ -380,8 +417,11 @@ export function wantsForge() {
 // No WebGL (or the scene gave up): the page becomes the plain list.
 export function fallback() {
   body.classList.remove('is-loading', 'pre-intro', 'pre-ui');
-  body.classList.add('no-webgl');
+  body.classList.add('no-webgl', 'is-list');
   hidePanel();
+  syncMode();
+  els.announce.textContent = $('.scene-status').textContent;
+  route();
 }
 
 export function go(i) {
@@ -420,7 +460,7 @@ export function showEntry(iOrSlug) {
   if (!body.classList.contains('is-open')) {
     body.classList.add('is-open');
     lastFocus = document.activeElement;
-    h?.focus({ preventScroll: true });
+    if (!paletteOpen()) h?.focus({ preventScroll: true });
   } else if (h && (els.panel.contains(document.activeElement) || document.activeElement === body)) {
     // the next entry while the panel stays open (arrow keys, ← →): focus and say its title
     h.focus({ preventScroll: true });
@@ -431,10 +471,14 @@ export function showEntry(iOrSlug) {
 export function hidePanel() {
   const was = body.classList.contains('is-open');
   body.classList.remove('is-open');
-  if (flat()) els.panel.removeAttribute('aria-hidden'); else els.panel.setAttribute('aria-hidden', 'true');
   els.index.inert = false;
   if (els.top) els.top.inert = false;
-  if (was && els.panel.contains(document.activeElement)) lastFocus?.focus?.({ preventScroll: true });
+  if (was && els.panel.contains(document.activeElement)) {
+    lastFocus?.focus?.({ preventScroll: true });
+    // A deep link or a canvas pick may have left no focusable trigger.
+    if (els.panel.contains(document.activeElement)) $('.brand').focus({ preventScroll: true });
+  }
+  if (flat()) els.panel.removeAttribute('aria-hidden'); else els.panel.setAttribute('aria-hidden', 'true');
   lastFocus = null;
 }
 
@@ -455,13 +499,13 @@ export function frame() {
       els.tagNum.textContent = inForge(e) ? t('Demirhane') : pad(h + 1);
       els.tagTitle.textContent = t(e.label);
       els.tagTitle.lang = els.articles[e.slug]?.querySelector('h2')?.lang || lang;
-      smallCaps(els.tagTitle);
+
       els.tag.style.setProperty('--accent', e.accent);
     } else if (free >= 0) {
       els.tagNum.textContent = t('Rafta, sahibini bekliyor');
       els.tagTitle.textContent = forge.rackName(free);
       els.tagTitle.lang = 'en';
-      smallCaps(els.tagTitle);
+
     }
     if (key && sounded) audio?.hover();
     if (key) sounded = true;
@@ -472,7 +516,9 @@ export function frame() {
   }
   if (key) {
     const p = h >= 0 ? (below ? forge : field).screenPos(h) : forge.rackPos(free);
-    const minY = (els.top?.offsetHeight || 88) + (els.tag?.offsetHeight || 48) + 6;
+    const minY = (els.top?.offsetHeight || 88) + (els.tag?.offsetHeight || 48) + 10;
+    const margin = els.tag.offsetWidth / 2 + 14;
+    p.x = Math.max(margin, Math.min(innerWidth - margin, p.x));
     els.tag.style.transform = `translate(${Math.round(p.x)}px, ${Math.max(minY, Math.round(p.y))}px) translate(-50%, -100%)`;
   }
 }

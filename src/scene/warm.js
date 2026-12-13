@@ -1,20 +1,6 @@
-// Nothing new goes on screen until the GPU is ready for it. Building a shader
-// program on first use stalls the frame for as long as the driver needs (on
-// Windows/ANGLE, seconds for a whole scene), so programs are built ahead with
-// compileAsync (KHR_parallel_shader_compile: off the main thread), including the
-// variants the renderer would otherwise build mid-frame: shadow depth, the
-// depth-of-field pass and faded (transparent) copies.
-//
-// Measured on the Radeon 780M (ANGLE/D3D11): compiling in the background costs
-// nothing on screen, but the first query of newly built programs holds the GPU
-// process for ~0.3 s however many are pending, and the first real draws with
-// them (new shader + target + blend combinations) hold it again. So arrivals
-// are batched: warm() uploads its textures, compiles, then waits for the next
-// settle(), which primes everything compiled so far, lets each member put
-// itself on stage (in the scene, not yet shown), draws one rehearsal frame
-// off screen (world.rehearse) and only then lets them appear. main.js calls
-// settle() where a pause costs least: before the first frame, once the intro
-// camera move is over, and when the smithy has loaded.
+// Prepare independent outdoor objects while their neighbours download.
+// Only the smithy needs a coordinated rehearsal for the switch to its lights.
+// Synchronous drivers avoid compiling every possible variant before opening.
 import * as THREE from 'three';
 
 // What WebGLShadowMap draws a caster with (getDepthMaterial in three r170).
@@ -94,10 +80,9 @@ const deferred = () => { let resolve; const promise = new Promise((r) => { resol
 const tick = () => new Promise((r) => setTimeout(r, 0));
 // Land everything of one batch compiled so far (and still compiling) at once.
 // below: the batch is the smithy (rehearsed with its lights).
-// soon: only what has finished compiling (and anything warmed with must).
-export async function settle(world, { below = false, batch: name = 'field', soon = false } = {}) {
+export async function settle(world, { below = false, batch: name = 'forge' } = {}) {
   await tick(); // let warm() calls just started register
-  const batch = waiting.filter((b) => b.batch === name && (!soon || b.must || b.isCompiled));
+  const batch = waiting.filter((b) => b.batch === name);
   batch.forEach((b) => waiting.splice(waiting.indexOf(b), 1));
   if (!batch.length) return;
   await Promise.all(batch.map((b) => b.compiled.promise));
@@ -113,26 +98,28 @@ export async function settle(world, { below = false, batch: name = 'field', soon
   batch.forEach((b) => b.landed.resolve());
 }
 
-// Upload root's textures and compile every program it needs, as it will be
-// drawn (lit by target's lights, in its fog and reflections); then wait for the
-// next settle(). root need not be in the scene.
-//   shadows: shadow-map kinds its casters are drawn into ('depth', 'distance')
-//   depthPass: an override material the scene is also drawn with (depth of field)
-//   fade: also the see-through copies of lit materials
-//   stage: called once primed, to put root in the scene (hidden:
-//          give it userData.landing so the rehearsal draws it); warm() returns
-//          after the rehearsal, when it may be shown
-//   batch: which settle() lands it ('field' unless said otherwise)
-//   must: a settle({ soon }) waits for it
-export async function warm(world, root, { target = world.scene, shadows = [], depthPass = null, fade = false, stage = null, batch = 'field', must = false } = {}) {
-  const member = { batch, must, materials: new Set(), compiled: deferred(), primed: deferred(), staged: deferred(), landed: deferred() };
+// The caller adds the object with stage() only after its programs are ready.
+export async function warm(world, root, { target = world.scene, shadows = [], depthPass = null, fade = false, stage = null, batch = 'field' } = {}) {
+  // Keep the forge's full rehearsal for its different lighting setup.
+  // The outdoor assets can join independently as their programs finish.
+  if (batch === 'field') {
+    if (world.parallel || root === world.scene) {
+      const materials = new Set();
+      try {
+        await compile(world, root, materials, { target, shadows, depthPass, fade });
+        await prime(world, materials);
+      } catch (err) { console.error(err); }
+    }
+    stage?.();
+    return;
+  }
+  const member = { batch, materials: new Set(), compiled: deferred(), primed: deferred(), staged: deferred(), landed: deferred() };
   waiting.push(member);
   try {
     await compile(world, root, member.materials, { target, shadows, depthPass, fade });
   } catch (err) {
     console.error(err); // drawn anyway; it would only be built on first use
   } finally {
-    member.isCompiled = true;
     member.compiled.resolve();
   }
   await member.primed.promise;
@@ -185,14 +172,12 @@ async function compile(world, root, materials, { target, shadows, depthPass, fad
 
 // The post-processing passes' own full-screen materials (each drawn on a quad
 // with no scene lights; the last pass draws to the screen).
-export async function warmPasses(world, { skip = [] } = {}) {
+export async function warmPasses(world) {
   const { renderer, camera, composer } = world;
   const jobs = [], all = new Set();
-  const member = { batch: 'field', must: true, materials: all, compiled: deferred(), primed: deferred(), staged: deferred(), landed: deferred() };
-  member.staged.resolve();
-  waiting.push(member);
   const passes = composer.passes;
   passes.forEach((p, i) => {
+    if (world.interactionPasses.includes(p)) return;
     // OutputPass picks its defines on first render; set them the same way now.
     if (p.constructor.name === 'OutputPass' && p.material) {
       p.material.defines = {};
@@ -202,7 +187,7 @@ export async function warmPasses(world, { skip = [] } = {}) {
       p.material.needsUpdate = true;
     }
     const mats = new Set();
-    for (const v of Object.values(p)) for (const m of [].concat(v)) if (m && m.isMaterial && !skip.includes(m)) mats.add(m);
+    for (const v of Object.values(p)) for (const m of [].concat(v)) if (m && m.isMaterial) mats.add(m);
     const geo = p.fsQuad?._mesh?.geometry || new THREE.PlaneGeometry(2, 2);
     const toScreen = i === passes.length - 1;
     for (const m of mats) {
@@ -215,7 +200,5 @@ export async function warmPasses(world, { skip = [] } = {}) {
     }
   });
   await Promise.all(jobs).catch((err) => console.error(err));
-  member.isCompiled = true;
-  member.compiled.resolve();
-  await member.landed.promise;
+  await prime(world, all);
 }

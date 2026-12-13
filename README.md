@@ -2,50 +2,59 @@
 
 # rizgarozan.github.io
 
-My portfolio, as a sword graveyard: every sword standing in the field is a project I've
-published. Open one and it rises out of the earth with its write-up beside it. Scroll down and
-the camera goes underground into a smithy, where the anvil holds what I'm working on now, a
-slate board lists my open-source contributions, and a rack holds blades with no project yet.
+The portfolio opens in a 3D field. Select any of the seven swords to open its project.
+Scroll down to visit the smithy, where the anvil holds my current work and the board
+lists my open source contributions.
 
-The sky follows my clock in Ankara, day or night, and the board guesses where I probably am
+The sky follows my clock in Ankara, with thunderstorms at night and windblown sand in the morning, and the board guesses where I probably am
 (at school, asleep, or at the anvil). The hammer only swings when I'm likely to be working.
-Turkish and English; every word is plain HTML, so the page reads without WebGL as a list.
+The Turkish articles are in the HTML. JavaScript handles the English translation and search.
 
-**Live:** https://rizgarozan.github.io
+**Public site:** https://rizgarozan.github.io
 
 ## How it's built
 
-- three.js r170 and GSAP, no framework. `src/` is bundled by esbuild into `dist/` (main file,
-  a shared chunk, and the smithy as its own chunk loaded on the way down).
+- The scene uses three.js r170 and GSAP. The build script bundles the modules with esbuild.
+- `src/portfolio.js` initializes navigation and loads the scene immediately. The forge has a separate bundle that loads on the way down.
+- `styles.css` is shared with the forge prototype. The homepage adds `portfolio.css`.
 - Models are meshopt-compressed GLBs with WebP textures. The weapons are fan models from
-  Sketchfab, kept as they are apart from cleanup, scale and texture fixes; the ruins, the
+  Sketchfab, kept as they are apart from cleanup, scale and texture fixes. The
   smithy and the craters are generated in Blender by the scripts in `tools/blender/`.
-- Shaders are compiled off the main thread and landed in batches (`src/scene/warm.js`), so
-  new things arriving never freeze a frame. Quality adapts to the frame time: light shafts
-  first, then depth of field, then shadow detail, then resolution (never below 1.25 on a phone).
+- The build packs eight outdoor GLBs into one gzip stream at `assets/field/scene.bin`.
+  It checks that the compact vertex layouts in `tools/planes.mjs` round-trip exactly.
+  The browser restores the original attribute bytes and hands each model to the parser as
+  it arrives. Older browsers and failed downloads fall back to the individual GLBs.
+  Run `node tools/build.mjs` after replacing a mesh. If the archive format changes,
+  update the query string in both `index.html` and `src/mesh.js`.
+- The towers, bridge and flags form a single indexed mesh in src/scene/citadel.js.
+- On browsers with parallel shader compilation, src/prelink.js starts linking GLSL
+  while the engine downloads. The build script integrates this with WebGLProgram.
+  Only identical sources with default attribute binding can match.
+  Missing, stale or corrupt hints fall back to the usual Three.js compilation.
+  After a shader, material or engine change, build first and run python tools/programs.py
+  with Playwright and Chrome installed. Bump the programs.bin query in index.html
+  and src/prelink.js when publishing a new set of hints.
+- Outdoor models appear as they load. The smithy warms up its shaders in batches (`src/scene/warm.js`). When frame times rise,
+  it reduces light shafts, depth of field, shadow detail and finally resolution.
 
-### Built for a slow line
+### Loading the scene
 
-I live in a dorm where the connection is about 25 KB/s, so the site has to work there.
+The field loads automatically. The project directory and articles are in the HTML.
+Choose List to pause rendering or visit `#projeler` to start in reading mode. Browsers
+without JavaScript or WebGL can still display the articles and CV. Each project has a
+direct link, such as `#/nobet`.
 
-- The first frame waits for nothing but the code (~240 KB) and four subset fonts (~90 KB):
-  the ground is drawn plain and its texture fades in when it lands.
-- The field stands on light copies of the swords (512 px textures, simplified heavy parts,
-  about 600 KB for all five). Opening a sword fetches its full model and swaps it in.
-- Downloads go through one priority queue: swords first, then the ruins near the field, then
-  the far kingdom. Big files go one at a time and never take the last free slot.
-- Sharper ground, every sword's full copy and the smithy are only fetched ahead of time when
-  the measured line speed allows it.
-
-Measured on that 25 KB/s line: the scene is up in 13.5 s, all five swords in 51 s. On a normal
-connection the first view is about 2.3 MB.
+The field uses smaller meshes and textures until a visitor opens a project. Small touchscreens
+use a pixel ratio up to 1.25. On 2G connections and with data saving enabled, the scene
+requests individual models in priority order. Audio loads only when enabled.
 
 ## Working on it
 
 ```sh
 node tools/build.mjs              # bundle src/ into dist/ (run after any change in src/)
 sh tools/optimize-assets.sh       # compress new GLBs: light copies, -hd copies, the smithy
-node tools/ruins-lod.mjs          # ruins-near/far.glb from the Blender export
+python tools/programs.py          # refresh optional hints after shader changes
+node tools/field-lod.mjs          # rebuild the field copies after model changes
 sh tools/fonts.sh <4 ttf files>   # subset the web fonts into assets/fonts/
 sh tools/cv/build.sh              # print the two CV pages to PDF
 ```
@@ -53,12 +62,12 @@ sh tools/cv/build.sh              # print the two CV pages to PDF
 Blender scripts run headless, e.g.
 `blender -b --factory-startup -P tools/blender/ruins.py`. Any static server works for local
 testing; the site uses only relative paths. Add `?debug` for a console hook, `?diag` for an
-on-screen quality readout, `?hour=14` to pin the sky, `?lang=en` for English.
+on-screen quality readout, `?lang=en` for English.
 
 ## Credits
 
 Weapon models from Sketchfab, used under their authors' licenses (also listed on the site,
-in the small "kaynaklar" tab in the corner):
+under “kaynaklar” at the bottom of the page):
 
 | Model | Author | License |
 |---|---|---|

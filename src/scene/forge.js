@@ -22,7 +22,7 @@ const HAM_X = 0.4, HAM_FACE = -0.074;
 const HOME = { pos: V(0.3, -12.4, 5.3), look: V(0.1, -12.88, -1) };
 // A phone's tall, narrow frame: from the front left, with a wider lens (field.js applies
 // portraitFov down here), so the anvil, the board and the hearth all fit.
-const PORTRAIT_HOME = { pos: V(-2.05, -12.0, 5.9), look: V(0.6, -12.72, -1.6) };
+const PORTRAIT_HOME = { pos: V(-2.05, -12.0, 5.9), look: V(0.33, -12.72, -1.6) };
 const PORTRAIT_FOV = 56;
 // The blades on the wall rack, by model id: shown by name on hover, not opened.
 const RACK_NAMES = { oathkeeper: 'Oathkeeper', purenail: 'Pure Nail', chaos: 'Blades of Chaos' };
@@ -244,9 +244,9 @@ async function boardCanvas(c, mood) {
   // load the exact faces drawn below, for the exact text (Turkish letters live in the latin-ext files)
   try {
     await Promise.all([
-      document.fonts.load(`500 66px ${serif}`, `${now} ${anvil}`),
-      document.fonts.load(`400 104px ${sans}`, mood.text),
-      document.fonts.load(`italic 400 100px ${sans}`, lead),
+      document.fonts.load(`500 66px ${sans}`, `${now} ${anvil}`),
+      document.fonts.load(`500 120px ${serif}`, mood.text),
+      document.fonts.load(`500 94px ${sans}`, lead),
     ]);
   } catch { /* system fallback */ }
   // drawn on the CPU: a GPU canvas flushes these thousands of strokes in one GPU task
@@ -269,39 +269,43 @@ async function boardCanvas(c, mood) {
   vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.45)');
   x.fillStyle = vig; x.fillRect(0, 0, W, H);
 
-  const maxW = W - 220;
-  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  // one line, shrunk to fit; long sentences keep only their last clause
-  const fit = (text, weight, px, min, family) => {
-    let t = text;
-    x.font = `${weight} ${px}px ${family}`;
-    if (x.measureText(t).width > maxW && t.includes(', ')) {
-      t = t.slice(t.lastIndexOf(', ') + 2);
-      t = t.charAt(0).toLocaleUpperCase(lang) + t.slice(1);
+  // Balance the two lines by measured width, including Turkish glyphs.
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  function inscription(text, y, size, family) {
+    const words = text.split(' ');
+    let lines;
+    for (;;) {
+      x.font = `500 ${size}px ${family}`;
+      let width = x.measureText(text).width;
+      lines = [text];
+      if (width <= W * 0.81) break;
+      for (let i = 1; i < words.length; i++) {
+        const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+        const longest = Math.max(...pair.map(line => x.measureText(line).width));
+        if (longest < width) { width = longest; lines = pair; }
+      }
+      if (width <= W * 0.81 || size <= 66) break;
+      size -= 2;
     }
-    while (px > min && x.measureText(t).width > maxW) { px -= 2; x.font = `${weight} ${px}px ${family}`; }
-    return t;
-  };
-  const chalk = (text, y, a = 0.95) => {
-    // a few slightly offset passes give the dry, grainy edge of chalk
-    for (let k = 0; k < 3; k++) {
-      x.fillStyle = `rgba(238,232,216,${k ? a * 0.22 : a})`;
-      x.fillText(text, W / 2 + (k ? Math.random() * 3 - 1.5 : 0), y + (k ? Math.random() * 3 - 1.5 : 0));
-    }
-  };
-  const label = (text, y) => {
-    x.font = `500 66px ${serif}`;
+    x.fillStyle = '#f8edda';
+    lines.forEach((line, i) => x.fillText(line, W / 2, y + (i - (lines.length - 1) / 2) * size * 1.15, W * 0.81));
+  }
+  function label(text, y) {
+    x.font = `500 66px ${sans}`;
     x.letterSpacing = '12px';
-    chalk(text, y, 0.62);
+    x.fillStyle = '#eac084';
+    x.fillText(text, W / 2, y);
     x.letterSpacing = '0px';
-  };
-  // where he is and what is on the anvil; the open-source numbers live in the panel beside it
-  label(now, 300);
-  chalk(fit(mood.text, 400, 104, 64, sans), 440);
-  x.strokeStyle = 'rgba(238,232,216,0.35)'; x.lineWidth = 4;
-  x.beginPath(); x.moveTo(W * 0.3, 560); x.lineTo(W * 0.7, 560); x.stroke();
-  label(anvil, 720);
-  chalk(fit(lead, 'italic 400', 100, 60, sans), 860);
+  }
+  label(now, 206);
+  inscription(mood.text, 409, 120, serif);
+  x.strokeStyle = '#b18a56'; x.lineWidth = 4;
+  for (const side of [-1, 1]) {
+    x.beginPath(); x.moveTo(W / 2 + side * 66, 618); x.lineTo(W / 2 + side * 405, 618); x.stroke();
+  }
+  x.save(); x.translate(W / 2, 618); x.rotate(Math.PI / 4); x.strokeRect(-19,-19,38,38); x.restore();
+  label(anvil, 748);
+  inscription(lead, 946, 94, sans);
   await frame();
   // grain: knock tiny holes out of the chalk
   x.globalCompositeOperation = 'destination-out';
@@ -383,6 +387,7 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
   // Cold moonlight through the shaft onto the anvil (daylight when the sun is up).
   const pinnedHour = parseFloat(query.get('hour'));
   const day = daylight(Number.isFinite(pinnedHour) ? pinnedHour : localNow().hour);
+  if (boardMesh) dressRoom(group, day);
   const shaftColor = new THREE.Color(0x9fb4ff).lerp(new THREE.Color(0xfff0d8), day);
   const shaft = new THREE.SpotLight(shaftColor, 70 + 50 * day, 14, 0.24, 0.55, 1.4);
   shaft.position.set(anvilAt.x + 0.1, FLOOR + 5.2, anvilAt.z - 0.15);
@@ -393,13 +398,13 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
   lights.add(shaft, shaft.target);
   // the visible shaft: a soft outer cone round a brighter core, dust turning inside
   const uTime = { value: 0 };
-  const beams = [shaftBeam(V(anvilAt.x, FLOOR + 5.0, anvilAt.z), V(anvilAt.x, FLOOR, anvilAt.z), 0.4, 0.85, 0.055, uTime),
-    shaftBeam(V(anvilAt.x + 0.03, FLOOR + 5.0, anvilAt.z - 0.02), V(anvilAt.x, FLOOR, anvilAt.z), 0.2, 0.5, 0.08, uTime)];
+  const beams = [shaftBeam(V(anvilAt.x, FLOOR + 5.0, anvilAt.z), V(anvilAt.x, FLOOR, anvilAt.z), 0.4, 0.85, 0.037, uTime),
+    shaftBeam(V(anvilAt.x + 0.03, FLOOR + 5.0, anvilAt.z - 0.02), V(anvilAt.x, FLOOR, anvilAt.z), 0.2, 0.5, 0.058, uTime)];
   beams.forEach((b) => { b.material.uniforms.uColor.value.copy(shaftColor); group.add(b); });
   // Low fills so the darkness keeps shape: a cool spill from the shaft toward
   // the rack, a warm bounce off the floor in front of the hearth.
-  const fill = new THREE.HemisphereLight(0x3a4466, 0x1a0e08, 0.22);
-  const spill = new THREE.PointLight(0x7f90c8, 2.4, 3.6, 1.6);
+  const fill = new THREE.HemisphereLight(0x3a4466, 0x392115, 0.52);
+  const spill = new THREE.PointLight(0x96b7ec, 4.3, 4.4, 1.6);
   spill.position.set(anvilAt.x - 1.8, FLOOR + 1.6, anvilAt.z - 2.6);
   const bounce = new THREE.PointLight(0xff8a50, 2.4, 6, 1.8);
   bounce.position.set(fireAt.x - 1.3, FLOOR + 0.5, fireAt.z + 1.6);
@@ -765,7 +770,7 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
       heat += (target - heat) * Math.min(1, dt * 0.4);
       const n = Math.sin(t * 7.3) * 0.5 + Math.sin(t * 13.1 + 1.3) * 0.3 + Math.sin(t * 23.7) * 0.2;
       fire.intensity = (6 + 30 * heat) * (1 + n * 0.12 * (0.3 + heat));
-      bounce.intensity = 0.6 + 2.0 * heat;
+      bounce.intensity = 1.4 + 1.8 * heat;
       coals.forEach((c) => { c.m.emissiveIntensity = c.base * (0.3 + 0.7 * heat) * (1 + n * 0.12); });
       flame.material.uniforms.uTime.value = t;
       flame.material.uniforms.uHeat.value = heat;
@@ -802,4 +807,75 @@ function glowDot() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+// Leaded glass echoes the rose above the citadel gate.
+function dressRoom(group, day) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.translate(256, 256);
+  const ring = (r, color, width) => {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  };
+  ctx.fillStyle = '#111725'; ctx.fillRect(-256, -256, 512, 512);
+  const glass = ctx.createLinearGradient(0, -205, 0, -44);
+  glass.addColorStop(0, day > .5 ? '#ffe8af' : '#a6dfff');
+  glass.addColorStop(.55, day > .5 ? '#ce8646' : '#446dba');
+  glass.addColorStop(1, '#263350');
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath(); ctx.moveTo(0,-47);
+    ctx.bezierCurveTo(-20,-80,-72,-156,0,-205);
+    ctx.bezierCurveTo(72,-156,20,-80,0,-47);
+    ctx.fillStyle = glass; ctx.fill();
+    ctx.strokeStyle = '#ba945c'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.rotate(Math.PI/12);
+    ctx.fillStyle = '#efbd77'; ctx.beginPath(); ctx.ellipse(0,-181,8,19,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+  }
+  ring(24,'#ffe4a3',30); ring(43,'#986837',5);
+  ring(215,'#9c794b',5); ring(228,'#374056',13); ring(242,'#806246',5);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const rose = new THREE.Mesh(new THREE.CircleGeometry(.266,64),new THREE.MeshBasicMaterial({ map, toneMapped:false }));
+  rose.position.set(-2.58,-11.795,-3.31);
+  group.add(rose);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowDot(), color: day > .5 ? 0xffaa50 : 0x629bff,
+    opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  halo.position.copy(rose.position).add(V(0,.08,.08));
+  halo.scale.setScalar(1.3);
+  group.add(halo);
+
+  // Folded copper seams and pinned edge bands follow the GLB hood's taper.
+  const parts = new THREE.InstancedMesh(new THREE.BoxGeometry(),
+    new THREE.MeshStandardMaterial({ color:0xa06239, roughness:.44, metalness:.45, emissive:0x361805 }), 64);
+  const pose = new THREE.Object3D();
+  let count = 0;
+  function bar(a,b,width,depth) {
+    pose.position.lerpVectors(a,b,.5);
+    pose.quaternion.setFromUnitVectors(UP,b.clone().sub(a).normalize());
+    pose.scale.set(width,a.distanceTo(b),depth);
+    pose.updateMatrix();
+    parts.setMatrixAt(count++,pose.matrix);
+  }
+  for (const y of [-12.26,-12.195]) bar(V(1.86,y,-2.145),V(3.44,y,-2.145),.018,.03);
+  for (let i = -2; i <= 2; i++) {
+    bar(V(2.65+i*.352,-12.2,-2.172),V(2.65+i*.15,-11.37,-2.56),.026,.039);
+  }
+  for (let i = -9; i <= 9; i++) {
+    const x = 2.65+i*.08;
+    bar(V(x,-12.24,-2.14),V(x,-12.215,-2.14),.022,.032);
+  }
+  for (let i = 0; i < 24; i++) {
+    const a = i*Math.PI/12;
+    const pt = r => V(-2.58+r*Math.cos(a),-11.795+r*Math.sin(a),-3.31);
+    bar(pt(.268),pt(.303),.069,.08);
+  }
+  // Cap the seams at the chimney collar.
+  for (const y of [-11.39,-11.35]) bar(V(2.3,y,-2.55),V(3,y,-2.55),.022,.046);
+  parts.count = count;
+  group.add(parts);
 }

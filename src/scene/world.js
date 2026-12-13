@@ -1,8 +1,8 @@
 // The night itself: renderer, sky, moon, stars, terrain, distant ridges,
 // ground mist, drifting motes, lights and post-processing.
 import * as THREE from 'three';
-import { loadGLB } from './loader.js';
-import { warm, uploadTextures } from './warm.js';
+import { citadel } from './citadel.js';
+import { uploadTextures } from './warm.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -16,19 +16,21 @@ export const MOON_DIR = new THREE.Vector3(0.3, 0.15, -1).normalize();
 const lightDir = MOON_DIR.clone();
 // 0 = night ... 1 = day, read by the sky, stars and ruin rims
 const skyDay = { value: 0 };
+const skyScale = { value: 1 };
+const skyTime = { value: 0 };
 
 const C = {
   zenith: new THREE.Color(0x03050f),
-  horizon: new THREE.Color(0x121c3f),
+  horizon: new THREE.Color(0x19254c),
   moonGlow: new THREE.Color(0x8fa8f0),
-  fog: new THREE.Color(0x162249),   // = the sky at the horizon: horizon x 1.35 (skyMaterial)
-  haze: new THREE.Color(0x24335f),  // low ground haze among the ruins
+  fog: new THREE.Color(0x1e2b54),   // = the sky at the horizon: horizon x 1.35 (skyMaterial)
+  haze: new THREE.Color(0x374574),  // low ground haze among the ruins
   // multipliers on the ground texture (linear), not colours of their own
   ground: new THREE.Color(0.085, 0.09, 0.115),
   groundLight: new THREE.Color(0.17, 0.175, 0.21),
-  mist: new THREE.Color(0x5d6f9e),
+  mist: new THREE.Color(0x899fca),
   disc: new THREE.Color(1.0, 0.99, 0.95),
-  rim: new THREE.Color(0x7d93d6).multiplyScalar(0.8),
+  rim: new THREE.Color(0x9cb8ff).multiplyScalar(0.8),
   band: new THREE.Color(0),
 };
 
@@ -37,7 +39,7 @@ const C = {
 const DAY = {
   band: new THREE.Color(0),
   // the sun: warmer and smaller than the moon, with a hot core (sky shader) and its own rays
-  zenith: new THREE.Color(0x2a3442), horizon: new THREE.Color(0x67717d), moonGlow: new THREE.Color(0xffcf96),
+  zenith: new THREE.Color(0x1f3454), horizon: new THREE.Color(0x8495a6), moonGlow: new THREE.Color(0xffcf96),
   haze: new THREE.Color(0x5f6a78), mist: new THREE.Color(0x9da6b2),
   disc: new THREE.Color(2.6, 2.15, 1.5), rim: new THREE.Color(0xd9b98f).multiplyScalar(0.5),
   ridgeNear: new THREE.Color(0x4f5966), ridgeFar: new THREE.Color(0x5f6975),
@@ -48,8 +50,8 @@ const DAY = {
 // turn a dusky mauve, so the valley does not go orange.
 const DUSK = {
   band: new THREE.Color(0xd0784e),
-  zenith: new THREE.Color(0x1a1d32), horizon: new THREE.Color(0x4e3c50), moonGlow: new THREE.Color(0xffa060),
-  fog: new THREE.Color(0x6c5660), haze: new THREE.Color(0x544656), mist: new THREE.Color(0x96808a),
+  zenith: new THREE.Color(0x1a1d32), horizon: new THREE.Color(0x915356), moonGlow: new THREE.Color(0xffa060),
+  fog: new THREE.Color(0x845765), haze: new THREE.Color(0x544656), mist: new THREE.Color(0x96808a),
   disc: new THREE.Color(1.3, 0.85, 0.55), rim: new THREE.Color(0xff9a5c).multiplyScalar(0.9),
   ridgeNear: new THREE.Color(0x3a3244), ridgeFar: new THREE.Color(0x52404f),
   key: new THREE.Color(0xff9a5a), fill: new THREE.Color(0xa898b8),
@@ -90,7 +92,7 @@ function skyMaterial() {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uMoon: { value: lightDir }, uDay: skyDay,
+      uMoon: { value: lightDir }, uDay: skyDay, uScale: skyScale, uTime: skyTime,
       uZenith: { value: C.zenith }, uHorizon: { value: C.horizon }, uGlow: { value: C.moonGlow },
       uDisc: { value: C.disc }, uBand: { value: C.band },
     },
@@ -99,7 +101,7 @@ function skyMaterial() {
       void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */`
       uniform vec3 uMoon, uZenith, uHorizon, uGlow, uDisc, uBand;
-      uniform float uDay;
+      uniform float uDay, uTime, uScale;
       varying vec3 vDir;
       ${NOISE_GLSL}
       void main(){
@@ -111,28 +113,70 @@ function skyMaterial() {
         float m = max(dot(d, uMoon), 0.0);
         col += uGlow * (pow(m, 8.0) * 0.08 + pow(m, 90.0) * 0.14 + pow(m, 1400.0) * 0.3);
         // moon disc with soft maria; by day a larger, softer sun behind haze
-        float disc = smoothstep(mix(0.99952, 0.99966, uDay), mix(0.99962, 0.99975, uDay), m);
+        float radius = mix(.042, .022, uDay) * uScale;
+        float distanceToMoon = length(d - uMoon);
+        float disc = 1.0 - smoothstep(radius - .00065, radius + .00065, distanceToMoon);
         vec3 tang = normalize(cross(uMoon, vec3(0.0, 1.0, 0.0)));
         vec3 bit = cross(tang, uMoon);
         vec2 mp = vec2(dot(d, tang), dot(d, bit)) * 1300.0;
-        float maria = smoothstep(0.45, 0.75, fbm(mp * 0.06 + 3.0)) * (1.0 - uDay);
-        vec3 moon = uDisc * (1.3 - maria * 0.35);
+        float maria = 0.;
+        if (disc > .0) maria = smoothstep(.32, .76, fbm(mp * .082 + 3.0)) * (1.0 - uDay);
+        vec3 moon = uDisc * (1.29 - maria * 1.1);
         col = mix(col, moon, disc);
-        // thin cloud bands drifting across the lower sky; a grey overcast by day
-        float band = fbm(vec2(atan(d.z, d.x) * 3.0, h * 9.0)) * smoothstep(0.02, 0.18, h) * smoothstep(0.45, 0.15, h);
-        float deck = smoothstep(0.35, 0.8, fbm(vec2(atan(d.z, d.x) * 2.0, h * 4.0) + 7.0)) * smoothstep(0.05, 0.5, h);
-        col = mix(col, uHorizon * 0.55, band * mix(0.45, 0.6, uDay));
-        col = mix(col, uZenith * 0.8, deck * uDay * 0.5);
-        col += uGlow * band * pow(m, 4.0) * 0.25;
+        // Wind stretches the clouds. Two thin curtains of light share their noise.
+        float x = atan(d.z, d.x);
+        float night = 1. - smoothstep(.02, .54, uDay);
+        vec2 wind = vec2(x * 4. + uTime * .006, h * 12.);
+        float cloud = fbm(wind);
+        float band = smoothstep(.37, .82, cloud) * smoothstep(.01, .15, h);
+        col = mix(col, uZenith * 1.25, band * mix(.43,.62,uDay));
+        col += uGlow * band * pow(m, 9.) * .115;
+        if (night > 0. && h > .025) {
+          float wave = .17 + .067 * sin(x * 9. + uTime * .08) + .038 * sin(x * 5. + 1.7);
+          float y = h - wave - .034 * cloud;
+          float rays = vn(vec2(x * 78. - uTime * .29, h * 2. + uTime * .06));
+          float curtain = exp(-abs(y) * (y > 0. ? 13. : 80.)) * (.38 + rays * .62);
+          float silk = exp(-abs(y + .038 * sin(x * 8.)) * 44.);
+          vec3 hue = mix(vec3(.012,.28,.24), vec3(.32,.09,.58), smoothstep(.0,.125,y));
+          col += night * (1. - pow(m, 28.)) * smoothstep(.025,.135,h) *
+                 (1.32 * curtain + .46 * silk) * hue;
+          // A shooting star crosses the clear sky occasionally. Time stays
+          // at zero with reduced motion, outside the visible part of the arc.
+          float flight = mod(uTime + 14., 17.);
+          if (flight < 1.45) {
+            vec2 delta = d.xy - vec2(-.025 - flight*.355, .31 - flight*.154);
+            float axis = dot(delta, vec2(.917,.398));
+            float width = abs(dot(delta, vec2(-.398,.917)));
+            float tail = exp(-max(axis,0.) * 26. - width * 1850.) * step(.0,axis);
+            float head = exp(-length(delta) * 780.);
+            col += vec3(.95,1.15,1.55) * night * (tail + 3.*head) * (1.-smoothstep(.83,1.45,flight));
+          }
+          // A thin ring of scattered moonlight.
+          col += night * vec3(.4,.56,.85) * .19 * exp(-530. * abs(distanceToMoon - radius * 1.46));
+        }
         // by day: a hot halo tight round the sun and faint rays, so it never reads as the moon
         float ray = 0.55 + 0.45 * sin(atan(dot(d, bit), dot(d, tang)) * 13.0) * sin(atan(dot(d, bit), dot(d, tang)) * 5.0 + 1.3);
         col += uGlow * uDay * (pow(m, 900.0) * 0.55 + pow(m, 60.0) * 0.07 + pow(m, 14.0) * ray * 0.05);
+        // At dawn a small flock crosses the valley. The swept wing tips
+        // follow the body, with a different downstroke for each bird.
+        if (uDay>.04 && d.z<0. && h>.10) {
+          float trail = mod(uTime*.058+.64,1.55)-.71 - d.x;
+          float i = floor(trail/.022+.5);
+          if(i>=0. && i<8.) {
+            float x = (trail-i*.022)*112.;
+            float flap = sin(uTime*6.+i*2.3);
+            float y = (h-.194-.022*sin(uTime*.43+i*.34)-.009*cos(i*4.))*176.;
+            float wing = abs(x)*(.48+.49*flap)-x*x*(.59-.21*flap);
+            float v = length(vec2(x*.15, y-wing));
+            col=mix(col,uZenith*.4,.9*smoothstep(.045,.45,uDay)*(1.-smoothstep(.085,.21,v)));
+          }
+        }
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
 }
 
-function makeStars(count = 1800) {
+function makeStars(count = 5200) {
   const pos = new Float32Array(count * 3);
   const size = new Float32Array(count);
   const phase = new Float32Array(count);
@@ -141,7 +185,7 @@ function makeStars(count = 1800) {
     const th = u * Math.PI * 2, y = v;
     const r = Math.sqrt(1 - y * y);
     pos.set([Math.cos(th) * r * 180, y * 180, Math.sin(th) * r * 180], i * 3);
-    size[i] = Math.pow(Math.random(), 6) * 2.6 + 0.6;
+    size[i] = Math.pow(Math.random(), 6) * 3.0 + 1.1;
     phase[i] = Math.random() * 100;
   }
   const g = new THREE.BufferGeometry();
@@ -159,7 +203,7 @@ function makeStars(count = 1800) {
         vec3 d = normalize(position);
         float tw = 0.65 + 0.35 * sin(uTime * (0.6 + fract(aPhase) * 1.8) + aPhase);
         float nearMoon = smoothstep(0.985, 0.94, dot(d, uMoon));
-        vA = tw * smoothstep(0.08, 0.35, d.y) * nearMoon * (1.0 - smoothstep(0.0, 0.45, uDay));
+        vA = tw * smoothstep(0.05, 0.235, d.y) * nearMoon * (1.0 - smoothstep(0.0, 0.45, uDay));
         gl_PointSize = aSize * uPR;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
@@ -344,13 +388,16 @@ function makeGroundUniforms() {
 }
 
 function makeTerrain(groundUniforms) {
-  const geo = new THREE.PlaneGeometry(240, 240, 240, 240);
+  // One-metre spacing in the playable field, progressively wider outside it.
+  const geo = new THREE.PlaneGeometry(96, 96, 96, 96);
+  const stretch = (x) => x + Math.sign(x) * Math.pow(Math.max(0, Math.abs(x) - 12) / 36, 2) * 72;
   geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
   const col = new Float32Array(p.count * 3);
   const c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i);
+    const x = stretch(p.getX(i)), z = stretch(p.getZ(i));
+    p.setX(i, x); p.setZ(i, z);
     const d = Math.hypot(x, (z + 2) * 1.15);
     const field = smooth(9, 24, d);
     let y = (fbm(x * 0.045, z * 0.045) - 0.5) * 2.4 * field;
@@ -403,135 +450,8 @@ function makeRidges() {
   return g;
 }
 
-// The ruined kingdom around the field (tools/blender/ruins.py), built in site space.
-// Stone: Poly Haven rock_surface (CC0) on the GLB's box UVs, times the
-// per-block vertex tint, with moss on tops and feet, rain streaks and a faint
-// moonlit rim on the edges that face the moon. `far` pieces (far ring, castle)
-// skip the textures and melt into flat silhouette layers: darker the nearer,
-// their feet lost in the valley mist, the tone taken from the fog so day and
-// night both hold.
-function patchRuin(material, far = false) {
-  material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, hazeUniforms);
-    sh.uniforms.uMoonW = { value: lightDir };
-    sh.uniforms.uRim = { value: C.rim };
-    sh.uniforms.uFogC = { value: C.fog };
-    sh.uniforms.uRuinIn = ruinIn;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRW; varying vec3 vRN;')
-      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
-        vRW = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vRN = normalize(mat3(modelMatrix) * objectNormal);`);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform vec3 uMoonW, uRim, uFogC; uniform float uRuinIn;
-        varying vec3 vRW; varying vec3 vRN;
-        ${NOISE_GLSL}
-        ${HAZE_GLSL}`)
-      .replace('#include <fog_fragment>', `applyHaze(gl_FragColor.rgb, vRW);
-        #include <fog_fragment>
-        gl_FragColor.rgb = mix(uFogC, gl_FragColor.rgb, uRuinIn * uRuinIn * (3.0 - 2.0 * uRuinIn));
-        ${far ? `{
-          float d = length(vRW - cameraPosition);
-          vec3 sil = uFogC * mix(0.6, 0.72, smoothstep(50.0, 95.0, d));
-          sil = mix(sil, uFogC, exp(-max(vRW.y, 0.0) * 0.3) * 0.55);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, sil, smoothstep(36.0, 64.0, d));
-        }` : ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        {
-          float n = fbm(vRW.xz * 0.45 + vRW.y * 0.25);
-          float up = smoothstep(0.55, 0.92, vRN.y);
-          float moss = up * smoothstep(0.38, 0.62, n) + smoothstep(1.4, 0.0, vRW.y) * smoothstep(0.3, 0.7, n) * 0.8;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.55, 0.4), clamp(moss, 0.0, 1.0));
-          float streak = vn(vec2((vRW.x + vRW.z) * 2.7, vRW.y * 0.12));
-          diffuseColor.rgb *= 0.78 + 0.3 * streak;
-        }`)
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        {
-          vec3 mv = normalize(mat3(viewMatrix) * uMoonW);
-          float fr = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);
-          reflectedLight.directDiffuse += uRim * fr * smoothstep(-0.05, 0.5, dot(normal, mv));
-        }`);
-  };
-  material.customProgramCacheKey = () => (far ? 'ruin-far' : 'ruin');
-}
-
-// 0 -> 1 as the ruins rise out of the fog when they arrive after the first frame.
-const ruinIn = { value: 1 };
-
-const RUIN_STONE = new Set(['stone', 'stone_dark', 'stone_moss', 'stone_pale']);
-// Two files (tools/ruins-lod.mjs): the ring around the field first, the far kingdom after it.
-// "<name>_flat" materials are flat-shaded pieces that travel without normals.
-function loadRuins(world, parent, aniso, arrived, farArrived) {
-  const patched = new Set();
-  const centre = new THREE.Vector3();
-  // 512 px, asked for with the first file so they never share the line with the swords:
-  // the ruins stand 12 m and more away, in haze
-  let maps = null;
-  const stoneMaps = () => {
-    if (maps) return maps;
-    const dir = 'assets/textures/rock_surface/';
-    maps = [tex(dir + 'diff_512.webp', true, aniso), tex(dir + 'nor_gl_512.webp', false, aniso), tex(dir + 'arm_512.webp', false, aniso)];
-    return maps;
-  };
-  // after the swords: on a slow line they make the page, the ruins rise out of the fog later
-  const near = loadGLB('assets/env/ruins-near.glb', 5).then((gltf) => place(gltf, true)).catch((err) => { arrived(); console.error('ruins failed to load', err); });
-  // the far kingdom only once the ring is in (one big download at a time on a slow line)
-  const far = near.then(() => loadGLB('assets/env/ruins-far.glb', 6)).then((gltf) => place(gltf, false)).catch((err) => { farArrived(); console.error('far ruins failed to load', err); });
-  return Promise.all([near, far]).then(([r]) => r);
-
-  async function place(gltf, first) {
-    const [map, nor, arm] = stoneMaps();
-    const r = gltf.scene;
-    // Smaller and farther than built: the blocks read as real masonry and the
-    // kingdom sits across the valley instead of walling the field in.
-    // ruins.py checks the nav/logo zones through this same placement.
-    r.scale.setScalar(0.6);
-    r.position.z = -12;
-    r.updateMatrixWorld(true);
-    r.traverse((o) => {
-      if (!o.isMesh) return;
-      o.receiveShadow = true;
-      // Only the near ring is inside the moon's shadow box; the rest would
-      // just cost a shadow pass.
-      o.geometry.computeBoundingSphere();
-      const bs = o.geometry.boundingSphere;
-      centre.copy(bs.center).applyMatrix4(o.matrixWorld);
-      o.castShadow = centre.length() < 26 && bs.radius * o.matrixWorld.getMaxScaleOnAxis() < 8;
-      const m = o.material;
-      // The two lit windows should be a faint far-off ember, not a white slab.
-      const flat = m.name.endsWith('_flat');
-      const base = flat ? m.name.slice(0, -5) : m.name;
-      if (base === 'cold_glow') { m.emissiveIntensity = Math.min(m.emissiveIntensity, 0.12); return; }
-      if (patched.has(m)) return;
-      patched.add(m);
-      if (flat) m.flatShading = true;
-      if (RUIN_STONE.has(base)) {
-        // the texture averages ~0.12 linear: lift the base colour so the
-        // stone keeps the brightness it had untextured
-        m.color.multiplyScalar(5.5);
-        Object.assign(m, { map, normalMap: nor, roughnessMap: arm, aoMap: arm, aoMapIntensity: 0.8, roughness: 1 });
-        m.normalScale.set(1.3, 1.3);
-      }
-      patchRuin(m, base === 'stone_far');
-      m.needsUpdate = true;
-    });
-    await Promise.all([map, nor, arm].map((t) => t.userData.loaded));
-    const warmed = warm(world, r, {
-      shadows: ['depth'], depthPass: world.depthPass,
-      stage: () => { r.visible = false; r.userData.landing = true; parent.add(r); },
-    });
-    (first ? arrived : farArrived)(); // main.js lands the batch with the next settle
-    await warmed;
-    r.visible = true;
-    r.userData.landing = false;
-    if (!first && world.shown) ruinIn.value = 0; // the far kingdom rises out of the fog too
-    return r;
-  }
-}
-
 // Where the ground mist parts around a sword: (x, z, radius, -), set by field.js.
-const mistHoles = Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0));
+const mistHoles = Array.from({ length: 7 }, () => new THREE.Vector4(0, 0, 0, 0));
 
 function makeMist(y, scale, alpha, speed) {
   const m = new THREE.ShaderMaterial({
@@ -541,13 +461,13 @@ function makeMist(y, scale, alpha, speed) {
       varying vec2 vUv; varying vec3 vW;
       void main(){ vUv = uv; vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform float uTime, uAlpha, uSpeed, uScale; uniform vec3 uColor; uniform vec4 uHoles[6];
+      uniform float uTime, uAlpha, uSpeed, uScale; uniform vec3 uColor; uniform vec4 uHoles[7];
       varying vec2 vUv; varying vec3 vW;
       ${NOISE_GLSL}
       void main(){
         // parted around each blade: thinned in a soft ring and pushed outward
         float part = 1.0; vec2 push = vec2(0.0);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 7; i++) {
           vec2 dv = vW.xz - uHoles[i].xy; float r = uHoles[i].z;
           float d = length(dv);
           float k = r > 0.0 ? smoothstep(r, r * 0.25, d) : 0.0;
@@ -568,7 +488,7 @@ function makeMist(y, scale, alpha, speed) {
   return mesh;
 }
 
-function makeMotes(count = 140) {
+function makeMotes(count = 360) {
   const pos = new Float32Array(count * 3);
   const seed = new Float32Array(count);
   for (let i = 0; i < count; i++) {
@@ -580,22 +500,42 @@ function makeMotes(count = 140) {
   g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPR: { value: 1 }, uAlpha: { value: 1 } },
+    uniforms: { uTime: { value: 0 }, uPR: { value: 1 }, uAlpha: { value: 1 },
+      uBeacon: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uTint: { value: new THREE.Color() } },
     vertexShader: /* glsl */`
       attribute float aSeed; uniform float uTime, uPR, uAlpha; varying float vA;
+      uniform vec4 uBeacon;
+      varying float vPull;
       void main(){
         vec3 p = position;
         float t = uTime * (0.12 + fract(aSeed) * 0.15) + aSeed;
         p += vec3(sin(t * 1.3) * 0.6, sin(t * 0.9) * 0.35, cos(t * 1.1) * 0.6);
+        // A handful of the existing fireflies trace two rising helices.
+        // Fade between positions rather than dragging motes across the lens.
+        vPull = 0.;
+        if (aSeed < 8. && uBeacon.w > .01) {
+          float h = fract(aSeed + uTime * .27);
+          float theta = h * 6.28 + uTime * 1.3 + step(4., aSeed) * 3.14159;
+          float radius = .18 + .11 * sin(3.14 * h) + .07 * fract(5. * aSeed);
+          vPull = smoothstep(.0, 1., uBeacon.w);
+          if (vPull > .5) p = uBeacon.xyz + vec3(radius * cos(theta), .06 + h * 1.58, radius * sin(theta));
+        }
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vA = (0.4 + 0.6 * pow(0.5 + 0.5 * sin(uTime * 1.7 + aSeed * 3.0), 3.0)) * smoothstep(-28.0, -8.0, mv.z) * uAlpha;
-        gl_PointSize = (3.0 + fract(aSeed * 7.0) * 3.0) * uPR * (6.0 / -mv.z);
+        if (vPull > .0) {
+          vA *= abs(2. * vPull - 1.);
+          if (vPull > .5) vA = (2. * vPull - 1.) * sin(3.14159 * fract(aSeed + uTime * .27)) * .85;
+        }
+        gl_PointSize = (4.5 + fract(aSeed * 7.0) * 5.5) * uPR * (6.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      varying float vA;
+      varying float vA, vPull;
+      uniform vec3 uTint;
       void main(){ float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard;
-        gl_FragColor = vec4(vec3(0.72, 0.9, 1.0), vA * pow(1.0 - r * 2.0, 2.0) * 0.85); }`,
+        vec3 colour = mix(vec3(2.95, 1.45, .37), uTint * 3. + .24, vPull);
+        gl_FragColor = vec4(colour, vA * pow(1.0 - r * 2.0, 2.0)); }`,
   });
   return new THREE.Points(g, m);
 }
@@ -878,9 +818,9 @@ const fxShader = {
     }`,
 };
 
-export function createWorld(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const pr = Math.min(window.devicePixelRatio, 1.75);
+export function createWorld(canvas, { lite, maxPR, reducedMotion }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const pr = maxPR;
   renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -911,6 +851,10 @@ export function createWorld(canvas) {
   const outdoor = new THREE.Group();
   const underground = new THREE.Group();
   underground.visible = false;
+  const vista = new THREE.Group();
+  const keep = citadel(C, skyDay, skyTime);
+  vista.add(keep);
+  outdoor.add(vista);
   const ridges = makeRidges();
   outdoor.add(ridges, makeTerrain(groundUniforms));
   scene.add(skyGroup, outdoor, underground);
@@ -918,7 +862,7 @@ export function createWorld(canvas) {
   const mistLow = makeMist(0.14, 0.18, 0.16, 0.05);
   const mistHigh = makeMist(0.7, 0.1, 0.06, 0.03);
   const motes = makeMotes();
-  const ash = makeAsh();
+  const ash = makeAsh(520);
   const leaves = makeLeaves();
   outdoor.add(mistLow, mistHigh, motes, ash, leaves);
 
@@ -926,7 +870,8 @@ export function createWorld(canvas) {
   const moon = new THREE.DirectionalLight(0xbcd0ff, 2.6);
   moon.position.copy(MOON_DIR).multiplyScalar(30).setY(16);
   moon.castShadow = true;
-  moon.shadow.mapSize.set(2048, 2048);
+  const shadowSize = lite ? 1024 : 2048;
+  moon.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(moon.shadow.camera, { left: -12, right: 12, top: 10, bottom: -6, near: 1, far: 70 });
   moon.shadow.bias = -0.0004;
   moon.shadow.normalBias = 0.02;
@@ -961,8 +906,14 @@ export function createWorld(canvas) {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
+    // Bloom blurs its input. Fewer samples leave the main scene and text crisp.
+    const bloomScale = renderer.getPixelRatio() * (lite ? 0.42 : 0.6);
+    bloom.setSize(Math.round(w * bloomScale), Math.round(h * bloomScale));
     bloom.resolution.set(w, h);
     camera.aspect = w / h;
+    // Frame the keep on the left and the moon on the right in portrait.
+    const portrait = camera.aspect < .9;
+    vista.position.set(portrait ? 9 : 0, 0, portrait ? -16 : 0);
     camera.updateProjectionMatrix();
     const p = renderer.getPixelRatio(); // the adaptive quality loop changes it after creation
     final.uniforms.uRes.value.set(w * p, h * p);
@@ -974,7 +925,7 @@ export function createWorld(canvas) {
   resize();
 
   const lightNdc = new THREE.Vector3(), camFwd = new THREE.Vector3();
-  let wind = 0, lastT = 0;
+  let wind = 0, lastT = 0, drift = 0;
   function update(t) {
     const dt = Math.min(Math.max(t - lastT, 0), 0.1);
     lastT = t;
@@ -1001,13 +952,16 @@ export function createWorld(canvas) {
     shafts.enabled = s > 0.002;
     shafts.add.uniforms.uStrength.value = s;
     skyGroup.position.copy(camera.position);
+    skyTime.value = t;
     stars.material.uniforms.uTime.value = t;
-    mistLow.material.uniforms.uTime.value = t;
-    mistHigh.material.uniforms.uTime.value = t;
-    if (ruinIn.value < 1) ruinIn.value = Math.min(1, ruinIn.value + dt / 3.5); // risen out of the fog, eased (shader)
+    drift += dt * sand * (3.5 + 2 * gust);
+    mistLow.material.uniforms.uTime.value = t + drift;
+    mistHigh.material.uniforms.uTime.value = t + drift;
+    ash.material.uniforms.uWind.value += drift * .54;
     if (groundRes && groundUniforms.uGMapIn.value < 1) groundUniforms.uGMapIn.value = Math.min(1, groundUniforms.uGMapIn.value + dt / 1.2); // the ground's maps fade in
     motes.material.uniforms.uTime.value = t;
     final.uniforms.uTime.value = t;
+    api.weather?.(t);
   }
 
   function setFocus(distance, amount) {
@@ -1038,25 +992,38 @@ export function createWorld(canvas) {
   const ASH = { night: new THREE.Color(0.32, 0.36, 0.46), day: new THREE.Color(0.42, 0.4, 0.38) };
   const LEAF = { night: new THREE.Color(0.035, 0.032, 0.035), day: new THREE.Color(0.16, 0.11, 0.07) };
   const forgeFog = new THREE.Color(0x0b0806);
-  let day = 0, warm = 0, under = false;
-  const mixC = (out, k) => out.copy(NIGHT[k]).lerp(DAY[k], day).lerp(DUSK[k], warm);
+  let day = 0, warm = 0, sand = 0, under = false;
+  const ochre = new THREE.Color(0xe9b678);
+  const mixC = (out, k) => {
+    out.copy(NIGHT[k]).lerp(DAY[k], day).lerp(DUSK[k], warm);
+  };
   const mixS = (k) => { const [n, d, w] = S[k]; const v = n + (d - n) * day; return v + (w - v) * warm; };
   const ridgeMats = ridges.children.map((m) => [m.material, m.userData.near ? 'ridgeNear' : 'ridgeFar']);
   function apply() {
     skyDay.value = day;
     for (const k of ['zenith', 'horizon', 'moonGlow', 'fog', 'haze', 'mist', 'disc', 'rim', 'band']) mixC(C[k], k);
-    for (const [m, k] of ridgeMats) mixC(m.color, k);
+    for (const [m, k] of ridgeMats) { mixC(m.color, k); m.color.lerp(C.fog,.48); }
     mixC(moon.color, 'key'); mixC(fill.color, 'fill');
     mixC(hemi.color, 'hemiSky'); mixC(hemi.groundColor, 'hemiGround');
-    lightDir.set(0.3, mixS('elev'), -1).normalize();
-    moon.position.copy(lightDir).multiplyScalar(30).setY(mixS('keyY'));
+    const portrait = camera.aspect < .9;
+    skyScale.value = portrait ? .55 : 1;
+    lightDir.set(portrait ? .174 * camera.aspect : Math.min(.297, camera.aspect * .193), mixS('elev') + (portrait ? -.023 : .012), -1).normalize();
+    moon.position.set(.3, 0, -1).normalize().multiplyScalar(30).setY(mixS('keyY'));
     hazeUniforms.uHazeA.value = mixS('hazeA');
     motes.material.uniforms.uAlpha.value = mixS('motes');
-    shaftStrength = mixS('shafts');
+    shaftStrength = mixS('shafts') * (portrait ? .26 : .7);
     shafts.add.uniforms.uTint.value.copy(C.moonGlow).lerp(C.disc, 0.5);
     // the plain sky around the light, so only the disc and halo cast shafts
     shafts.mask.uniforms.uFloor.value.copy(C.horizon).multiplyScalar(1.6);
     ash.material.uniforms.uColor.value.copy(ASH.night).lerp(ASH.day, day);
+    C.mist.lerp(ochre, .86 * sand);
+    C.haze.lerp(ochre, .48 * sand);
+    C.horizon.lerp(ochre, .39 * sand);
+    C.fog.lerp(ochre, .36 * sand);
+    mistLow.material.uniforms.uAlpha.value = .16 + sand * .26;
+    mistHigh.material.uniforms.uAlpha.value = .06 + sand * .15;
+    ash.material.uniforms.uColor.value.lerp(ochre, sand);
+    ash.geometry.setDrawRange(0, 44 + Math.round(476 * sand));
     leaves.material.uniforms.uColor.value.copy(LEAF.night).lerp(LEAF.day, day);
     final.uniforms.uGrade.value = under ? 0 : 1;
     // Underground smithy (camera near y = -12.4): nothing from outside may show
@@ -1070,7 +1037,8 @@ export function createWorld(canvas) {
     scene.fog.color.copy(under ? forgeFog : C.fog);
     scene.fog.density = under ? 0.06 : mixS('density');
   }
-  function setDaylight(d, tint) {
+  function setDaylight(d, tint, dust = 0) {
+    sand = dust;
     day = Math.min(1, Math.max(0, d));
     warm = tint ?? Math.pow(Math.sin(Math.PI * day), 1.5) * 0.85;
     apply();
@@ -1095,6 +1063,11 @@ export function createWorld(canvas) {
   // this puts that pause where it costs least (warm.js, main.js).
   function rehearse(below = false) {
     const rt = renderer.getRenderTarget(), wasUnder = under, hold = api.shadowHold;
+    const targets = [composer.readBuffer, composer.writeBuffer, bokeh.renderTargetDepth];
+    for (const target of targets) {
+      target.scissor.set(0, 0, 4, 4);
+      target.scissorTest = true;
+    }
     const touched = [], shown = [], fading = new Set();
     scene.traverse((o) => {
       if ((o.isMesh || o.isPoints || o.isSprite) && o.frustumCulled) { o.frustumCulled = false; touched.push(o); }
@@ -1122,6 +1095,7 @@ export function createWorld(canvas) {
         flip();
       }
     } finally {
+      for (const target of targets) target.scissorTest = false;
       if (wasUnder !== under) setUnderground(wasUnder);
       api.shadowHold = Math.max(hold, 1); // the light set may have changed under three's feet
       lit.forEach(([l, a]) => { l.shadow.autoUpdate = a; });
@@ -1134,8 +1108,21 @@ export function createWorld(canvas) {
   // quality.fx (main.js) switches the shafts and the wind particles off first when
   // frames run slow; windPhase() can be set to follow the wind sound's LFO.
   const api = {
-    renderer, scene, camera, composer, resize, update, setFocus, setUnderground, setDaylight, mistHoles, crack,
-    outdoor, underground, depthPass: bokeh.materialDepth, rehearse,
+    parallel: renderer.extensions.has('KHR_parallel_shader_compile'),
+    lite, renderer, scene, camera, composer, resize, update, setFocus, setUnderground, setDaylight, mistHoles, crack,
+    outdoor, underground, moon, skyColors: C, depthPass: bokeh.materialDepth, rehearse,
+    interactionPasses: [bokeh, fxPass],
+    beacon(slot, dt) {
+      const { uBeacon, uTint } = motes.material.uniforms;
+      const v = uBeacon.value;
+      const target = slot?.root.position;
+      const same = target && target.x === v.x && target.z === v.z;
+      if (target && !same && v.w <= 0.5) {
+        v.set(target.x, target.y, target.z, v.w);
+        uTint.value.set(slot.entry.accent);
+      }
+      v.w = THREE.MathUtils.clamp(v.w + dt * (same ? 2.6 : -4.5), 0, 1);
+    },
     shadowHold: 1, // frames to leave the shadow maps as they are (the first: no lights taken stock of yet)
     quality: { dof: true, fx: true }, windPhase: null,
     render: () => {
@@ -1148,7 +1135,7 @@ export function createWorld(canvas) {
     groundImpact: (m) => groundImpact(m, groundUniforms),
     // The moon's shadow map at full (2048) or half detail (main.js adapt: cheaper before resolution goes).
     setShadowDetail(full) {
-      const n = full ? 2048 : 1024;
+      const n = full ? shadowSize : shadowSize / 2;
       if (moon.shadow.mapSize.x === n) return;
       moon.shadow.mapSize.set(n, n);
       moon.shadow.map?.dispose();
@@ -1167,6 +1154,7 @@ export function createWorld(canvas) {
         if (Object.values(next).some((t) => !t.image)) return;
         await uploadTextures(api, Object.values(next));
         for (const [k, t] of Object.entries(next)) { const old = groundUniforms[k].value; groundUniforms[k].value = t; old.dispose(); }
+        if (reducedMotion) groundUniforms.uGMapIn.value = 1;
         groundRes = res;
       } finally { api.groundBusy = false; }
     },
@@ -1174,10 +1162,6 @@ export function createWorld(canvas) {
     shown: false,
     ruins: null,
   };
-  // ruinsArrived / farArrived: the ring / the far kingdom in and compiling; ruins: both in the scene
-  let arrived, farArrived;
-  api.ruinsArrived = new Promise((r) => { arrived = r; });
-  api.farArrived = new Promise((r) => { farArrived = r; });
-  api.ruins = loadRuins(api, outdoor, aniso, arrived, farArrived).then((r) => { if (r && api.shown) ruinIn.value = 0; return r; });
+  api.ruins = Promise.resolve(keep);
   return api;
 }

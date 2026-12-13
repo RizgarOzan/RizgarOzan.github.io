@@ -21,15 +21,15 @@ export function daylight(hour) {
 // working = the hammer is going.
 const WHERE = {
   tr: {
-    sleep: 'Büyük ihtimalle uyuyorum; ocak kor hâlinde bekliyor.',
+    sleep: 'Ocakta son közler kaldı.',
     school: 'Akşam 5’e kadar okuldayım.',
-    morning: 'Güne başlıyorum; ocağı yeni yaktım.',
+    morning: 'Ocağı yeni yaktım.',
     forge: 'Büyük ihtimalle örsün başındayım.',
   },
   en: {
-    sleep: 'Probably asleep; the fire is down to embers.',
+    sleep: 'Only embers remain.',
     school: 'At school until 5 pm.',
-    morning: 'Starting the day; I just lit the fire.',
+    morning: 'I just lit the fire.',
     forge: 'Probably at the anvil.',
   },
 };

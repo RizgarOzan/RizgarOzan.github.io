@@ -4,15 +4,15 @@
 // GSAP timelines. Only one timeline is ever alive, so nothing overlaps.
 import * as THREE from 'three';
 import { gsap } from 'gsap';
-import { loadGLB, linkSpeed } from './loader.js';
+import { loadGLB, loadFieldGLB } from './loader.js';
 import { warm, uploadTextures } from './warm.js';
-import { entries, slots as SLOT_POS } from '../data.js';
+import { entries, slots as SLOT_POS, modelURL } from '../data.js';
 import { collectSway } from './sway.js';
 
 const HOME = { pos: new THREE.Vector3(0, 1.0, 6.3), look: new THREE.Vector3(0, 1.12, -1.4) };
 // The opening glide: from high over the field's edge, past the ruins' skyline, down among the swords.
-const INTRO = { pos: new THREE.Vector3(-4.6, 4.6, 15.5), look: new THREE.Vector3(2.2, 3.6, -14) };
-const INTRO_VIA = new THREE.Vector3(-2.4, 2.1, 10.6);
+const INTRO = { pos: new THREE.Vector3(-0.74, 1.55, 8.6), look: new THREE.Vector3(0.1, 1.08, -2.6) };
+const INTRO_VIA = new THREE.Vector3(-0.45, 1.25, 7.7);
 const FORGE = { pos: new THREE.Vector3(0.5, -12.35, 6.4), look: new THREE.Vector3(0.45, -12.95, -1) }; // smithy fallback pose
 const RAISE_CLEAR = 0.42; // how far above the ground the lowest point floats when inspected
 // An open weapon sways side to side (face-on at the middle) instead of turning round.
@@ -53,7 +53,7 @@ function heightOf(obj) {
 
 // assets/weapons/<id>.glb; rejects when the file is missing (callers decide what stands in).
 export async function loadWeapon(id, priority) {
-  const gltf = await loadGLB(`assets/weapons/${id}.glb`, priority);
+  const gltf = await (priority >= 10 ? loadGLB : loadFieldGLB)(modelURL(id), priority);
   gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return { build: () => gltf.scene.clone(true), update: null };
 }
@@ -71,7 +71,7 @@ const impactCache = new Map();
 const impactTint = new THREE.Color(1, 1, 1); // world.js re-materials the craters with the ground texture
 function loadImpact(variant, world, priority) {
   if (!impactCache.has(variant)) {
-    impactCache.set(variant, loadGLB(`assets/env/impact-${variant}.glb`, priority).then((gltf) => {
+    impactCache.set(variant, loadFieldGLB(`assets/field/impact-${variant}.glb`, priority).then((gltf) => {
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true;
@@ -104,7 +104,22 @@ function makeMound(accent) {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uColor: { value: new THREE.Color(accent) }, uA: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uColor; uniform float uA; varying vec2 vUv; void main(){ float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.55, r) * smoothstep(0.3, 0.62, r); gl_FragColor = vec4(uColor, a * uA); }',
+      fragmentShader: /* glsl */`
+        uniform vec3 uColor;
+        uniform float uA;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = (vUv - 0.5) * 2.;
+          float r = length(p);
+          float angle = atan(p.y, p.x);
+          float w = clamp(fwidth(r), .003, .045);
+          float orbit = 1. - smoothstep(.0, w, abs(r - .83));
+          float ticks = smoothstep(.91, .99, cos(angle * 32.)) * (1. - smoothstep(.01, .04, abs(r - .76)));
+          float points = smoothstep(.93, .995, cos(angle * 8.)) * (1. - smoothstep(.02, .085, abs(r - .83)));
+          float halo = smoothstep(.48, .6, r) * (1. - smoothstep(.6, 1., r));
+          vec3 ink = mix(uColor, vec3(1., .82, .53), .46);
+          gl_FragColor = vec4(ink, uA * (.13 * halo + .46 * orbit + .4 * ticks + .7 * points));
+        }`,
     }),
   );
   ring.rotation.x = -Math.PI / 2;
@@ -319,13 +334,22 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
   // Each slot stands ready (its light, ring and place in the V) from the start; its
   // sword is planted the moment its model and crater are in and warmed, front
-  // sword first, and fades in. Lights never come or go, so nothing recompiles.
+  // sword first, and rises into view. Lights never come or go, so nothing recompiles.
+  // Keep the outer projects inside the frame on square and tablet screens.
+  // On phones the camera still travels between the full-size positions.
+  function layoutSlot(i, root, light) {
+    const aspect = window.innerWidth / window.innerHeight;
+    const spread = aspect < .9 ? 1 : Math.min(1, aspect / 1.65);
+    const [x, z] = SLOT_POS[i];
+    root.position.set(x * spread, 0, z);
+    root.rotation.y = Math.atan2(HOME.pos.x - root.position.x, HOME.pos.z - z);
+    root.updateMatrixWorld();
+    light.position.set(0, 0.75, 0.45).applyMatrix4(root.matrixWorld);
+  }
+
   const hits = [];
   const slots = fieldEntries.map((entry, i) => {
-    const [x, z] = SLOT_POS[i];
     const root = new THREE.Group();
-    root.position.set(x, 0, z);
-    root.rotation.y = Math.atan2(HOME.pos.x - x, HOME.pos.z - z);
     const lift = new THREE.Group();
     const spin = new THREE.Group();
     root.add(lift);
@@ -343,8 +367,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const hsl = lightCol.getHSL({});
     lightCol.setHSL(hsl.h, hsl.s * 0.3, Math.max(hsl.l, 0.6));
     const light = new THREE.PointLight(lightCol, 0, 1.4, 2);
-    root.updateMatrixWorld();
-    light.position.set(0, 0.75, 0.45).applyMatrix4(root.matrixWorld);
+    layoutSlot(i, root, light);
     outdoor.add(light);
     outdoor.add(root);
 
@@ -356,11 +379,11 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       hover: new Spring(0, 140), glow: new Spring(0, 60), fade: new Spring(1, 110), appear: { v: 0 },
       c: { raise: 0, straight: 0, shake: 0, spin: 0, drag: 0, swayT: 0 },
     };
-    s.plant = (mod, earth, arrived) => plant(s, mod, earth, arrived).then(planted);
+    s.plant = (mod, earth) => plant(s, mod, earth).then(planted);
     return s;
   });
 
-  async function plant(s, mod, earth, arrived) {
+  async function plant(s, mod, earth) {
     const { entry, i, spin } = s;
     // Built off-stage, warmed, then put in the ground.
     const stage = new THREE.Group();
@@ -389,7 +412,11 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const own = (m) => {
       if (!clones.has(m)) {
         const c = m.clone();
-        if (c.isMeshStandardMaterial) patchBlade(c, bladeU);
+        if (c.isMeshStandardMaterial) {
+          // Identical material variants share a stable shader label regardless of download order.
+          c.name = 'FieldMetal';
+          patchBlade(c, bladeU);
+        }
         // r170 only applies envMapIntensity to a material's own envMap, so the
         // dark-blade boost needs the scene's reflection map set on the material
         if (entry.env && 'envMapIntensity' in c) { c.envMap = scene.environment; c.envMapIntensity = entry.env * (scene.environmentIntensity ?? 1); }
@@ -425,51 +452,48 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
     stage.add(held);
     if (earth) stage.add(earth);
-    // In the ground (still unseen: appear is 0) for warm.js's rehearsal frame, then shown.
+    // The slot is pickable only after its materials and hit target are ready.
     const putIn = () => {
       weapons.forEach((w) => spin.add(w.holder));
       if (earth) s.mound.add(earth);
       s.root.add(hit);
       hits.push(hit);
-      s.root.userData.landing = true;
       Object.assign(s, { weapons, top, sink, fadeMats: [...clones.values()], sway, hit, faded: undefined });
     };
-    const warmed = warm(world, stage, { shadows: ['depth'], depthPass: world.depthPass, fade: true, stage: putIn });
-    arrived();
+    const warmed = warm(world, stage, { shadows: ['depth'], stage: putIn });
     try { await warmed; } catch (err) { console.error(err); if (!s.hit) putIn(); }
-    s.root.userData.landing = false;
     s.planted = true;
     // Rises out of nothing once the field is on screen; already there if it beat the first frame.
-    if (world.shown && !reducedMotion) gsap.to(s.appear, { v: 1, duration: 1.2, ease: 'power2.out' });
+    if (world.shown && !reducedMotion) gsap.to(s.appear, { v: 1, duration: 0.32, ease: 'power2.out' });
     else s.appear.v = 1;
   }
 
   // Front sword first: its crater and model are asked for before the next slot's.
   const mods = {};
-  const arrivals = slots.map((s) => {
+  slots.forEach((s) => {
     const id = s.entry.weapon;
     const earth = crater(world, s.i);
-    mods[id] ||= loadWeapon(id, s.i).catch((err) => {
+    mods[id] ||= loadWeapon(id, Math.min(s.i, 4)).catch((err) => {
       // One broken model must not take the whole site down.
       console.error(`weapon "${id}" failed to load`, err);
       return placeholder;
     });
-    return new Promise((arrived) => {
-      Promise.all([mods[id], earth]).then(([mod, e]) => s.plant(mod, e, arrived)).catch((err) => { arrived(); console.error(err); });
-    });
+    Promise.all([mods[id], earth]).then(([mod, e]) => s.plant(mod, e)).catch(console.error);
   });
 
   // Sharp copies: the field stands on light copies (512 px textures, simplified meshes). A
   // sword's full set, assets/weapons/<id>-hd.glb (same node and material names), is fetched
-  // when it is opened or, on a fast line, hovered; its maps are uploaded first, then maps and
+  // when it is opened. Its maps are uploaded first, then maps and
   // geometries are swapped into the standing sword in one go. The materials, the sway nodes,
   // the hit box and the fade list stay what they are, so nothing else needs to know.
   const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
   const sharp = {};
   function sharpen(i, priority = 20) {
     const s = slots[i];
-    if (!s || sharp[i] || s.entry.hd === false) return sharp[i];
-    sharp[i] = Promise.all([loadGLB(`assets/weapons/${s.entry.weapon}-hd.glb`, priority), s.ready]).then(async ([gltf]) => {
+    if (!s || sharp[i]) return sharp[i];
+    // Two projects already have their detailed mesh under the original name.
+    const suffix = s.entry.hd === false ? '' : '-hd';
+    sharp[i] = Promise.all([loadGLB(`assets/weapons/${s.entry.weapon}${suffix}.glb`, priority), s.ready]).then(async ([gltf]) => {
       const byName = new Map(), hdMesh = new Map();
       gltf.scene.traverse((o) => {
         if (o.isMesh) hdMesh.set(o.name, o);
@@ -484,15 +508,19 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
         // (three draws only the first vertex colour: an extra color_1 in one file changes nothing)
         const used = (g) => Object.keys(g.attributes).filter((k) => !/^color_\d+$/.test(k)).sort().join();
         const same = used(o.geometry) === used(hd.geometry);
-        if (same) geos.push([o, hd.geometry]); else console.warn(`sharp copy of "${s.entry.weapon}": ${o.name} has other attributes, kept light`);
+        if (same) geos.push([o, hd]); else console.warn(`sharp copy of "${s.entry.weapon}": ${o.name} has other attributes, kept light`);
       });
       await uploadTextures(world, pairs.flatMap(([, h]) => MAPS.map((k) => h[k]).filter(Boolean)));
       for (const [m, h] of pairs) for (const k of MAPS) if (m[k] && h[k]) m[k] = h[k];
-      for (const [o, g] of geos) o.geometry = g; // the light geometry stays with the cached model (mods), not disposed
+      for (const [o, hd] of geos) {
+        // Each quantized mesh carries its own position range in the node transform.
+        o.geometry = hd.geometry;
+        o.position.copy(hd.position);
+        o.scale.copy(hd.scale);
+      }
     }).catch((err) => console.error(`sharp copy of "${s.entry.weapon}" failed`, err));
     return sharp[i];
   }
-  const fastLine = () => linkSpeed() > 1e6;
 
   // ---------- camera rig ----------
   const rig = { pos: INTRO.pos.clone(), look: INTRO.look.clone(), shiftX: 0, shiftY: 0, shake: 0 };
@@ -503,7 +531,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   function homePose(i) {
     if (!isPortrait()) return HOME;
     const P = slots[Math.max(i, 0)].root.position;
-    return { pos: new THREE.Vector3(P.x * 0.9, 1.25, P.z + 5.2), look: new THREE.Vector3(P.x, 0.82, P.z - 0.4) };
+    return { pos: new THREE.Vector3(P.x * 0.9, 0.68, P.z + 5.2), look: new THREE.Vector3(P.x, 0.85, P.z - 0.4) };
   }
 
   function moveRig(pose, duration, ease = 'power3.inOut') {
@@ -663,7 +691,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   }
 
   function applyFade(s) {
-    const f = s.fade.v * s.appear.v;
+    const f = s.fade.v;
     const faded = f < 0.995;
     if (faded !== s.faded) {
       s.faded = faded;
@@ -674,7 +702,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       });
     }
     if (faded) s.fadeMats.forEach((m) => { m.opacity = m.userData.baseOpacity * Math.max(f, 0); });
-    s.root.visible = f > 0.02;
+    s.root.visible = s.planted && f > 0.02;
   }
 
   function open(i) {
@@ -746,23 +774,33 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
 
   // Opening shot: the camera settles into the field, lights wake up one by one.
   // Any click, key or scroll hurries it (hurry()).
-  function intro() {
+  function intro(elapsed = 0) {
     if (isPortrait()) { hovered = 0; externalHover = true; }
     const end = homePose(0);
     const path = new THREE.CatmullRomCurve3([INTRO.pos.clone(), INTRO_VIA, end.pos.clone()], false, 'centripetal');
     const g = { p: 0 };
     const tl = gsap.timeline();
     tl.to(g, {
-      p: 1, duration: reducedMotion ? 0.01 : 2.8, ease: 'power2.inOut',
+      p: 1, duration: reducedMotion ? 0.01 : 0.64, ease: 'power2.inOut',
       onUpdate: () => {
         path.getPoint(g.p, rig.pos);
         // the eye comes down off the skyline a little after the camera starts to sink
         rig.look.lerpVectors(INTRO.look, end.look, THREE.MathUtils.smootherstep(g.p, 0.08, 1));
       },
     });
-    slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, 0.6 + k * 0.12));
-    return run(tl).then(() => { state = 'home'; settle(); });
+    slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, reducedMotion ? 0 : 0.08 + k * 0.075));
+    const done = run(tl);
+    tl.time(Math.min(elapsed, tl.duration()), false);
+    return done.then(() => { state = 'home'; settle(); });
   }
+
+  // A single reflection travels from the centre out after landing. Use
+  // the existing material and cancel if the visitor has already moved on.
+  if (!reducedMotion) Promise.all(slots.map(s => s.ready)).then(() => {
+    slots.forEach(s => gsap.delayedCall(0.75 + Math.abs(SLOT_POS[s.i][0]) * 0.15, () => {
+      if (state === 'home' && s.glintT >= 1.6 && !s.hoverWas) s.glintT = 0;
+    }));
+  });
 
   // Portrait: bring a slot into frame without opening it.
   function focusSlot(i) {
@@ -774,6 +812,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   // move is under way it waits for the move to end (update() calls it then).
   function relayout() {
     if (busy || !(state === 'home' || state === 'open' || state === 'forge')) { relayoutQueued = true; return; }
+    slots.forEach((s) => layoutSlot(s.i, s.root, s.light));
     if (state === 'forge' && typeof at === 'string') { const target = at; at = null; request(target); return; }
     if (state === 'home') moveRig(homePose(hovered), 0.6);
     else if (state === 'open' && current >= 0) {
@@ -789,7 +828,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2(9, 9);
 
-  // A slot counts once its sword has landed and mostly faded in.
+  // A slot counts once its sword has landed and mostly risen above the ground.
   const ready = (i) => !!slots[i]?.planted && slots[i].appear.v > 0.6;
   function pick() {
     if (ndc.x > 2) return -1;
@@ -828,8 +867,9 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   function update(t, dt) {
     if (state === 'home' || state === 'intro') {
       const p = pick();
-      if (p !== hovered && !externalHover) { hovered = p; if (p >= 0 && fastLine()) sharpen(p, 6); }
+      if (p !== hovered && !externalHover) hovered = p;
     }
+    if (!reducedMotion && !below) world.beacon(state === 'home' && ready(hovered) ? slots[hovered] : null, dt);
     // The smithy loaded after the camera went down on the fallback pose: frame the real one.
     if (repose && !busy && (state === 'forge' || !below)) {
       repose = false;
@@ -850,8 +890,11 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       const hv = s.hover.v;
       const dimmed = current >= 0 && !isCur ? 0.25 : 1;
       const vis = Math.max(s.fade.v, 0) * s.appear.v;
-      s.light.intensity = (0.25 + hv * 0.6 + (isCur ? 0.2 : 0)) * s.glow.v * dimmed * vis;
-      s.ring.material.uniforms.uA.value = hv * 0.18 * s.glow.v * vis;
+      s.light.intensity = (0.4 + hv * 0.75 + (isCur ? 0.2 : 0)) * s.glow.v * dimmed * vis;
+      s.ring.visible = hv > 0.005 && vis > 0.01;
+      s.ring.material.uniforms.uA.value = hv * s.glow.v * vis;
+      s.ring.scale.setScalar(isPortrait() ? .64 : .82);
+      s.ring.rotation.z = reducedMotion ? 0 : t * 0.065;
 
       // glint: one sweep up the blade each time the hover starts (still light
       // under reduced motion); rim: up while the weapon is open
@@ -864,13 +907,13 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
         s.glintT += flaring ? dt * warp.v / 0.5 : dt / 0.8;
         bu.uGlint.value.set(s.glintT * 1.35 - 0.2, Math.sin(Math.min(s.glintT, 1) * Math.PI) * vis * (flaring ? 1 + 2.4 * flare.a : 1));
       } else bu.uGlint.value.y = 0;
-      bu.uRimA.value = (isCur ? focus.v * 0.32 : 0) + hv * 0.05;
+      bu.uRimA.value = (isCur ? focus.v * 0.32 : 0) + hv * 0.18 + 0.064 * vis;
       if (bu.uGlint.value.y > 0 && s.planted) bu.uHolderInv.value.copy(s.weapons[0].holder.matrixWorld).invert();
       // the ground mist parts around each blade, wider while it is raised or hovered
       world.mistHoles?.[s.i]?.set(s.root.position.x, s.root.position.z, vis > 0.05 ? 0.55 + hv * 0.2 + Math.min(s.c.raise, 1) * 0.6 : 0, 0);
 
       const bob = Math.sin(t * 1.4 + s.i) * 0.035 * s.c.straight;
-      s.lift.position.y = hv * 0.06 + s.c.raise + bob;
+      s.lift.position.y = hv * 0.06 + s.c.raise + bob - s.top * (1 - s.appear.v);
       const sh = s.c.shake;
       s.lift.rotation.z = sh ? Math.sin(t * 55) * 0.012 * sh : 0;
       s.lift.rotation.x = sh ? Math.cos(t * 47) * 0.008 * sh : 0;
@@ -955,9 +998,8 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
   return {
     count: slots.length,
     // every sword is in the ground
+    front: slots[0].ready,
     planted: Promise.all(slots.map((s) => s.ready)),
-    // every sword is downloaded and compiling (lands at the next settle)
-    arrived: Promise.all(arrivals),
     intro,
     hurry() { if (state === 'intro' && busy) busy.timeScale(4); },
     update,
@@ -970,8 +1012,6 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     get asked() { return asked; },
     ready,
     isPlanted: (i) => !!slots[i]?.planted,
-    // every sword's sharp copy, one after another (main.js: only on a fast line)
-    async sharpenAll() { for (const s of slots) await sharpen(s.i); },
     get ndc() { return ndc; },
     attachForge(f) {
       forge = f;

@@ -44,6 +44,27 @@ export function linkSpeed() {
   return ms ? (bytes / ms) * 1000 : 0;
 }
 
+import { takeMesh } from '../mesh.js';
+// Consume requests already in the browser preload cache without making
+// network concurrency wait on image decoding, uploads or shader compilation.
+const starting = new Map();
+export function prepareModel(url) {
+  if (!window.DecompressionStream) return;
+  starting.set(url, takeMesh(url).then(bytes =>
+    bytes && gltfLoader.parseAsync(bytes, url.slice(0, url.lastIndexOf('/') + 1))).catch(() => null));
+}
+export function loadFieldGLB(url, priority) {
+  if (!navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType)) {
+    if (starting.has(url)) {
+      const job = starting.get(url);
+      starting.delete(url);
+      return job.then(model => model || gltfLoader.loadAsync(url));
+    }
+    return gltfLoader.loadAsync(url);
+  }
+  return loadGLB(url, priority);
+}
+
 export function loadGLB(url, priority = 5) {
   return new Promise((resolve, reject) => {
     const job = { priority, run: () => gltfLoader.loadAsync(url).then(resolve, reject) };
