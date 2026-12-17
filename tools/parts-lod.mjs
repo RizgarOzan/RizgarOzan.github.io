@@ -42,12 +42,12 @@ if (Object.keys(ratios).length) {
     if (!(ratio < 1)) continue;
     for (const prim of mesh.listPrimitives()) {
       const before = prim.getIndices().getCount() / 3;
-      simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error: 0.001 });
+      simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error: +opt('--error', 0.001) });
       console.log(`  ${mesh.getName().padEnd(20)} tris ${String(before).padStart(6)} -> ${String(prim.getIndices().getCount() / 3).padStart(6)}`);
     }
   }
 }
 // keepLeaves: the empties are placement markers (the smithy's anvil_slot, log_slot, rack_slot_*)
-await doc.transform(prune({ keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+await doc.transform(prune({ keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: opt('--level', 'medium') }));
 await io.write(out, doc);
 console.log(`${out}: ${(statSync(out).size / 1024).toFixed(0)} KB`);

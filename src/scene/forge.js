@@ -1,7 +1,7 @@
 // The smithy under the field (Demirhane): reached by scrolling down.
 // The anvil holds what is being forged right now, the slate board carries the
 // open-source ledger, and the wall rack holds favourite blades that have no
-// project yet. The room itself is assets/env/forge.glb (tools/blender/forge_room.py);
+// project yet. The room itself is assets/env/forge-fast.glb (tools/blender/forge_room.py);
 // its empties mark where things go. Without the file a bare room stands in.
 // A hammer with no smith works the hot blade while Rızgar is probably at the
 // forge (clock.js); otherwise it lies on the anvil and the hearth burns low.

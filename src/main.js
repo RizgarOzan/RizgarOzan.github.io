@@ -92,14 +92,14 @@ export async function start() {
     }
   }, { passive: true });
   window.addEventListener('resize', () => { world.resize(); updateSky(); field.relayout(); });
-  // The room and module can load together. Keep the four decorative weapons
+  // The room and module can load together. Keep the decorative weapons
   // off the network until the visitor actually requests the smithy.
   let forgeJob, startWeapons;
   const weaponsWanted = new Promise(resolve => { startWeapons = resolve; });
   function loadForge(background = false) {
     if (!background) startWeapons();
     if (forgeJob) return;
-    const roomLoad = loadGLB('assets/env/forge.glb', 1).catch(() => null);
+    const roomLoad = loadGLB('assets/env/forge-fast.glb', 1).catch(() => null);
     forgeJob = import('./scene/forge.js')
       .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
       .then((f) => {
