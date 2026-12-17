@@ -40,6 +40,7 @@ done
 if [ assets/env/forge.glb -nt assets/env/forge-fast.glb ]; then
   node tools/parts-lod.mjs assets/env/forge.glb assets/env/forge-fast.glb --tex 256 --tex-big 512 --big 'rock_wall_08_Diffuse|monastery_stone_floor_Diffuse' --quality 76 --error 0.01 --level high back_wall=0.18 floor=0.18 ceiling=0.18 side_wall_l=0.35 side_wall_r=0.35 shaft=0.3 roots=0.35 grindstone=0.5 weapon_rack=0.6
 fi
+python3 tools/forge-parts.py
 for f in assets/env/impact-*.glb; do
   fresh "$f" || continue
   gt webp "$f" "$f.tmp.glb" --quality 95 && gt meshopt "$f.tmp.glb" "$f" && rm "$f.tmp.glb"

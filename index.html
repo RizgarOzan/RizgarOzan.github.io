@@ -41,20 +41,20 @@
       const direct = /^#\/(demirhane|gizli|acik-kaynak)$/.test(location.hash);
       function preloadRoom() {
         const room = document.createElement('link');
-        Object.assign(room, { rel: 'preload', as: 'fetch', href: 'assets/env/forge-fast.glb',
-          crossOrigin: 'anonymous', fetchPriority: direct ? 'high' : 'low' });
+        Object.assign(room, { rel: 'preload', as: 'fetch', href: 'assets/env/forge-core.bin?v=1',
+          crossOrigin: 'anonymous', fetchPriority: direct ? 'high' : 'auto' });
         document.head.appendChild(room);
       }
       document.head.appendChild(link);
       if (direct || (!document.hidden && !location.hash && matchMedia('(pointer: fine)').matches)) {
         preloadRoom();
-        const forgeModule = 'dist/forge-BM7PD6KS.js';
+        const forgeModule = 'dist/forge-K4XSIB5W.js';
         const preload = document.createElement('link');
         Object.assign(preload, { rel: 'modulepreload', href: forgeModule });
         document.head.appendChild(preload);
       }
     }
-    const sceneModules = ["dist/chunk-63AUGQC6.js","dist/chunk-BWWVVLHM.js","dist/main-JCG6VHUP.js","dist/chunk-MLRGZBW2.js"];
+    const sceneModules = ["dist/chunk-63AUGQC6.js","dist/chunk-BWWVVLHM.js","dist/main-P2267FZ6.js","dist/chunk-ARD4N4KT.js"];
     for (const href of [...sceneModules, 'vendor/three/examples/jsm/libs/meshopt_decoder.module.js']) {
       const preload = document.createElement('link');
       Object.assign(preload, { rel: 'modulepreload', href, fetchPriority: 'high' });
@@ -69,7 +69,7 @@
 </script>
 <link rel="stylesheet" href="styles.css?v=14b">
 <link rel="stylesheet" href="portfolio.css?v=20261214-rose">
-<script type="module" src="dist/main.js?v=20261217-parallel"></script>
+<script type="module" src="dist/main.js?v=20261217-staged"></script>
 </head>
 <body class="is-list">
 <script>

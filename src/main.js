@@ -7,7 +7,8 @@ import { clearPrograms } from './prelink.js';
 import { createAudio } from './audio.js';
 import { bindSky } from './sky.js';
 import { fieldAssets } from './data.js';
-import { linkSpeed, prepareModel, loadGLB } from './scene/loader.js';
+import { loadRoom } from './scene/room.js';
+import { linkSpeed, prepareModel } from './scene/loader.js';
 
 const body = document.body;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -99,7 +100,7 @@ export async function start() {
   function loadForge(background = false) {
     if (!background) startWeapons();
     if (forgeJob) return;
-    const roomLoad = loadGLB('assets/env/forge-fast.glb', 1).catch(() => null);
+    const roomLoad = loadRoom().catch(() => null);
     forgeJob = import('./scene/forge.js')
       .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
       .then((f) => {

@@ -330,21 +330,25 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   boardCv.width = 2048; boardCv.height = 1237;
   let mood = whereabouts(clockNow());
   const boardReady = boardCanvas(boardCv, mood);
-  let room = null;
+  let room = null, details;
   try {
-    room = (await roomLoad)?.scene;
+    const model = await roomLoad;
+    room = model?.scene;
+    details = model?.details;
   } catch { /* bare room below */ }
-  if (room) {
+  function shadows(root) {
     // Only props cast shadows (walls and floor just receive): the fire's cube
     // shadow renders the casters six times, so this keeps it cheap.
     const size = new THREE.Vector3();
-    room.traverse((o) => {
+    root.traverse((o) => {
       if (!o.isMesh) return;
       o.receiveShadow = true;
       o.geometry.computeBoundingBox();
       o.castShadow = o.geometry.boundingBox.getSize(size).multiply(o.getWorldScale(new THREE.Vector3())).length() < 2.5;
     });
-  } else room = fallbackRoom();
+  }
+  if (room) shadows(room);
+  else room = fallbackRoom();
   group.add(room);
   room.updateMatrixWorld(true);
   const spot = (name, fb) => {
@@ -482,7 +486,7 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   group.add(board);
 
   // Unfinished favourites on the wall rack; the room's own chains and hanging tools.
-  const sway = collectSway(room);
+  const sway = details ? [] : collectSway(room);
   const rackHits = [];
   const rackTops = [];
   const box3 = new THREE.Box3();
@@ -555,6 +559,18 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   lateTarget.fog = scene.fog;
   lateTarget.environment = scene.environment;
   lateTarget.add(lights.clone(true));
+  if (details) details().then(async ({ scene: props }) => {
+    shadows(props);
+    sway.push(...collectSway(props));
+    const landed = warm(world, props, {
+      target: lateTarget, shadows: ['depth', 'distance'], batch: 'forge',
+      stage: () => { props.visible = false; room.add(props); },
+    });
+    await settle(world, { below: true, batch: 'forge' });
+    await landed;
+    props.visible = true;
+    room.userData.detailsReady = true;
+  }).catch(err => console.error('forge details failed', err));
   const blades = rack.map((id, k) => [id, (mod, parent) => hangRack(k, mod, parent)]);
   blades.push(['leviathan', setAxe]);
   for (const [k, [id, place]] of blades.entries()) {
