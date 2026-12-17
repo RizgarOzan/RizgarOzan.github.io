@@ -24,7 +24,10 @@ export async function start() {
   const canPrefetch = !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType);
   const prefetchRoom = !lite && !document.hidden && !location.hash && matchMedia('(pointer: fine)').matches;
   // Decode the room alongside the field, before the renderer bakes reflections.
-  let earlyRoom = prefetchRoom || ui.wantsForge() ? loadRoom().catch(() => null) : null;
+  // On a slow start, avoid decoding both scenes at once. Direct links and
+  // explicit requests still take priority over background preparation.
+  const deferRoom = prefetchRoom && performance.now() > 3000;
+  let earlyRoom = (prefetchRoom && !deferRoom) || ui.wantsForge() ? loadRoom().catch(() => null) : null;
   if (canPrefetch) {
     for (const url of fieldAssets) prepareModel(url);
     // Let the decoder workers start before generating the reflection map.
@@ -32,7 +35,9 @@ export async function start() {
   }
   const pending = window.landscapeReady;
   delete window.landscapeReady;
-  const landscape = (pending && await Promise.race([pending, new Promise(r => setTimeout(r, 180))])) || buildLandscape();
+  // The worker stops before the synchronous fallback runs. A slow worker
+  // must never cause two copies of the city to be built at the same time.
+  const landscape = (await pending) || buildLandscape();
   const cameraStart = performance.now();
   const world = createWorld(canvas, { lite, maxPR, reducedMotion, landscape });
   const updateSky = bindSky(world);
@@ -111,9 +116,10 @@ export async function start() {
     if (!background) { allowRoomDraw(); startWeapons(); }
     if (forgeJob) return;
     const roomDraw = firstDraw.then(() => prepareForgePrograms(world.renderer.getContext()));
-    const roomLoad = earlyRoom || loadRoom().catch(() => null);
+    const wait = background && deferRoom ? firstDraw : Promise.resolve();
+    const roomLoad = earlyRoom || wait.then(loadRoom).catch(() => null);
     earlyRoom = null;
-    forgeJob = import('./scene/forge.js')
+    forgeJob = wait.then(() => import('./scene/forge.js'))
       .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, roomDraw, weaponsWanted }))
       .then((f) => {
         forge = f;

@@ -42,16 +42,35 @@ function surfaceNormals(pos, indices) {
 
 // The city and terrain depend only on the fixed seed, not on the renderer.
 export function buildLandscape() {
-  const vertices = [], faces = [], attributes = [];
+  // The fixed seed generates 169,180 vertices. Write directly into the
+  // transferable buffers instead of expanding three JS arrays and copying.
+  let capacity = 170000, count = 0;
+  let vertices = new Float32Array(capacity * 3);
+  let attributes = new Float32Array(capacity * 4);
+  let faces = new Uint32Array(capacity * 3 / 2);
+  function grow(buffer) {
+    const next = new buffer.constructor(buffer.length * 2);
+    next.set(buffer);
+    return next;
+  }
   const STONE = 0, SLATE = 1, GLASS = 2, BRASS = 3, FLAG = 4, PINE = 5, ROCK = 6, ROSE = 7;
   const tau = Math.PI * 2;
   let seed = 129;
   const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
   function quad(a,b,c,d,shade=1,kind=STONE,upper=shade) {
-    const k = vertices.length / 3;
-    vertices.push(...a,...b,...c,...d);
-    attributes.push(0,0,kind,shade, 1,0,kind,shade, 1,1,kind,upper, 0,1,kind,upper);
-    faces.push(k,k+1,k+2,k,k+2,k+3);
+    if (count === capacity) {
+      vertices = grow(vertices); attributes = grow(attributes); faces = grow(faces);
+      capacity *= 2;
+    }
+    const k = count, p = k * 3, t = k * 4, f = p / 2;
+    vertices.set(a, p); vertices.set(b, p+3); vertices.set(c, p+6); vertices.set(d, p+9);
+    attributes[t+4] = attributes[t+8] = attributes[t+9] = attributes[t+13] = 1;
+    attributes[t+2] = attributes[t+6] = attributes[t+10] = attributes[t+14] = kind;
+    attributes[t+3] = attributes[t+7] = shade;
+    attributes[t+11] = attributes[t+15] = upper;
+    faces[f] = faces[f+3] = k; faces[f+1] = k+1;
+    faces[f+2] = faces[f+4] = k+2; faces[f+5] = k+3;
+    count += 4;
   }
 
   // Horizontal coordinates are tangent and outward normal to the masonry.
@@ -96,8 +115,8 @@ export function buildLandscape() {
       for (const v of [0,.5]) {
         quad(cloth(a,v+.5-(v?0:slit(a))),cloth(b,v+.5-(v?0:slit(b))),
              cloth(b,v+(v?slit(b):0)),cloth(a,v+(v?slit(a):0)),1,FLAG);
-        attributes[attributes.length-16]=attributes[attributes.length-4]=a;
-        attributes[attributes.length-12]=attributes[attributes.length-8]=b;
+        attributes[count*4-16]=attributes[count*4-4]=a;
+        attributes[count*4-12]=attributes[count*4-8]=b;
       }
     }
   }
@@ -333,9 +352,10 @@ export function buildLandscape() {
     const n = fbm(x * 0.3 + 11, z * 0.3);
     ground.set([x, y, z, smooth(0.35, 0.75, n) * 0.8], i * 4);
   }
-  const positions = new Float32Array(vertices);
+  vertices = vertices.subarray(0, count * 3);
+  faces = faces.subarray(0, count * 3 / 2);
   return {
-    vertices: positions, normals: surfaceNormals(positions, faces), attributes: new Float32Array(attributes),
-    faces: new Uint32Array(faces), ground,
+    vertices, normals: surfaceNormals(vertices, faces),
+    attributes: attributes.subarray(0, count * 4), faces, ground,
   };
 }
