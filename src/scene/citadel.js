@@ -2,12 +2,13 @@ import * as THREE from 'three';
 
 // One batch, with local coordinates for stonework, roof slates and glazing.
 // The frame of each tower keeps the shading continuous around its curved walls.
-export function citadel(colors, day, time, { vertices, attributes, faces }) {
+export function citadel(colors, day, time, { vertices, attributes, faces, normals }) {
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(vertices,3));
   geo.setAttribute('detail',new THREE.BufferAttribute(attributes,4));
   geo.setIndex(new THREE.BufferAttribute(faces, 1));
-  geo.computeVertexNormals();
+  if (normals) geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  else geo.computeVertexNormals();
   const material=new THREE.ShaderMaterial({
     uniforms:{uFog:{value:colors.fog},uRim:{value:colors.rim},uDay:day,uTime:time},
     vertexShader:`

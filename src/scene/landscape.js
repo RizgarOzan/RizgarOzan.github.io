@@ -18,6 +18,28 @@ export function fbm(x, y, oct = 5) {
 }
 export const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
+// Match BufferGeometry's area-weighted normals, including Float32 rounding
+// after each triangle. Transfer the completed attribute with the positions.
+function surfaceNormals(pos, indices) {
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3, b = indices[i+1] * 3, c = indices[i+2] * 3;
+    const x = pos[c] - pos[b], y = pos[c+1] - pos[b+1], z = pos[c+2] - pos[b+2];
+    const u = pos[a] - pos[b], v = pos[a+1] - pos[b+1], w = pos[a+2] - pos[b+2];
+    const nx = y*w - z*v, ny = z*u - x*w, nz = x*v - y*u;
+    for (let j = i; j < i+3; j++) {
+      const k = indices[j] * 3;
+      out[k] += nx; out[k+1] += ny; out[k+2] += nz;
+    }
+  }
+  for (let i = 0; i < out.length; i += 3) {
+    const x = out[i], y = out[i+1], z = out[i+2];
+    const scale = 1 / (Math.sqrt(x*x + y*y + z*z) || 1);
+    out[i] *= scale; out[i+1] *= scale; out[i+2] *= scale;
+  }
+  return out;
+}
+
 // The city and terrain depend only on the fixed seed, not on the renderer.
 export function buildLandscape() {
   const vertices = [], faces = [], attributes = [];
@@ -311,8 +333,9 @@ export function buildLandscape() {
     const n = fbm(x * 0.3 + 11, z * 0.3);
     ground.set([x, y, z, smooth(0.35, 0.75, n) * 0.8], i * 4);
   }
+  const positions = new Float32Array(vertices);
   return {
-    vertices: new Float32Array(vertices), attributes: new Float32Array(attributes),
+    vertices: positions, normals: surfaceNormals(positions, faces), attributes: new Float32Array(attributes),
     faces: new Uint32Array(faces), ground,
   };
 }

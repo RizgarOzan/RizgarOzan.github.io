@@ -791,8 +791,7 @@ const fxShader = {
 
 export function createWorld(canvas, { lite, maxPR, reducedMotion, landscape }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  const pr = maxPR;
-  renderer.setPixelRatio(pr);
+  renderer.setDrawingBufferSize(window.innerWidth, window.innerHeight, maxPR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -866,17 +865,20 @@ export function createWorld(canvas, { lite, maxPR, reducedMotion, landscape }) {
   composer.addPass(bokeh);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 0.88);
   composer.addPass(bloom);
-  composer.addPass(new OutputPass());
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
   const fxPass = new ShaderPass(fxShader);
   fxPass.enabled = false;
   composer.addPass(fxPass);
   const final = new ShaderPass(finalShader);
   composer.addPass(final);
 
-  function resize() {
+  function resize(initial = false) {
     const w = window.innerWidth, h = window.innerHeight;
-    renderer.setSize(w, h, false);
-    composer.setSize(w, h);
+    if (!initial) {
+      renderer.setSize(w, h, false);
+      composer.setSize(w, h);
+    }
     // Bloom blurs its input. Fewer samples leave the main scene and text crisp.
     const bloomScale = renderer.getPixelRatio() * (lite ? 0.42 : 0.6);
     bloom.setSize(Math.round(w * bloomScale), Math.round(h * bloomScale));
@@ -893,7 +895,7 @@ export function createWorld(canvas, { lite, maxPR, reducedMotion, landscape }) {
     motes.material.uniforms.uPR.value = p * (h / 900);
     ash.material.uniforms.uPR.value = p * (h / 900);
   }
-  resize();
+  resize(true);
 
   const lightNdc = new THREE.Vector3(), camFwd = new THREE.Vector3();
   let wind = 0, lastT = 0, drift = 0;
@@ -1082,7 +1084,7 @@ export function createWorld(canvas, { lite, maxPR, reducedMotion, landscape }) {
     parallel: renderer.extensions.has('KHR_parallel_shader_compile'),
     lite, renderer, scene, camera, composer, resize, update, setFocus, setUnderground, setDaylight, mistHoles, crack,
     outdoor, underground, moon, skyColors: C, depthPass: bokeh.materialDepth, rehearse,
-    interactionPasses: [bokeh, fxPass],
+    outputPass, interactionPasses: [bokeh, fxPass],
     beacon(slot, dt) {
       const { uBeacon, uTint } = motes.material.uniforms;
       const v = uBeacon.value;

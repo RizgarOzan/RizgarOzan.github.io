@@ -315,7 +315,7 @@ async function boardCanvas(c, mood) {
   x.globalCompositeOperation = 'source-over';
 }
 
-export async function createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted } = {}) {
+export async function createForge(world, { audio, reducedMotion, roomLoad, roomDraw, weaponsWanted } = {}) {
   const { scene, camera, renderer } = world;
   // Built off-stage and warmed, then put in world.underground (shown only down
   // there, with these lights). The lights stay out of the group and always
@@ -546,6 +546,7 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   below.environment = scene.environment;
   // Settled right away: the one short pause that costs (warm.js) comes now,
   // while the field is at rest, not during the descent.
+  await roomDraw;
   const warmed = warm(world, group, {
     target: below, shadows: ['depth', 'distance'], batch: 'forge',
     stage: () => { group.visible = true; (world.underground || scene).add(group, lights); },

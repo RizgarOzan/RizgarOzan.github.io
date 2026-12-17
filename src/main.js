@@ -4,7 +4,7 @@ import { createWorld } from './scene/world.js';
 import { createField } from './scene/field.js';
 import { warm, warmPasses } from './scene/warm.js';
 import * as ui from './ui.js';
-import { clearPrograms } from './prelink.js';
+import { clearPrograms, prepareForgePrograms } from './prelink.js';
 import { createAudio } from './audio.js';
 import { bindSky } from './sky.js';
 import { fieldAssets } from './data.js';
@@ -102,15 +102,19 @@ export async function start() {
   window.addEventListener('resize', () => { world.resize(); updateSky(); field.relayout(); });
   // The room and module can load together. Keep the decorative weapons
   // off the network until the visitor actually requests the smithy.
-  let forgeJob, startWeapons;
+  let forgeJob, startWeapons, allowRoomDraw;
+  // The room can decode now. Give the first outdoor frame priority on the GPU
+  // unless the URL or a visitor has already requested the forge.
+  const firstDraw = new Promise(resolve => { allowRoomDraw = resolve; });
   const weaponsWanted = new Promise(resolve => { startWeapons = resolve; });
   function loadForge(background = false) {
-    if (!background) startWeapons();
+    if (!background) { allowRoomDraw(); startWeapons(); }
     if (forgeJob) return;
+    const roomDraw = firstDraw.then(() => prepareForgePrograms(world.renderer.getContext()));
     const roomLoad = earlyRoom || loadRoom().catch(() => null);
     earlyRoom = null;
     forgeJob = import('./scene/forge.js')
-      .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
+      .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, roomDraw, weaponsWanted }))
       .then((f) => {
         forge = f;
         field.attachForge(f);
@@ -282,5 +286,7 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
       if (failures > 90) { lost = true; ui.fallback(); }
     }
   }
-  raf = requestAnimationFrame(frame);
+  // Submit the first frame while the browser is still preparing this paint.
+  frame();
+  allowRoomDraw();
 }

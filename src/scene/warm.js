@@ -179,7 +179,7 @@ export async function warmPasses(world) {
   passes.forEach((p, i) => {
     if (world.interactionPasses.includes(p)) return;
     // OutputPass picks its defines on first render; set them the same way now.
-    if (p.constructor.name === 'OutputPass' && p.material) {
+    if (p === world.outputPass && p.material) {
       p.material.defines = {};
       if (THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer) p.material.defines.SRGB_TRANSFER = '';
       if (renderer.toneMapping === THREE.ACESFilmicToneMapping) p.material.defines.ACES_FILMIC_TONE_MAPPING = '';

@@ -29,18 +29,18 @@
 <link rel="preload" href="assets/fonts/cormorant-500-tr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400-tr.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"meshopt-decoder":"./vendor/three/examples/jsm/libs/meshopt_decoder.module.js"}}</script>
-<script type="module" fetchpriority="high" src="dist/main.js?v=20261217-worker"></script>
+<script type="module" fetchpriority="high" src="dist/main.js?v=20261217-gpu"></script>
 <script>
   if (location.hash !== '#projeler' && 'WebGL2RenderingContext' in window) {
     // Build the skyline while the browser fetches the engine.
     if (window.Worker && !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType)) {
       window.landscapeReady = new Promise(resolve => {
-        const worker = new Worker('dist/landscape.js?v=1');
+        const worker = new Worker('dist/landscape.js?v=2');
         worker.onmessage = e => resolve(e.data);
         worker.onerror = () => resolve(null);
       }).catch(() => null);
     }
-    const sceneModules = ["dist/chunk-42QGCMR3.js","dist/chunk-PMGEGAQ4.js","dist/main-JQTYP6GS.js","dist/chunk-FWGK7ORU.js"];
+    const sceneModules = ["dist/chunk-3PPVZE64.js","dist/chunk-67A3BKFW.js","dist/main-6YPCRXUX.js","dist/chunk-YTIONYQC.js"];
     for (const href of [...sceneModules, 'vendor/three/examples/jsm/libs/meshopt_decoder.module.js']) {
       const preload = document.createElement('link');
       Object.assign(preload, { rel: 'modulepreload', href, fetchPriority: 'high' });
@@ -54,7 +54,7 @@
         if (!response.ok) throw new Error(url);
         return new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
       }
-      window.shaderSources = inflate('assets/field/programs.bin?v=3', 'high')
+      window.shaderSources = inflate('assets/field/programs.bin?v=4', 'high')
         .then(r => r.json()).catch(() => null);
       const link = document.createElement('link');
       Object.assign(link, { rel: 'preload', as: 'fetch', href: 'assets/field/scene.bin?v=3', crossOrigin: 'anonymous' });
@@ -63,7 +63,7 @@
       if (direct || (!document.hidden && !location.hash && matchMedia('(pointer: fine)').matches)) {
         window.roomBytes = inflate('assets/env/forge-core.bin?v=1', direct ? 'high' : 'auto')
           .then(r => r.arrayBuffer()).catch(() => null);
-        const forgeModule = 'dist/forge-RK5X5PIN.js';
+        const forgeModule = 'dist/forge-WAGO3ITG.js';
         const preload = document.createElement('link');
         Object.assign(preload, { rel: 'modulepreload', href: forgeModule });
         document.head.appendChild(preload);

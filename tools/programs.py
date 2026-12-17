@@ -43,32 +43,36 @@ def capture():
           return link.call(this,p);
         };
         """)
-        page.goto(f'http://127.0.0.1:{server.server_port}/?debug')
+        # A non-empty home hash keeps automatic room preparation off.
+        page.goto(f'http://127.0.0.1:{server.server_port}/?debug#/')
         page.wait_for_function("window.__site?.field.state==='home' && [0,1,2,3,4,5,6].every(i=>__site.field.ready(i))")
         page.wait_for_timeout(400)
+        field_count = page.evaluate('window.pairs.length')
         page.evaluate("location.hash = '/demirhane'")
         page.wait_for_function("window.__site.forge && __site.field.state === 'forge'")
         pairs = page.evaluate('window.pairs')
         browser.close()
         server.shutdown()
-        return pairs
+        return pairs, field_count
 
 
-def pack(pairs):
+def pack(pairs, field_count):
     lines = {}
 
     def encode(source):
         return [lines.setdefault(line, len(lines)) for line in source.split('\n')]
 
     indices = [[encode(v), encode(f)] for v, f in pairs]
-    data = json.dumps([list(lines), indices], separators=(',', ':')).encode()
+    data = json.dumps([list(lines), indices, field_count], separators=(',', ':')).encode()
     return gzip.compress(data, compresslevel=9, mtime=0)
 
 
 if __name__ == '__main__':
-    pairs = capture()
+    pairs, field_count = capture()
     if not pairs:
         raise RuntimeError('No WebGL programs recorded')
-    archive = pack(pairs)
+    assert 0 < field_count < len(pairs)
+    print(field_count, "field programs")
+    archive = pack(pairs, field_count)
     (root / 'assets/field/programs.bin').write_bytes(archive)
     print(len(pairs), 'shader pairs in', len(archive), 'bytes')
