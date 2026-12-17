@@ -21,6 +21,9 @@ export async function start() {
 
   const maxPR = Math.min(window.devicePixelRatio, lite ? 1.25 : 1.75);
   const canPrefetch = !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType);
+  const prefetchRoom = !lite && !document.hidden && !location.hash && matchMedia('(pointer: fine)').matches;
+  // Decode the room alongside the field, before the renderer bakes reflections.
+  let earlyRoom = prefetchRoom || ui.wantsForge() ? loadRoom().catch(() => null) : null;
   if (canPrefetch) {
     for (const url of fieldAssets) prepareModel(url);
     // Let the decoder workers start before generating the reflection map.
@@ -100,7 +103,8 @@ export async function start() {
   function loadForge(background = false) {
     if (!background) startWeapons();
     if (forgeJob) return;
-    const roomLoad = loadRoom().catch(() => null);
+    const roomLoad = earlyRoom || loadRoom().catch(() => null);
+    earlyRoom = null;
     forgeJob = import('./scene/forge.js')
       .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
       .then((f) => {
@@ -122,7 +126,7 @@ export async function start() {
     field.relayout();
   });
   if (ui.wantsForge()) loadForge();
-  else if (!lite && !document.hidden && !location.hash && matchMedia('(pointer: fine)').matches) loadForge(true);
+  else if (prefetchRoom) loadForge(true);
 
   // The camera runs alongside the downloads. A single late asset must never
   // keep the other projects or navigation waiting for another landing pass.
@@ -131,8 +135,8 @@ export async function start() {
   // Compile pass programs and wait briefly for the first model in parallel.
   // On synchronous drivers, let the in-flight meshes join the first draw
   // before that draw can block decoding on the main thread.
-  const first = world.parallel ? field.front : Promise.all([field.planted, world.ruins]);
-  const cap = new Promise(resolve => setTimeout(resolve, world.parallel ? 180 : 1100));
+  const first = field.front;
+  const cap = new Promise(resolve => setTimeout(resolve, world.parallel ? 100 : 350));
   const programs = Promise.all([
     warm(world, world.scene, { shadows: ['depth'] }),
     warmPasses(world),
@@ -140,13 +144,12 @@ export async function start() {
   await Promise.all([programs, Promise.race([first, cap])]);
   world.shown = true;
   ui.progress(1);
-  body.classList.remove('is-loading', 'pre-intro');
+  body.classList.remove('is-loading', 'pre-intro', 'pre-ui');
   ui.attach(field, audio);
   // The camera glides while the driver compiles. On a slow first draw
   // open at the final pose instead of spending another frame catching up.
   const intro = field.intro((performance.now() - cameraStart) / 1000);
   if (location.hash.length > 1) field.hurry();
-  setTimeout(() => body.classList.remove('pre-ui'), reducedMotion ? 0 : 350);
   intro.then(() => ui.introDone());
   field.planted.then(() => audio.preload());
   Promise.all([field.planted, forgeJob]).then(() => clearPrograms(world.renderer.getContext()));

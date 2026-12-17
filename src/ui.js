@@ -274,13 +274,18 @@ export function init(loadScene) {
     if (currentSlug() === 'projeler') history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo(0, 0);
     if (!field) {
+      body.classList.add('is-loading', 'pre-intro', 'pre-ui');
+      syncMode();
+      if (!automatic) $('[data-loader-list]').focus({ preventScroll: true });
+      // Let the header and list controls paint before WebGL takes the main thread.
+      if (automatic && !document.hidden) {
+        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        if (flat()) return;
+      }
       if (!$('#scene').getContext('webgl2', { antialias: false, powerPreference: 'high-performance', alpha: false })) {
         fallback();
         return;
       }
-      body.classList.add('is-loading', 'pre-intro', 'pre-ui');
-      syncMode();
-      if (!automatic) $('[data-loader-list]').focus({ preventScroll: true });
       try { await loadScene(); }
       catch (err) { console.error('Scene unavailable', err); fallback(); return; }
       if (flat()) return;

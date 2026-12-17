@@ -76,7 +76,15 @@ const forge = [...generated].find(name => name.startsWith('forge-'));
 if (!forge) throw new Error('Missing forge module');
 const head = html.replace(/const forgeModule = .*?;/, "const forgeModule = 'dist/" + forge + "';").replace(/const sceneModules = .*?;/, 'const sceneModules = ' + JSON.stringify(files) + ';');
 if (!head.includes('const sceneModules = ') || !files.length) throw new Error('Missing scene preload hints');
-writeFileSync(page, head);
+// Keep the first paint independent of stylesheet round trips.
+const css = ['styles.css', 'portfolio.css'].map(name => readFileSync(join(root, name), 'utf8')).join('\n');
+const compiler = process.env.ESBUILD_BINARY_PATH ? q(process.env.ESBUILD_BINARY_PATH) : 'npx --yes esbuild@0.28.2';
+const styles = execSync(compiler + ' --loader=css --minify-whitespace --charset=utf8', {
+  cwd: root, input: css, encoding: 'utf8',
+}).trim();
+const block = /<style id="site-css">[\s\S]*?<\/style>/;
+if (!block.test(head) || !styles) throw new Error('Missing site styles');
+writeFileSync(page, head.replace(block, () => '<style id="site-css">' + styles + '</style>'));
 for (const name of readdirSync(dist)) {
   if (/^(chunk|main|forge|storm)-[A-Z0-9]+\.js$/.test(name) && !generated.has(name)) rmSync(join(dist, name));
 }

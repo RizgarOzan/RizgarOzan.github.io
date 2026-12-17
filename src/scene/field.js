@@ -648,7 +648,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     parallax.on = 0;
     hovered = -1;
     audio?.descend?.(toBelow);
-    const dur = reducedMotion ? 0.25 : 0.65;
+    const dur = reducedMotion ? 0.25 : 0.48;
     depthFx.v = 0;
     // the earth passing is a full-screen pass: drawn whatever the quality (it is what hides the
     // single-sided ground from below); only reduced motion keeps the plain veil
@@ -788,14 +788,14 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     const g = { p: 0 };
     const tl = gsap.timeline();
     tl.to(g, {
-      p: 1, duration: reducedMotion ? 0.01 : 0.64, ease: 'power2.inOut',
+      p: 1, duration: reducedMotion ? 0.01 : 0.46, ease: 'power2.inOut',
       onUpdate: () => {
         path.getPoint(g.p, rig.pos);
         // the eye comes down off the skyline a little after the camera starts to sink
         rig.look.lerpVectors(INTRO.look, end.look, THREE.MathUtils.smootherstep(g.p, 0.08, 1));
       },
     });
-    slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, reducedMotion ? 0 : 0.08 + k * 0.075));
+    slots.forEach((s, k) => tl.add(() => { s.glow.target = 1; }, reducedMotion ? 0 : 0.04 + k * 0.05));
     const done = run(tl);
     tl.time(Math.min(elapsed, tl.duration()), false);
     return done.then(() => { state = 'home'; settle(); });
