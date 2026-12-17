@@ -79,6 +79,12 @@ if (!head.includes('const sceneModules = ') || !files.length) throw new Error('M
 // Keep the first paint independent of stylesheet round trips.
 const css = ['styles.css', 'portfolio.css'].map(name => readFileSync(join(root, name), 'utf8')).join('\n');
 const compiler = process.env.ESBUILD_BINARY_PATH ? q(process.env.ESBUILD_BINARY_PATH) : 'npx --yes esbuild@0.28.2';
+execSync(compiler + ' --bundle --minify --target=es2020 --outfile=dist/landscape.js --log-level=warning', {
+  cwd: root, input: `import {buildLandscape} from './src/scene/landscape.js';
+    const data = buildLandscape();
+    postMessage(data, Object.values(data).map(array => array.buffer));
+    close();`,
+});
 const styles = execSync(compiler + ' --loader=css --minify-whitespace --charset=utf8', {
   cwd: root, input: css, encoding: 'utf8',
 }).trim();

@@ -30,7 +30,9 @@ async function details(base, size, start) {
 export async function loadRoom() {
   if (window.DecompressionStream) {
     try {
-      const base = await unpack('core');
+      const pending = window.roomBytes;
+      delete window.roomBytes;
+      const base = pending ? new Uint8Array(await pending) : await unpack('core');
       const header = new DataView(base.buffer);
       const size = header.getUint32(8, true);
       const start = 28 + header.getUint32(12, true);

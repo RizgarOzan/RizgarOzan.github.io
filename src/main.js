@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { buildLandscape } from './scene/landscape.js';
 import { createWorld } from './scene/world.js';
 import { createField } from './scene/field.js';
 import { warm, warmPasses } from './scene/warm.js';
@@ -29,8 +30,11 @@ export async function start() {
     // Let the decoder workers start before generating the reflection map.
     await new Promise(r => setTimeout(r, 0));
   }
+  const pending = window.landscapeReady;
+  delete window.landscapeReady;
+  const landscape = (pending && await Promise.race([pending, new Promise(r => setTimeout(r, 180))])) || buildLandscape();
   const cameraStart = performance.now();
-  const world = createWorld(canvas, { lite, maxPR, reducedMotion });
+  const world = createWorld(canvas, { lite, maxPR, reducedMotion, landscape });
   const updateSky = bindSky(world);
   const audio = createAudio();
   // Each project rises into view as its model arrives.

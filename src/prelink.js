@@ -21,10 +21,16 @@ export async function prelink(gl) {
   const queue = [];
   queues.set(gl, queue);
   try {
-    const response = await fetch('assets/field/programs.bin?v=3');
-    if (!response.ok) return;
-    const bytes = response.body.pipeThrough(new DecompressionStream('gzip'));
-    const [lines, pairs] = await new Response(bytes).json();
+    const pending = window.shaderSources;
+    delete window.shaderSources;
+    let sources = await pending;
+    if (!pending) {
+      const response = await fetch('assets/field/programs.bin?v=3');
+      if (!response.ok) return;
+      sources = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    }
+    if (!sources) return;
+    const [lines, pairs] = sources;
     if (queues.get(gl) !== queue || gl.isContextLost()) return;
     function shader(type, text) {
       const shader = gl.createShader(type);

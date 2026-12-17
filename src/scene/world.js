@@ -1,6 +1,7 @@
 // The night itself: renderer, sky, moon, stars, terrain, distant ridges,
 // ground mist, drifting motes, lights and post-processing.
 import * as THREE from 'three';
+import { fbm, smooth } from './landscape.js';
 import { citadel } from './citadel.js';
 import { uploadTextures } from './warm.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -58,26 +59,6 @@ const DUSK = {
   hemiSky: new THREE.Color(0x5e5470), hemiGround: new THREE.Color(0x15100e),
 };
 DAY.fog = DAY.horizon.clone().multiplyScalar(1.35); // = sky at the horizon
-
-// ---------- noise (terrain, ridges) ----------
-
-function hash(x, y) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
-function vnoise(x, y) {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-function fbm(x, y, oct = 5) {
-  let s = 0, a = 0.5, f = 1;
-  for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; }
-  return s;
-}
-const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
 // ---------- GLSL ----------
 
@@ -387,27 +368,17 @@ function makeGroundUniforms() {
   };
 }
 
-function makeTerrain(groundUniforms) {
+function makeTerrain(groundUniforms, ground) {
   // One-metre spacing in the playable field, progressively wider outside it.
   const geo = new THREE.PlaneGeometry(96, 96, 96, 96);
-  const stretch = (x) => x + Math.sign(x) * Math.pow(Math.max(0, Math.abs(x) - 12) / 36, 2) * 72;
   geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
   const col = new Float32Array(p.count * 3);
   const c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
-    const x = stretch(p.getX(i)), z = stretch(p.getZ(i));
-    p.setX(i, x); p.setZ(i, z);
-    const d = Math.hypot(x, (z + 2) * 1.15);
-    const field = smooth(9, 24, d);
-    let y = (fbm(x * 0.045, z * 0.045) - 0.5) * 2.4 * field;
-    y += (fbm(x * 0.5, z * 0.5) - 0.5) * 0.07;
-    y += smooth(30, 110, d) * fbm(x * 0.02 + 7, z * 0.02) * 9;
-    p.setY(i, y);
-    // same formula as groundShade() in GLSL
-    const n = fbm(x * 0.3 + 11, z * 0.3);
-    c.copy(C.ground).lerp(C.groundLight, smooth(0.35, 0.75, n) * 0.8);
-    col.set([c.r, c.g, c.b], i * 3);
+    const k = i * 4;
+    p.setXYZ(i, ground[k], ground[k + 1], ground[k + 2]);
+    c.copy(C.ground).lerp(C.groundLight, ground[k + 3]).toArray(col, i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.computeVertexNormals();
@@ -818,7 +789,7 @@ const fxShader = {
     }`,
 };
 
-export function createWorld(canvas, { lite, maxPR, reducedMotion }) {
+export function createWorld(canvas, { lite, maxPR, reducedMotion, landscape }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   const pr = maxPR;
   renderer.setPixelRatio(pr);
@@ -852,11 +823,11 @@ export function createWorld(canvas, { lite, maxPR, reducedMotion }) {
   const underground = new THREE.Group();
   underground.visible = false;
   const vista = new THREE.Group();
-  const keep = citadel(C, skyDay, skyTime);
+  const keep = citadel(C, skyDay, skyTime, landscape);
   vista.add(keep);
   outdoor.add(vista);
   const ridges = makeRidges();
-  outdoor.add(ridges, makeTerrain(groundUniforms));
+  outdoor.add(ridges, makeTerrain(groundUniforms, landscape.ground));
   scene.add(skyGroup, outdoor, underground);
 
   const mistLow = makeMist(0.14, 0.18, 0.16, 0.05);
