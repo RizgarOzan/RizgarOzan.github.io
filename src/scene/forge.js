@@ -6,10 +6,9 @@
 // A hammer with no smith works the hot blade while Rızgar is probably at the
 // forge (clock.js); otherwise it lies on the anvil and the hearth burns low.
 import * as THREE from 'three';
-import { loadGLB } from './loader.js';
 import { warm, settle } from './warm.js';
 import { entries, rack } from '../data.js';
-import { loadWeapon } from './field.js';
+import { forgeHome, loadWeapon } from './field.js';
 import { collectSway } from './sway.js';
 import { localNow, whereabouts, daylight } from '../clock.js';
 
@@ -19,10 +18,6 @@ const AXIS_Z = V(0, 0, 1);
 const FLOOR = -14;
 // The hammer's own frame (tools/blender/forge_room.py): head centre along the handle, face below its axis.
 const HAM_X = 0.4, HAM_FACE = -0.074;
-const HOME = { pos: V(0.3, -12.4, 5.3), look: V(0.1, -12.88, -1) };
-// A phone's tall, narrow frame: from the front left, with a wider lens (field.js applies
-// portraitFov down here), so the anvil, the board and the hearth all fit.
-const PORTRAIT_HOME = { pos: V(-2.05, -12.0, 5.9), look: V(0.33, -12.72, -1.6) };
 const PORTRAIT_FOV = 56;
 // The blades on the wall rack, by model id: shown by name on hover, not opened.
 const RACK_NAMES = { oathkeeper: 'Oathkeeper', purenail: 'Pure Nail', chaos: 'Blades of Chaos' };
@@ -309,7 +304,10 @@ async function boardCanvas(c, mood) {
   await frame();
   // grain: knock tiny holes out of the chalk
   x.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.5})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  for (let level = 0; level < 18; level++) {
+    x.fillStyle = `rgba(0,0,0,${(level + 0.5) / 36})`;
+    for (let i = 0; i < 500; i++) x.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+  }
   x.globalCompositeOperation = 'source-over';
   // the punched-out grain revealed nothing: put slate back underneath
   x.globalCompositeOperation = 'destination-over';
@@ -317,7 +315,7 @@ async function boardCanvas(c, mood) {
   x.globalCompositeOperation = 'source-over';
 }
 
-export async function createForge(world, { audio, reducedMotion } = {}) {
+export async function createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted } = {}) {
   const { scene, camera, renderer } = world;
   // Built off-stage and warmed, then put in world.underground (shown only down
   // there, with these lights). The lights stay out of the group and always
@@ -329,13 +327,16 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
 
   // All asked for at once (the loader queues them). The room goes up as soon as it is in;
   // blades still on their way hang themselves on the wall afterwards (lateAdd below).
-  const roomLoad = loadGLB('assets/env/forge.glb', 10);
+  const boardCv = document.createElement('canvas');
+  boardCv.width = 2048; boardCv.height = 1237;
+  let mood = whereabouts(clockNow());
+  const boardReady = boardCanvas(boardCv, mood);
   const track = (p) => { const t = { p, done: false, mod: null }; p.then((m) => { t.done = true; t.mod = m; }, (err) => { t.done = true; t.err = err; }); return t; };
-  const rackLoads = rack.map((id, k) => track(loadWeapon(id, 11 + k)));
-  const axeLoad = track(loadWeapon('leviathan', 15));
+  const rackLoads = rack.map((id, k) => track(weaponsWanted.then(() => loadWeapon(id, 11 + k))));
+  const axeLoad = track(weaponsWanted.then(() => loadWeapon('leviathan', 15)));
   let room = null;
   try {
-    room = (await roomLoad).scene;
+    room = (await roomLoad)?.scene;
   } catch { /* bare room below */ }
   if (room) {
     // Only props cast shadows (walls and floor just receive): the fire's cube
@@ -474,13 +475,10 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
   group.add(sparks.obj, embers.obj, dust.obj);
 
   // The slate board: the overlay is the whole slate face.
-  const boardCv = document.createElement('canvas');
-  boardCv.width = 2048; boardCv.height = 1237;
   const boardTex = new THREE.CanvasTexture(boardCv);
   boardTex.colorSpace = THREE.SRGBColorSpace;
   boardTex.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() || 4);
-  let mood = whereabouts(clockNow());
-  await boardCanvas(boardCv, mood);
+  await boardReady;
   boardTex.needsUpdate = true;
   const bw = boardBox ? boardBox.max.x - boardBox.min.x : 2.4, bh = boardBox ? boardBox.max.y - boardBox.min.y : 1.45;
   const board = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.01, bh - 0.01), new THREE.MeshBasicMaterial({ map: boardTex, toneMapped: false }));
@@ -728,7 +726,7 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
       if (name === 'board') return tall
         ? { pos: boardAt.clone().add(V(0, -0.05, 4.4)), look: boardAt.clone().add(V(0, -0.1, 0)) }
         : { pos: boardAt.clone().add(V(0, 0.02, 4.6)), look: boardAt.clone() };
-      return tall ? PORTRAIT_HOME : HOME;
+      return forgeHome();
     },
     portraitFov: PORTRAIT_FOV,
     get focused() { return focused; },
@@ -738,6 +736,7 @@ export async function createForge(world, { audio, reducedMotion } = {}) {
       tmp.copy(rackTops[k] || FALLBACK.rack[k]).project(camera);
       return { x: (tmp.x + 1) / 2 * window.innerWidth, y: (1 - tmp.y) / 2 * window.innerHeight, visible: tmp.z < 1 };
     },
+    get hammerMoving() { return ham.phase !== "rest" || (ham.rest > 0 && ham.rest < 1); },
     get hammer() { return { phase: ham.phase, lift: ham.lift, rest: ham.rest }; }, // ?debug probes
     get hovered() { return hovered; },
     pick(ndc) {

@@ -13,7 +13,10 @@ const HOME = { pos: new THREE.Vector3(0, 1.0, 6.3), look: new THREE.Vector3(0, 1
 // The opening glide: from high over the field's edge, past the ruins' skyline, down among the swords.
 const INTRO = { pos: new THREE.Vector3(-0.74, 1.55, 8.6), look: new THREE.Vector3(0.1, 1.08, -2.6) };
 const INTRO_VIA = new THREE.Vector3(-0.45, 1.25, 7.7);
-const FORGE = { pos: new THREE.Vector3(0.5, -12.35, 6.4), look: new THREE.Vector3(0.45, -12.95, -1) }; // smithy fallback pose
+// Start the descent at the final framing even while the room is downloading.
+const FORGE = { pos: new THREE.Vector3(0.3, -12.4, 5.3), look: new THREE.Vector3(0.1, -12.88, -1) };
+const TALL_FORGE = { pos: new THREE.Vector3(-2.05, -12, 5.9), look: new THREE.Vector3(0.33, -12.72, -1.6) };
+export const forgeHome = () => window.innerWidth < window.innerHeight * 0.9 ? TALL_FORGE : FORGE;
 const RAISE_CLEAR = 0.42; // how far above the ground the lowest point floats when inspected
 // An open weapon sways side to side (face-on at the middle) instead of turning round.
 const SWAY = THREE.MathUtils.degToRad(35), SWAY_W = (Math.PI * 2) / 16;
@@ -612,9 +615,13 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     }
     const down = typeof target === 'string';
     if (current >= 0) await close();
-    if (down && !below) await descend();
+    const entering = down && !below;
+    if (entering) await descend();
     if (!down && below) await ascend();
-    if (down) await station(target.split(':')[1] || null);
+    if (down) {
+      const name = target.split(':')[1] || null;
+      if (!entering || name) await station(name);
+    }
     else if (target >= 0) await open(target);
     at = target;
   }
@@ -641,9 +648,9 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     parallax.on = 0;
     hovered = -1;
     audio?.descend?.(toBelow);
-    const dur = reducedMotion ? 0.4 : 2.2;
+    const dur = reducedMotion ? 0.25 : 1.15;
     depthFx.v = 0;
-    // the earth passing is a 2 s full-screen pass: drawn whatever the quality (it is what hides the
+    // the earth passing is a full-screen pass: drawn whatever the quality (it is what hides the
     // single-sided ground from below); only reduced motion keeps the plain veil
     strataDir = reducedMotion ? 0 : (toBelow ? 1 : -1);
     let flipped = false;
@@ -657,12 +664,12 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
       .to(rig, { shiftX: 0, shiftY: 0, duration: dur * 0.6, ease: 'power2.inOut' }, 0);
     return run(tl).then(() => { depthFx.v = 0; strataDir = 0; setVeil(); strata(); parallax.on = 1; state = toBelow ? 'forge' : 'home'; });
   }
-  const descend = () => depthMove(forge?.pose(null) || FORGE, true);
+  const descend = () => depthMove(forge?.pose(null) || forgeHome(), true);
   const ascend = () => depthMove(homePose(0), false);
 
   // Frame one smithy station (or the whole room) and report it open.
   function station(name) {
-    const pose = forge?.pose(name) || FORGE;
+    const pose = forge?.pose(name) || forgeHome();
     const dur = reducedMotion ? 0.4 : 1.3;
     const tl = gsap.timeline();
     tl.to(rig.pos, { x: pose.pos.x, y: pose.pos.y, z: pose.pos.z, duration: dur, ease: 'power3.inOut' }, 0)
@@ -873,7 +880,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     // The smithy loaded after the camera went down on the fallback pose: frame the real one.
     if (repose && !busy && (state === 'forge' || !below)) {
       repose = false;
-      if (below && typeof at === 'string') { const target = at; at = null; request(target); }
+      if (below && typeof at === 'string' && at.includes(':')) { const target = at; at = null; request(target); }
     }
     if (relayoutQueued && !busy && (state === 'home' || state === 'open' || state === 'forge')) { relayoutQueued = false; relayout(); }
     // A phone's narrow frame cannot hold the smithy's anvil, board and hearth at the field's lens.

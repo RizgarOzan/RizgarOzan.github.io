@@ -7,7 +7,7 @@ import { clearPrograms } from './prelink.js';
 import { createAudio } from './audio.js';
 import { bindSky } from './sky.js';
 import { fieldAssets } from './data.js';
-import { linkSpeed, prepareModel } from './scene/loader.js';
+import { linkSpeed, prepareModel, loadGLB } from './scene/loader.js';
 
 const body = document.body;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,6 +78,7 @@ export async function start() {
     if (e.target.closest?.('.panel, .sources, .palette') || Math.abs(e.deltaY) < 12 || performance.now() < wheelLock) return;
     wheelLock = performance.now() + 900;
     ui.dig(Math.sign(e.deltaY));
+    if (ui.wantsForge()) loadForge();
   }, { passive: true });
   let touchY = null;
   canvas.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
@@ -85,23 +86,31 @@ export async function start() {
     if (touchY === null) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
-    if (Math.abs(dy) > 70) ui.dig(Math.sign(dy));
+    if (Math.abs(dy) > 70) {
+      ui.dig(Math.sign(dy));
+      if (ui.wantsForge()) loadForge();
+    }
   }, { passive: true });
   window.addEventListener('resize', () => { world.resize(); updateSky(); field.relayout(); });
-  let forgeStarted = false;
-  function loadForge() {
-    if (forgeStarted) return;
-    forgeStarted = true;
-    // createForge warms everything before it puts the smithy in the scene.
-    // (its code too: fetched only now, so the first view's scripts are that much less)
-    import('./scene/forge.js').then(({ createForge }) => createForge(world, { audio, reducedMotion })).then((f) => {
-      forge = f;
-      field.attachForge(f);
-      ui.attachForge(f);
-    }).catch((err) => {
-      console.error('forge failed to load', err);
-      ui.fallback();
-    });
+  // The room and module can load together. Keep the four decorative weapons
+  // off the network until the visitor actually requests the smithy.
+  let forgeJob, startWeapons;
+  const weaponsWanted = new Promise(resolve => { startWeapons = resolve; });
+  function loadForge(background = false) {
+    if (!background) startWeapons();
+    if (forgeJob) return;
+    const roomLoad = loadGLB('assets/env/forge.glb', background ? 10 : 1).catch(() => null);
+    forgeJob = import('./scene/forge.js')
+      .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
+      .then((f) => {
+        forge = f;
+        field.attachForge(f);
+        ui.attachForge(f);
+      }).catch((err) => {
+        forgeJob = null;
+        console.error('forge failed to load', err);
+        if (ui.wantsForge()) ui.fallback();
+      });
   }
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
   window.addEventListener('hashchange', () => { if (!body.classList.contains('is-list') && ui.wantsForge()) loadForge(); });
@@ -143,10 +152,10 @@ export async function start() {
   });
   Promise.all([intro, field.planted, world.ruins])
     .then(() => new Promise((r) => idle(r, { timeout: 1500 })))
-    // Keep HD models and the forge on demand, even on a fast line. Opening a
-    // project still requests its detailed mesh at high priority.
+    // Warm just the room on fast desktop connections after the field is ready.
     .then(async () => {
       if (document.hidden || body.classList.contains('is-list') || navigator.connection?.saveData) return;
+      if (!lite && field.state === 'home' && linkSpeed() >= 1e6) loadForge(true);
       await world.upgradeGround(512);
       if (!lite && linkSpeed() >= 3e5 && !body.classList.contains('is-list')) await world.upgradeGround('1k');
     })
@@ -256,7 +265,8 @@ frame ${avgMs.toFixed(1)} ms  line ${(linkSpeed() / 1024).toFixed(0)} KB/s`;
       canvas.style.cursor = field.state === 'open' ? 'grab' : (field.state === 'home' && field.hovered >= 0) || (field.state === 'forge' && forge?.hovered >= 0) ? 'pointer' : '';
       const hold = world.shadowHold > 0;
       if (hold) world.shadowHold--;
-      const still = field.state === 'home' && field.hovered < 0;
+      const still = (field.state === 'home' && field.hovered < 0)
+        || (field.state === 'forge' && forge && !forge.hammerMoving);
       renderer.shadowMap.needsUpdate = !hold && tick++ % (still ? 6 : 2) === 0;
       if (!world.paused) world.render(); // warm.js pauses drawing for a frame or two while it uploads
       if (elapsed < 0.2) adapt(elapsed * 1000); // a tab switch is not a slow frame
