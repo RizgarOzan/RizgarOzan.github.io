@@ -36,7 +36,7 @@ export async function start() {
     onOpened: ui.showEntry,
     onClosing: ui.closing,
   });
-  // The smithy loads on navigation, not on a timer.
+  // The room can be ready before the visitor scrolls.
   let forge = null;
   if (new URLSearchParams(location.search).has('debug')) window.__site = { field, world, gsap, get forge() { return forge; } };
 
@@ -121,6 +121,7 @@ export async function start() {
     field.relayout();
   });
   if (ui.wantsForge()) loadForge();
+  else if (!lite && !document.hidden && !location.hash && matchMedia('(pointer: fine)').matches) loadForge(true);
 
   // The camera runs alongside the downloads. A single late asset must never
   // keep the other projects or navigation waiting for another landing pass.
@@ -146,14 +147,8 @@ export async function start() {
   if (location.hash.length > 1) field.hurry();
   setTimeout(() => body.classList.remove('pre-ui'), reducedMotion ? 0 : 350);
   intro.then(() => ui.introDone());
-  // The field archive has priority. Don't wait for distant ruins or HD ground.
-  if (!lite && matchMedia('(pointer: fine)').matches) requestAnimationFrame(() => {
-    if (!document.hidden && !location.hash && !body.classList.contains('is-list')) loadForge(true);
-  });
-  field.planted.then(() => {
-    clearPrograms(world.renderer.getContext());
-    audio.preload();
-  });
+  field.planted.then(() => audio.preload());
+  Promise.all([field.planted, forgeJob]).then(() => clearPrograms(world.renderer.getContext()));
   Promise.all([intro, field.planted, world.ruins])
     .then(() => new Promise((r) => idle(r, { timeout: 1500 })))
     .then(async () => {

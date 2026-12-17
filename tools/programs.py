@@ -1,4 +1,4 @@
-"""Record the outdoor GLSL pairs after building. Requires Playwright and Chrome."""
+"""Record the field and forge GLSL pairs after building. Requires Playwright and Chrome."""
 from functools import partial
 import gzip
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -46,6 +46,8 @@ def capture():
         page.goto(f'http://127.0.0.1:{server.server_port}/?debug')
         page.wait_for_function("window.__site?.field.state==='home' && [0,1,2,3,4,5,6].every(i=>__site.field.ready(i))")
         page.wait_for_timeout(400)
+        page.evaluate("location.hash = '/demirhane'")
+        page.wait_for_function("window.__site.forge && __site.field.state === 'forge'")
         pairs = page.evaluate('window.pairs')
         browser.close()
         server.shutdown()

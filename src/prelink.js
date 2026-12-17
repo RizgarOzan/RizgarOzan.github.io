@@ -21,7 +21,7 @@ export async function prelink(gl) {
   const queue = [];
   queues.set(gl, queue);
   try {
-    const response = await fetch('assets/field/programs.bin?v=2');
+    const response = await fetch('assets/field/programs.bin?v=3');
     if (!response.ok) return;
     const bytes = response.body.pipeThrough(new DecompressionStream('gzip'));
     const [lines, pairs] = await new Response(bytes).json();

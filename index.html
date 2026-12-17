@@ -34,7 +34,7 @@
     const archive = window.DecompressionStream && !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType);
     if (archive) {
       const shaders = document.createElement('link');
-      Object.assign(shaders, { rel: 'preload', as: 'fetch', href: 'assets/field/programs.bin?v=2', crossOrigin: 'anonymous', fetchPriority: 'high' });
+      Object.assign(shaders, { rel: 'preload', as: 'fetch', href: 'assets/field/programs.bin?v=3', crossOrigin: 'anonymous', fetchPriority: 'high' });
       document.head.appendChild(shaders);
       const link = document.createElement('link');
       Object.assign(link, { rel: 'preload', as: 'fetch', href: 'assets/field/scene.bin?v=3', crossOrigin: 'anonymous' });
@@ -45,15 +45,16 @@
           crossOrigin: 'anonymous', fetchPriority: direct ? 'high' : 'low' });
         document.head.appendChild(room);
       }
-      if (direct) preloadRoom();
-      else if (matchMedia('(pointer: fine)').matches && !location.hash) {
-        link.onload = () => {
-          if (!document.hidden && !location.hash) preloadRoom();
-        };
-      }
       document.head.appendChild(link);
+      if (direct || (!document.hidden && !location.hash && matchMedia('(pointer: fine)').matches)) {
+        preloadRoom();
+        const forgeModule = 'dist/forge-BM7PD6KS.js';
+        const preload = document.createElement('link');
+        Object.assign(preload, { rel: 'modulepreload', href: forgeModule });
+        document.head.appendChild(preload);
+      }
     }
-    const sceneModules = ["dist/chunk-VLZGVSQK.js","dist/chunk-3Z57UFJE.js","dist/main-SZ7MGLID.js","dist/chunk-EPOH3EHG.js"];
+    const sceneModules = ["dist/chunk-63AUGQC6.js","dist/chunk-BWWVVLHM.js","dist/main-JCG6VHUP.js","dist/chunk-MLRGZBW2.js"];
     for (const href of [...sceneModules, 'vendor/three/examples/jsm/libs/meshopt_decoder.module.js']) {
       const preload = document.createElement('link');
       Object.assign(preload, { rel: 'modulepreload', href, fetchPriority: 'high' });
@@ -68,7 +69,7 @@
 </script>
 <link rel="stylesheet" href="styles.css?v=14b">
 <link rel="stylesheet" href="portfolio.css?v=20261214-rose">
-<script type="module" src="dist/main.js?v=20261217-fast"></script>
+<script type="module" src="dist/main.js?v=20261217-parallel"></script>
 </head>
 <body class="is-list">
 <script>

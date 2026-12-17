@@ -72,7 +72,9 @@ visit('main.js');
 const page = join(root, 'index.html');
 const html = readFileSync(page, 'utf8');
 const files = Array.from(chunks).filter(f => f !== 'main.js').map(f => 'dist/' + f);
-const head = html.replace(/const sceneModules = .*?;/, 'const sceneModules = ' + JSON.stringify(files) + ';');
+const forge = [...generated].find(name => name.startsWith('forge-'));
+if (!forge) throw new Error('Missing forge module');
+const head = html.replace(/const forgeModule = .*?;/, "const forgeModule = 'dist/" + forge + "';").replace(/const sceneModules = .*?;/, 'const sceneModules = ' + JSON.stringify(files) + ';');
 if (!head.includes('const sceneModules = ') || !files.length) throw new Error('Missing scene preload hints');
 writeFileSync(page, head);
 for (const name of readdirSync(dist)) {
