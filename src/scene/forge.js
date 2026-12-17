@@ -325,15 +325,11 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   group.visible = false;
   const lights = new THREE.Group();
 
-  // All asked for at once (the loader queues them). The room goes up as soon as it is in;
-  // blades still on their way hang themselves on the wall afterwards (lateAdd below).
+  // Prepare the board while the room downloads.
   const boardCv = document.createElement('canvas');
   boardCv.width = 2048; boardCv.height = 1237;
   let mood = whereabouts(clockNow());
   const boardReady = boardCanvas(boardCv, mood);
-  const track = (p) => { const t = { p, done: false, mod: null }; p.then((m) => { t.done = true; t.mod = m; }, (err) => { t.done = true; t.err = err; }); return t; };
-  const rackLoads = rack.map((id, k) => track(weaponsWanted.then(() => loadWeapon(id, 11 + k))));
-  const axeLoad = track(weaponsWanted.then(() => loadWeapon('leviathan', 15)));
   let room = null;
   try {
     room = (await roomLoad)?.scene;
@@ -526,17 +522,6 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
     axe.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material.envMapIntensity = 2.2; } });
     parent.add(axe);
   }
-  // whatever is already downloaded goes up with the room; the rest comes later
-  const late = [];
-  rackLoads.forEach((t, k) => {
-    if (!t.done) late.push([t, (mod, parent) => hangRack(k, mod, parent)]);
-    else if (t.mod) hangRack(k, t.mod, group);
-    else console.error(`rack "${rack[k]}" failed`, t.err);
-  });
-  if (!axeLoad.done) late.push([axeLoad, setAxe]);
-  else if (axeLoad.mod) setAxe(axeLoad.mod, group);
-  else console.error('leviathan failed', axeLoad.err);
-
   // Hit areas for the two stations.
   const stations = entries.map((e, i) => ({ e, i })).filter(({ e }) => e.place === 'forge');
   const hits = stations.map(({ e, i }) => {
@@ -570,8 +555,10 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, weapo
   lateTarget.fog = scene.fog;
   lateTarget.environment = scene.environment;
   lateTarget.add(lights.clone(true));
-  for (const [t, place] of late) {
-    t.p.then(async (mod) => {
+  const blades = rack.map((id, k) => [id, (mod, parent) => hangRack(k, mod, parent)]);
+  blades.push(['leviathan', setAxe]);
+  for (const [k, [id, place]] of blades.entries()) {
+    weaponsWanted.then(() => loadWeapon(id, 11 + k)).then(async (mod) => {
       const holder = new THREE.Group();
       place(mod, holder);
       const landed = warm(world, holder, {

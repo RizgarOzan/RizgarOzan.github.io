@@ -648,7 +648,7 @@ export function createField(world, { onOpened, onClosing, reducedMotion, audio }
     parallax.on = 0;
     hovered = -1;
     audio?.descend?.(toBelow);
-    const dur = reducedMotion ? 0.25 : 1.15;
+    const dur = reducedMotion ? 0.25 : 0.85;
     depthFx.v = 0;
     // the earth passing is a full-screen pass: drawn whatever the quality (it is what hides the
     // single-sided ground from below); only reduced motion keeps the plain veil

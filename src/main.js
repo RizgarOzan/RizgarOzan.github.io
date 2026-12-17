@@ -99,7 +99,7 @@ export async function start() {
   function loadForge(background = false) {
     if (!background) startWeapons();
     if (forgeJob) return;
-    const roomLoad = loadGLB('assets/env/forge.glb', background ? 10 : 1).catch(() => null);
+    const roomLoad = loadGLB('assets/env/forge.glb', 1).catch(() => null);
     forgeJob = import('./scene/forge.js')
       .then(({ createForge }) => createForge(world, { audio, reducedMotion, roomLoad, weaponsWanted }))
       .then((f) => {
@@ -146,16 +146,19 @@ export async function start() {
   if (location.hash.length > 1) field.hurry();
   setTimeout(() => body.classList.remove('pre-ui'), reducedMotion ? 0 : 350);
   intro.then(() => ui.introDone());
+  // The field archive has priority. Don't wait for distant ruins or HD ground.
+  if (!lite && matchMedia('(pointer: fine)').matches) requestAnimationFrame(() => {
+    if (!document.hidden && !location.hash && !body.classList.contains('is-list')) loadForge(true);
+  });
   field.planted.then(() => {
     clearPrograms(world.renderer.getContext());
     audio.preload();
   });
   Promise.all([intro, field.planted, world.ruins])
     .then(() => new Promise((r) => idle(r, { timeout: 1500 })))
-    // Warm just the room on fast desktop connections after the field is ready.
     .then(async () => {
       if (document.hidden || body.classList.contains('is-list') || navigator.connection?.saveData) return;
-      if (!lite && field.state === 'home' && linkSpeed() >= 1e6) loadForge(true);
+      if (ui.wantsForge()) return;
       await world.upgradeGround(512);
       if (!lite && linkSpeed() >= 3e5 && !body.classList.contains('is-list')) await world.upgradeGround('1k');
     })
