@@ -1,3 +1,4 @@
+import { takeTransfer } from './transfers.js';
 // One glTF loader for the whole site. Assets are meshopt-compressed with WebP
 // textures (tools/optimize-assets.sh), so the decoder is attached here once.
 // Decoding runs in workers, so a big file never holds a frame.
@@ -67,7 +68,13 @@ export function loadFieldGLB(url, priority) {
 
 export function loadGLB(url, priority = 5) {
   return new Promise((resolve, reject) => {
-    const job = { priority, run: () => gltfLoader.loadAsync(url).then(resolve, reject) };
+    const job = { priority, run: () => {
+      const bytes = takeTransfer(url);
+      const model = bytes ? bytes.then(data => data
+        ? gltfLoader.parseAsync(data, url.slice(0, url.lastIndexOf('/') + 1))
+        : gltfLoader.loadAsync(url)) : gltfLoader.loadAsync(url);
+      return model.then(resolve, reject);
+    } };
     const at = waiting.findIndex((j) => j.priority > priority);
     waiting.splice(at < 0 ? waiting.length : at, 0, job);
     if (!queued) { queued = true; setTimeout(next, 0); }

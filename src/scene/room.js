@@ -1,9 +1,13 @@
+import { takeTransfer } from './transfers.js';
 import { gltfLoader } from './loader.js';
 
 const original = 'assets/env/forge-fast.glb';
 
 async function unpack(part) {
-  const response = await fetch('assets/env/forge-' + part + '.bin?v=1');
+  const url = 'assets/env/forge-' + part + '.bin?v=1';
+  const pending = takeTransfer(url);
+  const bytes = pending && await pending;
+  const response = bytes ? new Response(bytes) : await fetch(url);
   if (!response.ok) throw new Error('Missing forge ' + part);
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(stream).arrayBuffer());

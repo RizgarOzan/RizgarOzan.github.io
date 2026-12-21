@@ -1,3 +1,4 @@
+import { overlapRoom } from './scene/transfers.js';
 import { gsap } from 'gsap';
 import { buildLandscape } from './scene/landscape.js';
 import { createWorld } from './scene/world.js';
@@ -40,6 +41,7 @@ export async function start() {
   const landscape = (await pending) || buildLandscape();
   const cameraStart = performance.now();
   const world = createWorld(canvas, { lite, maxPR, reducedMotion, landscape });
+  overlapRoom();
   const updateSky = bindSky(world);
   const audio = createAudio();
   // Each project rises into view as its model arrives.
