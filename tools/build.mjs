@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The static host does not gzip GLB responses. Pack only first-view meshes.
 import { packMesh } from './planes.mjs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 // The citadel is built in the browser. Only the plaza and project meshes travel.
 const field = ['field/impact-a', 'weapons/buster', 'weapons/rebellion', 'field/chaos',
   'field/oathkeeper', 'field/revolver', 'field/zangetsu', 'field/master'];
@@ -18,7 +18,16 @@ const blocks = field.map(path => {
   const { body, planes } = packMesh(readFileSync(join(root, url)));
   return Buffer.concat([Buffer.from(JSON.stringify([url, planes]) + '\0'), body]);
 });
-writeFileSync(join(root, 'assets/field/scene.bin'), gzipSync(Buffer.concat(blocks), { level: 9 }));
+const sceneFile = join(root, 'assets/field/scene.bin');
+const scene = Buffer.concat(blocks);
+const packed = gzipSync(scene, { level: 9 });
+// Keep a smaller lossless archive only while every decoded byte matches.
+let reuse = false;
+try {
+  const existing = readFileSync(sceneFile);
+  reuse = existing.length < packed.length && gunzipSync(existing).equals(scene);
+} catch { /* A missing or invalid archive is rebuilt below. */ }
+if (!reuse) writeFileSync(sceneFile, packed);
 const vendor = join(root, 'vendor');
 
 const q = (p) => JSON.stringify(p);
@@ -64,8 +73,8 @@ function visit(name, preload = true) {
   generated.add(name);
   if (preload) chunks.add(name);
   const code = readFileSync(join(dist, name), 'utf8');
-  for (const match of code.matchAll(/"\.\/((?:chunk|main|forge|storm)-[A-Z0-9]+\.js)"/g)) {
-    visit(match[1], preload && !/^(forge|storm)-/.test(match[1]));
+  for (const match of code.matchAll(/"\.\/((?:chunk|main|forge|storm|visitor)-[A-Z0-9]+\.js)"/g)) {
+    visit(match[1], preload && !/^(forge|storm|visitor)-/.test(match[1]));
   }
 }
 visit('main.js');
@@ -92,6 +101,6 @@ const block = /<style id="site-css">[\s\S]*?<\/style>/;
 if (!block.test(head) || !styles) throw new Error('Missing site styles');
 writeFileSync(page, head.replace(block, () => '<style id="site-css">' + styles + '</style>'));
 for (const name of readdirSync(dist)) {
-  if (/^(chunk|main|forge|storm)-[A-Z0-9]+\.js$/.test(name) && !generated.has(name)) rmSync(join(dist, name));
+  if (/^(chunk|main|forge|storm|visitor)-[A-Z0-9]+\.js$/.test(name) && !generated.has(name)) rmSync(join(dist, name));
 }
 for (const f of readdirSync(join(root, 'dist'))) console.log(`dist/${f}  ${(statSync(join(root, 'dist', f)).size / 1024).toFixed(0)} KB`);

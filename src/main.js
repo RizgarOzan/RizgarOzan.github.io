@@ -125,6 +125,7 @@ export async function start() {
         forge = f;
         field.attachForge(f);
         ui.attachForge(f);
+        if (!background) return f.bladesReady;
       }).catch((err) => {
         forgeJob = null;
         console.error('forge failed to load', err);

@@ -1,0 +1,47 @@
+#smith { --brass:#edc27f; --edge-line:#dba75d4a; width:min(750px,95vw); max-height:92dvh; padding:clamp(16px,3vw,32px); margin:auto; color:#f3e3c9; border:1px solid #9e784c; background:radial-gradient(ellipse at 0 0,#38251f,transparent 49%),#121116; box-shadow:0 30px 100px #000b; overscroll-behavior:contain; scrollbar-color:#947249 #171419; font:400 15px/1.45 var(--sans); }
+#smith::backdrop { background:#09070b88; }
+#smith [hidden]{display:none!important}
+#smith header,#smith nav,#smith .rack-actions,#smith .smith-mark { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#smith h2 { margin:3px 0 14px; font:500 clamp(32px,5vw,46px)/1 var(--serif); color:#fff1d5 }
+#smith small { font:500 11px/1.4 var(--mono); letter-spacing:.12em; color:var(--brass) }
+#smith button,#smith select { cursor:pointer; color:inherit; background:#221d20; border:1px solid var(--edge-line); border-radius:3px; padding:8px 12px; min-height:42px; font:500 14px/1.3 var(--sans) }
+#smith button:not(:disabled):hover,#smith select:hover { border-color:var(--brass);color:white }
+#smith button:disabled { opacity:.52;cursor:default }
+#smith :focus-visible { outline:2px solid #ffda91; outline-offset:2px }
+#smith button.exit { font-size:25px; background:none; padding:3px 13px; align-self:flex-start }
+#smith nav { justify-content:flex-start; border-bottom:1px solid var(--edge-line); margin-bottom:16px }
+#smith nav button { border:none; border-bottom:2px solid transparent; background:none; border-radius:0; color:#c4babc }
+#smith nav [aria-pressed=true]{ color:var(--brass); border-color:currentColor }
+#bench { display:grid;grid-template-columns: .92fr 1.08fr; gap:clamp(14px,3vw,32px) }
+#smith .piece,#smith figure { position:relative; background:radial-gradient(ellipse at 50% 57%,#67382455,transparent 68%),linear-gradient(105deg,#19151b,#251e20 49%,#17141a); border:1px solid var(--edge-line); text-align:center; }
+#smith .piece:before,#smith figure:before { content:'';position:absolute;inset:7px;border:1px solid #efc0781c;pointer-events:none }
+#steel { height:clamp(285px,49vh,421px); margin:14px 0 4px }
+#smith #steel svg,#smith figure svg { height:100%; max-width:100%;filter:drop-shadow(2px 7px 7px #05040ba6) }
+#smith #caption { display:block; padding:0 9px 15px; letter-spacing:.05em }
+#smith label { display:grid;grid-template-columns:1fr 1.55fr; align-items:center;gap:4px;margin-bottom:8px }
+#smith select { width:100%; min-width:0; color:#ffe2b3 }
+#smith .smith-mark { justify-content:flex-start; padding:16px 0; margin:16px 0; border-block:1px solid var(--edge-line) }
+#smith .anvil { width:144px; flex:none; margin:0; background:#100e14; border:1px solid #594633 }
+#smith .anvil button { padding:0; min-height:0; background:transparent; border:0 }
+#smith p { margin:5px 0 10px; color:#c8bfb3; font-size:13px }
+#smith button.gold { color:#221508;background:linear-gradient(105deg,#ffe4a9,#dfac63);font-weight:600 }
+#smith button.gold:not(:disabled):hover{color:#130900;filter:brightness(1.12)}
+#smith #again { margin-left:6px; background:transparent }
+#smith #notice { min-height:2.9em;margin:10px 0 0 }
+#smith .swords { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,43%),1fr));gap:12px;margin:15px 0 }
+#smith figure { margin:0;padding:15px 10px;min-width:0 }
+#smith figure.mine {border-color:var(--brass)}
+#smith figure svg { height:clamp(195px,34vh,310px) }
+#smith figcaption { color:#f4d19b;font:12px/1.6 var(--mono) }
+@media(max-width:620px){
+ #smith{padding:14px}
+ #bench{grid-template-columns:1fr;gap:12px}
+ #steel{height:120px;display:grid;place-items:center;margin:0}
+ #smith #steel svg{height:245px;max-width:none;transform:translateY(-62px) rotate(90deg)}
+ #smith #caption{padding-bottom:10px}
+ #smith .smith-mark{padding:9px 0;margin:9px 0}
+ #smith #again{margin-left:4px}
+ #smith button,#smith select{padding-inline:9px}
+ #smith nav{margin-bottom:10px}
+ #smith label{margin-bottom:5px}
+}

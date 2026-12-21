@@ -20,7 +20,7 @@ def capture():
     # program rather than assuming that the driver links in submission order.
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(root))) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
-        browser = p.chromium.launch(channel='chrome')
+        browser = p.chromium.launch(channel='chrome', headless=True, args=['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         page = browser.new_page()
         page.set_default_timeout(90000)
         page.clock.set_fixed_time('2026-12-14T01:00:00+03:00')
@@ -49,7 +49,7 @@ def capture():
         page.wait_for_timeout(400)
         field_count = page.evaluate('window.pairs.length')
         page.evaluate("location.hash = '/demirhane'")
-        page.wait_for_function("window.__site.forge && __site.field.state === 'forge'")
+        page.wait_for_function("__site.field.state === 'forge' && __site.forge?.group.children.length >= 19 && __site.forge.group.children.some(o => o.userData.detailsReady) && __site.forge.group.children.every(o => !o.userData.landing)")
         pairs = page.evaluate('window.pairs')
         browser.close()
         server.shutdown()

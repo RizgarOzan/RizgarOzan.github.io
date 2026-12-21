@@ -350,6 +350,13 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, roomD
   if (room) shadows(room);
   else room = fallbackRoom();
   group.add(room);
+  // Request visitor work only when the other blades are requested.
+  let visited = false, away = false;
+  const exhibition = weaponsWanted.then(() => import('./visitor.js'))
+    .then(m => m.install(room, {
+      Mesh: THREE.Mesh, MeshStandardMaterial: THREE.MeshStandardMaterial,
+      Color: THREE.Color, BufferGeometry: THREE.BufferGeometry, Float32BufferAttribute: THREE.Float32BufferAttribute,
+    })).catch(() => () => {});
   room.updateMatrixWorld(true);
   const spot = (name, fb) => {
     const o = room.getObjectByName(name);
@@ -574,7 +581,7 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, roomD
   }).catch(err => console.error('forge details failed', err));
   const blades = rack.map((id, k) => [id, (mod, parent) => hangRack(k, mod, parent)]);
   blades.push(['leviathan', setAxe]);
-  for (const [k, [id, place]] of blades.entries()) {
+  const bladesReady = Promise.all(blades.map(([id, place], k) =>
     weaponsWanted.then(() => loadWeapon(id, 11 + k)).then(async (mod) => {
       const holder = new THREE.Group();
       place(mod, holder);
@@ -586,8 +593,8 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, roomD
       await landed;
       holder.userData.landing = false;
       holder.visible = true;
-    }).catch((err) => console.error('smithy blade failed', err));
-  }
+    }).catch((err) => console.error('smithy blade failed', err))
+  ));
 
   const raycaster = new THREE.Raycaster();
   let hovered = -1;
@@ -719,7 +726,7 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, roomD
   }
 
   return {
-    group,
+    group, bladesReady,
     pose(name) {
       focused = name;
       const tall = isPortrait();
@@ -755,6 +762,12 @@ export async function createForge(world, { audio, reducedMotion, roomLoad, roomD
     },
     update(t, dt, { active, ndc }) {
       group.visible = active;
+      if (!active && visited) away = true;
+      if (active && (!visited || away) && document.body.classList.contains('is-below')) {
+        if (away) exhibition.then(refresh=>refresh());
+        visited=true;
+        away=false;
+      }
       fire.shadow.autoUpdate = shaft.shadow.autoUpdate = active;
       if (!active) {
         hovered = -1;

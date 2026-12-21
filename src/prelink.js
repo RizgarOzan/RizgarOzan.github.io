@@ -32,7 +32,7 @@ export async function prelink(gl) {
     delete window.shaderSources;
     let sources = await pending;
     if (!pending) {
-      const response = await fetch('assets/field/programs.bin?v=4');
+      const response = await fetch('assets/field/programs.bin?v=5');
       if (!response.ok) return;
       sources = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
     }
