@@ -12,7 +12,7 @@ export function shouldOverlap(nav, resources, connection) {
   const start = Math.min(...files.map(r => r.responseStart));
   const end = Math.max(...files.map(r => r.responseEnd));
   const mbps = (files[0].transferSize + files[1].transferSize) * .008 / (end - start);
-  return mbps >= 9 && mbps <= 15 && end - start >= 600;
+  return mbps >= 9 && mbps <= 17.5 && end - start >= 520;
 }
 
 export function overlapRoom() {

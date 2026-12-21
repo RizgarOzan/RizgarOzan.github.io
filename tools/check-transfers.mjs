@@ -7,6 +7,9 @@ const resources = [
   {name:'https://example.test/assets/env/forge-core.bin?v=1',responseStart:405,responseEnd:897,transferSize:355000},
 ];
 assert.ok(shouldOverlap(nav,resources));
+// Two cold visits to Pages at 20 Mbps. Its compressed JS frees bandwidth earlier.
+for (const span of [585,595]) assert.ok(shouldOverlap(nav,resources.map(r=>({...r,responseStart:310,responseEnd:310+span}))));
+assert.equal(shouldOverlap(nav,resources.map(r=>({...r,responseStart:310,responseEnd:650}))),false);
 for(const connection of [{saveData:true},{effectiveType:'2g'},{effectiveType:'3g'},{downlink:1}])
   assert.equal(shouldOverlap(nav,resources,connection),false);
 for(const ms of [5,410])assert.equal(shouldOverlap({...nav,responseStart:ms},resources),false);

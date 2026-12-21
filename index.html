@@ -29,7 +29,7 @@
 <link rel="preload" href="assets/fonts/cormorant-500-tr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400-tr.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"meshopt-decoder":"./vendor/three/examples/jsm/libs/meshopt_decoder.module.js"}}</script>
-<script type="module" fetchpriority="high" src="dist/main.js?v=20261222-transfer"></script>
+<script type="module" fetchpriority="high" src="dist/main.js?v=20261222-midband"></script>
 <script>
   if (location.hash !== '#projeler' && 'WebGL2RenderingContext' in window) {
     // Build the skyline while the browser fetches the engine.
@@ -46,7 +46,7 @@
         worker.onerror = worker.onmessageerror = () => finish(null);
       }).catch(() => null);
     }
-    const sceneModules = ["dist/chunk-QLJ3XHVD.js","dist/chunk-BLYVZKMR.js","dist/main-2E5UGONY.js","dist/chunk-D3Z4ZDKA.js"];
+    const sceneModules = ["dist/chunk-QLJ3XHVD.js","dist/chunk-BLYVZKMR.js","dist/main-GV5PRYIX.js","dist/chunk-7VJOSKJ4.js"];
     for (const href of [...sceneModules, 'vendor/three/examples/jsm/libs/meshopt_decoder.module.js']) {
       const preload = document.createElement('link');
       Object.assign(preload, { rel: 'modulepreload', href, fetchPriority: 'high' });
@@ -69,7 +69,7 @@
       if (direct || (!document.hidden && !location.hash && matchMedia('(pointer: fine)').matches)) {
         window.roomBytes = inflate('assets/env/forge-core.bin?v=1', direct ? 'high' : 'auto')
           .then(r => r.arrayBuffer()).catch(() => null);
-        const forgeModule = 'dist/forge-6JUODREI.js';
+        const forgeModule = 'dist/forge-E7CJ2LO4.js';
         const preload = document.createElement('link');
         Object.assign(preload, { rel: 'modulepreload', href: forgeModule });
         document.head.appendChild(preload);
