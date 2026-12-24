@@ -1,19 +1,19 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Rızgar Ozan — CV</title>
-<!-- Numbers: profile README + project READMEs, checked 2026-12-07. Phone number included at the owner's request. -->
+<!-- Numbers: profile README + project READMEs, checked 2026-12-07. Phone number removed from the public CV on 23 Dec 2026 at the owner's request. -->
 <link rel="stylesheet" href="cv.css"></head><body>
 <header>
   <div><h1>Rızgar <b>Ozan</b></h1><div class="role">Yazılım Mühendisi · backend, bulut AIOps, YZ değerlendirme</div></div>
-  <div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a><br>+90 539 317 84 80<br>Ankara, Türkiye<br><a href="https://rizgarozan.github.io">rizgarozan.github.io</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a><br><a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a></div>
+  <div class="contact"><a href="mailto:rizgarozan7@gmail.com">rizgarozan7@gmail.com</a><br>Ankara, Türkiye<br><a href="https://rizgarozan.github.io">rizgarozan.github.io</a> · <a href="https://github.com/RizgarOzan">github.com/RizgarOzan</a><br><a href="https://linkedin.com/in/rizgarozan">linkedin.com/in/rizgarozan</a></div>
 </header>
 
 <div class="stats">
-  <div><strong>154 PR birleşti</strong><span>sahibi olmadığım 43 projede: mteb, kornia, docling</span></div>
-  <div><strong>90 / 90 Top-1</strong><span>kök-neden doğruluğu, %99,6 alarm sıkıştırma (.NET 10, K8s)</span></div>
-  <div><strong>0 çift faturalama</strong><span>~400 ACID işlem/sn, p99 6,2 ms (Java 21, Kafka Outbox)</span></div>
+  <div><strong>155 PR birleşti</strong><span>42 harici depoda, hackathon takımlarımın depoları hariç (23 Ara 2026)</span></div>
+  <div><strong>90 / 90 Top-1</strong><span>30 sentetik tekli arıza senaryosunda kök-neden doğruluğu (.NET 10, K8s)</span></div>
+  <div><strong>0 çift faturalama</strong><span>~400 sıralı faturalama işlemi/sn, p99 6,2 ms (Java 21, H2, gömülü Kafka)</span></div>
   <div><strong>1.000 / 1.000</strong><span>MSVC, Apple clang ve WASM'da bit düzeyinde aynı C++20 maçı</span></div>
 </div>
 
-<p class="summary">Hacettepe'de son sınıf lisans öğrencisi (Haziran 2027); backend sistemlerini kanıtlayan testler, ölçümler ve canlı demolarla birlikte teslim ederim. Güçlü olduğum alanlar: olay güdümlü servisler (Kafka, PostgreSQL, Kubernetes, Azure), deterministik C#/C++ motorları, erişim değerlendirme. Avrupa ve Türkiye'de yazılım / bulut / YZ rolleri arıyorum.</p>
+<p class="summary">Hacettepe'de son sınıf lisans öğrencisi (Temmuz 2027); backend sistemlerini kanıtlayan testler, ölçümler ve canlı demolarla birlikte teslim ederim. Güçlü olduğum alanlar: olay güdümlü servisler (Kafka, PostgreSQL, Kubernetes, Azure), deterministik C#/C++ motorları, erişim değerlendirme. Avrupa ve Türkiye'de yazılım / bulut / YZ rolleri arıyorum.</p>
 
 <h2>Deneyim</h2>
 <div class="item"><div class="row"><div class="t">Yazılım Mühendisliği Stajyeri <small>· Barko Elektronik, Ankara</small></div><div class="when">Tem – Ağu 2026</div></div>
@@ -25,11 +25,11 @@
 
 <h2>Projeler</h2>
 <div class="item"><div class="row"><div class="t">Nöbet <small>· telekom kök-neden korelasyon motoru</small></div><div class="stack">C# · .NET 10 · Kubernetes · Azure Bicep · OpenTelemetry</div></div>
-<ul><li>10 servisli topolojide kök nedeni kurbanlardan ayırır: tekli arıza senaryolarında <b>90/90 Top-1</b>, <b>%99,6</b> NOC alarm sıkıştırma (21.915 alarm → 90 olay), <b>92 bin örnek/sn</b>. 13 xUnit testi.</li></ul></div>
+<ul><li>10 servisli topolojide kök nedeni kurbanlardan ayırır. Kök-neden korelasyon motoru: projenin kendi simülatörünün ürettiği 30 sentetik tekli arıza senaryosunda <b>90/90 Top-1</b>. 13 xUnit testi.</li></ul></div>
 <div class="item"><div class="row"><div class="t">telco-billing-engine <small>· kullanım ücretlendirme ve fatura defteri</small></div><div class="stack">Java 21 · Spring Boot 3 · Kafka · PostgreSQL · Redis · Helm</div></div>
-<ul><li>İdempotency anahtarları, <b>Transactional Outbox</b> ve dead-letter topic ile çift faturalama ve zehirli mesaj tıkanması ortadan kalkar: <b>~400 ACID işlem/sn, p99 6,2 ms</b>, EmbeddedKafka ile 14/14 test.</li></ul></div>
+<ul><li>İdempotency anahtarları, transactional outbox ve DLT; tek dizüstünde, bellek içi H2 ve gömülü Kafka ile <b>~400 sıralı faturalama işlemi/sn, p99 6,2 ms</b>. 14/14 test.</li></ul></div>
 <div class="item"><div class="row"><div class="t">turkish-rag-eval <small>· Türkçe erişim kıyaslaması</small></div><div class="stack">Python · MTEB · Hugging Face · PyPI</div></div>
-<ul><li>Elle etiketlenmiş altın sette 12 erişim yapılandırması, %95 bootstrap güven aralıklı; görev <b>embeddings-benchmark/mteb'e birleşti</b> (#5615): nDCG@10 0,779 vs 0,501.</li></ul></div>
+<ul><li>Elle etiketlenmiş 58 soruluk Türkçe sette, %95 bootstrap güven aralıklarıyla 12 erişim yapılandırması; görev <b>embeddings-benchmark/mteb'e birleşti</b> (#5615).</li></ul></div>
 <div class="item"><div class="row"><div class="t">lockstep-tactics <small>· deterministik çok oyunculu taktik oyunu</small></div><div class="stack">C++20 · WebAssembly · WebRTC</div></div>
 <ul><li>Durum özetleri MSVC, Apple clang ve WebAssembly'da bit bit aynı çıkan sabit noktalı motor (<b>1.000/1.000 maç</b>, CI'da kapıda).</li></ul></div>
 <div class="item"><div class="row"><div class="t">WaveBench <small>· tarayıcıda Maxwell FDTD / RF tezgâhı</small></div><div class="stack">TypeScript · WebGL2 · WebAssembly</div></div>
@@ -39,7 +39,7 @@
 <div class="also"><b>Ayrıca:</b> insider-notification (Go, Postgres kuyruğu: %20 hata ve SIGKILL altında 1.000 iş teslim) · Match3 Lab (C# kural çekirdeği, 12 bin bot oyunu) · tmp-glyph-audit (OpenUPM) · playcal (PyPI).</div>
 
 <h2>Açık kaynak</h2>
-<div class="item"><ul><li><b>43 harici depoda 154 birleşen PR (2026)</b>, hepsi regresyon testli: embeddings-benchmark/mteb (23), kornia (18, geometri çözücülerde NaN ve dejenere durumlar), CoplayDev/unity-mcp (9), docling (8), mozilla/bugbug (6), sentence-transformers (4).</li></ul></div>
+<div class="item"><ul><li><b>23 Aralık 2026 itibarıyla, hackathon takımlarımın depoları hariç, 42 harici depoda 155 birleşen PR</b>: embeddings-benchmark/mteb (23), kornia (18, geometri çözücülerde NaN ve dejenere durumlar), CoplayDev/unity-mcp (10), docling (9), mozilla/ai-dev (6), sentence-transformers (4).</li></ul></div>
 
 <div class="cols">
 <div><h2>Yetenekler</h2><dl class="sk">
@@ -49,7 +49,7 @@
 <dt>YZ / veri</dt><dd>Erişim değerlendirme, BM25 / yoğun / hibrit, yerel LLM, Power BI</dd>
 </dl></div>
 <div><h2>Eğitim</h2>
-<div class="item"><div class="t">Hacettepe Üniversitesi, Ankara</div><div>Bilgisayar ve Öğretim Teknolojileri Eğitimi (Lisans)</div><div class="stack" style="white-space:normal">Eyl 2023 – Haz 2027 (beklenen)</div></div>
-<h2 style="margin-top:3mm">Yabancı dil</h2><div>Türkçe (anadil) · İngilizce (B2)</div></div>
+<div class="item"><div class="t">Hacettepe Üniversitesi, Ankara</div><div>Bilgisayar ve Öğretim Teknolojileri Eğitimi (Lisans)</div><div class="stack" style="white-space:normal">Eyl 2023 – Tem 2027 (beklenen)</div></div>
+<h2 style="margin-top:3.8mm">Yabancı dil</h2><div>Türkçe (anadil) · İngilizce (B2)</div></div>
 </div>
 </body></html>

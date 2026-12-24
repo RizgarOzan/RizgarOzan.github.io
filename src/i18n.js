@@ -45,14 +45,14 @@ const EN = {
   'loading.note': 'Loading the scene',
   'loading.list': 'open the list instead',
 
-  'about.kicker': 'About · Expected graduation June 2027',
+  'about.kicker': 'About · Expected graduation July 2027',
   'about.lead': 'I study at Hacettepe University. I build distributed services, tools for testing Turkish AI models and deterministic C++20 simulations.',
   'about.actions': `<a class="btn primary" href="assets/cv/Rizgar_Ozan_CV.pdf" download data-cv>Download CV <small>PDF</small></a>
         <a class="btn" href="https://github.com/RizgarOzan">${GH}</a>
         <a class="btn" href="https://www.linkedin.com/in/rizgarozan/"><span lang="en">LinkedIn</span></a>`,
   'about.p1': 'I live in Ankara and am looking for backend, cloud and AI engineering roles. I test my systems by injecting failures and running repeatable benchmarks in CI. Maintainers of 43 open source projects have merged 154 of my pull requests.',
   'about.facts': `<div><dt>Internship</dt><dd><b>Barko Elektronik</b> — Software Engineering Intern (July–August 2026, Ankara). In a two-person intern team we benchmarked 7 open-weight LLMs on company hardware for latency and Turkish accuracy and rolled out an LDAP-authenticated <span lang="en">Open WebUI</span> assistant company-wide (used for CV categorization and historical record inconsistency checks). I built Dockerized <span lang="en">Python FastAPI</span> services streaming <span lang="en">Oracle</span> data into live <span lang="en">Power BI</span> dashboards to replace manual exports, and unified department web apps into one internal portal with <span lang="en">Active Directory (LDAP)</span> RBAC.</dd></div>
-        <div><dt>Education</dt><dd>Hacettepe University, B.Sc. Computer Education and Instructional Technology (Sep 2023 – Jun 2027 expected).</dd></div>
+        <div><dt>Education</dt><dd>Hacettepe University, B.Sc. Computer Education and Instructional Technology (Sep 2023 – Jul 2027 expected).</dd></div>
         <div><dt>Languages</dt><dd>C# (.NET 8/10) · C++20 (WebAssembly) · Python · Java 21 · SQL · TypeScript · <small>(working knowledge: React, C, Go)</small></dd></div>
         <div><dt>Backend &amp; cloud</dt><dd>ASP.NET Core · Spring Boot 3.4 · FastAPI · Apache Kafka · PostgreSQL · Oracle · Redis · Docker · Kubernetes (Helm) · Azure Container Apps (Bicep) · OpenTelemetry · Prometheus · GitHub Actions CI</dd></div>
         <div><dt>Writing</dt><dd><a href="yazilar/msvc-unordered-map.html">It worked on MSVC (0 / 881 / 860 compiler drift) <small>(TR)</small></a> · <a href="yazilar/turkce-bm25.html">The model that beat BM25 in Turkish <small>(TR)</small></a></dd></div>
