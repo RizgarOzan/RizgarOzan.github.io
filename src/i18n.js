@@ -50,7 +50,7 @@ const EN = {
   'about.actions': `<a class="btn primary" href="assets/cv/Rizgar_Ozan_CV.pdf" download data-cv>Download CV <small>PDF</small></a>
         <a class="btn" href="https://github.com/RizgarOzan">${GH}</a>
         <a class="btn" href="https://www.linkedin.com/in/rizgarozan/"><span lang="en">LinkedIn</span></a>`,
-  'about.p1': 'I live in Ankara and am looking for backend, cloud and AI engineering roles. I test my systems by injecting failures and running repeatable benchmarks in CI. Maintainers of 43 open source projects have merged 154 of my pull requests.',
+  'about.p1': 'I live in Ankara and am looking for backend, cloud and AI engineering roles. I test my systems by injecting failures and running repeatable benchmarks in CI. Maintainers of 42 open source projects have merged 155 of my pull requests.',
   'about.facts': `<div><dt>Internship</dt><dd><b>Barko Elektronik</b> — Software Engineering Intern (July–August 2026, Ankara). In a two-person intern team we benchmarked 7 open-weight LLMs on company hardware for latency and Turkish accuracy and rolled out an LDAP-authenticated <span lang="en">Open WebUI</span> assistant company-wide (used for CV categorization and historical record inconsistency checks). I built Dockerized <span lang="en">Python FastAPI</span> services streaming <span lang="en">Oracle</span> data into live <span lang="en">Power BI</span> dashboards to replace manual exports, and unified department web apps into one internal portal with <span lang="en">Active Directory (LDAP)</span> RBAC.</dd></div>
         <div><dt>Education</dt><dd>Hacettepe University, B.Sc. Computer Education and Instructional Technology (Sep 2023 – Jul 2027 expected).</dd></div>
         <div><dt>Languages</dt><dd>C# (.NET 8/10) · C++20 (WebAssembly) · Python · Java 21 · SQL · TypeScript · <small>(working knowledge: React, C, Go)</small></dd></div>
@@ -136,11 +136,11 @@ const EN = {
 
   'oss.kicker': 'Open source &amp; additional services',
   'oss.h2': 'Open source contributions',
-  'oss.lead': 'Maintainers of 43 open source projects merged 154 of my pull requests, including bug fixes and new benchmark tasks.',
+  'oss.lead': 'Maintainers of 42 open source projects merged 155 of my pull requests, including bug fixes and new benchmark tasks.',
   'oss.actions': `<a class="btn primary" href="https://github.com/search?type=pullrequests&q=is%3Apr+author%3ARizgarOzan+is%3Amerged+-user%3ARizgarOzan">All merged external PRs (${GH})</a>
         <a class="btn" href="https://github.com/embeddings-benchmark/mteb/pull/5615">MTEB #5615</a>`,
-  'oss.p1': '167 merged PRs across 44 repositories in 2026 (154 upstream PRs across 43 external open-source projects + 13 in a shared hackathon team repo). Direct PR lists by repository:',
-  'oss.stats': '<span><b>154</b> external OSS PRs</span><span><b>43</b> external repos</span><span><b>93%</b> merge rate</span>',
+  'oss.p1': '168 merged PRs across 43 repositories in 2026 (155 upstream PRs across 42 external open-source projects + 13 in a shared hackathon team repo). Direct PR lists by repository:',
+  'oss.stats': '<span><b>155</b> external OSS PRs</span><span><b>42</b> external repos</span><span><b>93%</b> merge rate</span>',
   'oss.repos': `<li><b><a href="https://github.com/embeddings-benchmark/mteb/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">MTEB</a></b><span>23 PR</span><em>Retrieval benchmark standard; includes upstream Turkish task (#5615)</em></li>
         <li><b><a href="https://github.com/kornia/kornia/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">kornia</a></b><span>18 PR</span><em>PyTorch computer vision; float16 NaN guards and projective geometry edge cases</em></li>
         <li><b><a href="https://github.com/CoplayDev/unity-mcp/pulls?q=is%3Apr+author%3ARizgarOzan+is%3Amerged">unity-mcp</a></b><span>9 PR</span><em>Unity Editor MCP bridge; serialization and command handler fixes</em></li>
