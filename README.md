@@ -12,6 +12,8 @@ The Turkish articles are in the HTML. JavaScript handles the English translation
 
 **Public site:** https://rizgarozan.github.io
 
+**Engineering case studies:** [Engineering Evidence Lab](https://rizgarozan.github.io/engineering-evidence-lab/) — nine interactive reports, real screenshots, reproducible checks and separate source code.
+
 ## How it's built
 
 - The scene uses three.js r170 and GSAP. The build script bundles the modules with esbuild.
